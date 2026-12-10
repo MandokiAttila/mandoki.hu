@@ -492,6 +492,61 @@
         gap: 8px;
       }
     }
+
+    /* ---------------- ÚJ JÁTÉKOK ---------------- */
+    .reaction-stage {
+      width: min(560px, 100%); min-height: 300px; margin: 0 auto;
+      border-radius: 20px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:16px; padding:28px;
+      text-align:center; cursor:pointer; border:1px solid var(--border);
+      background:#b91c1c; transition:background .12s ease;
+      touch-action: manipulation;
+    }
+    .reaction-stage.waiting { background:#b91c1c; }
+    .reaction-stage.ready { background:#059669; }
+    .reaction-stage.result { background:#1e293b; }
+    .reaction-stage h3 { font-size:clamp(1.7rem,5vw,2.7rem); font-weight:800; }
+    .reaction-stage p { color:rgba(255,255,255,.82); line-height:1.5; }
+    .reaction-time { font-size:clamp(2.4rem,8vw,4.2rem); font-weight:800; font-variant-numeric:tabular-nums; }
+    .solitaire-wrap { max-width:940px; margin:0 auto; padding:18px; border-radius:22px; background:linear-gradient(145deg,rgba(16,54,49,.92),rgba(8,31,37,.96)); border:1px solid rgba(148,220,190,.18); box-shadow:0 18px 50px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06); }
+    .solitaire-board { padding:4px; }
+    .solitaire-top, .solitaire-row { display:flex; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .solitaire-pile, .solitaire-foundation, .solitaire-column {
+      width:clamp(54px,10vw,82px); min-height:clamp(76px,13vw,114px);
+      border:1px dashed rgba(210,245,226,.28); border-radius:11px;
+      background:rgba(1,18,20,.22); position:relative; flex-shrink:0;
+      box-shadow:inset 0 2px 8px rgba(0,0,0,.12);
+    }
+    .solitaire-top { justify-content:space-between; }
+    .solitaire-top-left,.solitaire-foundations { display:flex; gap:8px; }
+    .solitaire-foundations { margin-left:auto; }
+    .sol-card {
+      width:100%; height:clamp(76px,13vw,114px); border-radius:10px;
+      background:linear-gradient(145deg,#fff 0%,#f7f8fb 72%,#e8edf2 100%); color:#172033; border:1px solid #d6dce5;
+      box-shadow:0 5px 12px rgba(0,0,0,.27),inset 0 1px 0 #fff; position:absolute; left:0; top:0;
+      display:flex; flex-direction:column; justify-content:space-between;
+      padding:6px 8px; font-family:Georgia,serif; font-weight:800; font-size:clamp(.75rem,2vw,1rem);
+      cursor:grab; user-select:none; touch-action:manipulation; transition:transform .12s,box-shadow .12s;
+    }
+    .sol-card:active { cursor:grabbing; }
+    .sol-card.red { color:#d1263c; }
+    .sol-card.back { background:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 4px,transparent 4px 8px),linear-gradient(135deg,#173e68,#245d78 48%,#102d50); color:#f4e7b5; border:3px solid #e8dfc7; box-shadow:0 5px 13px rgba(0,0,0,.32),inset 0 0 0 2px rgba(255,255,255,.22); align-items:center; justify-content:center; font-size:2rem; }
+    .sol-card.selected { outline:3px solid #facc15; transform:translateY(-5px); box-shadow:0 8px 18px rgba(0,0,0,.38); z-index:5; }
+    .sol-card .suit-large { align-self:center; font-size:1.85em; text-shadow:0 1px 0 rgba(0,0,0,.08); }
+    .sol-card .corner-bottom { align-self:flex-end; transform:rotate(180deg); }
+    .solitaire-column { min-height:clamp(170px,27vw,260px); }
+    .solitaire-column .sol-card:not(:first-child) { top:clamp(24px,4vw,34px); }
+    .solitaire-placeholder { color:rgba(222,245,230,.38); display:flex; height:100%; min-height:76px; align-items:center; justify-content:center; font-size:1.5rem; }
+    .solitaire-pile.drop-target,.solitaire-foundation.drop-target,.solitaire-column.drop-target { border-color:#60a5fa; background:rgba(59,130,246,.13); }
+    .solitaire-status { text-align:center; color:var(--muted); font-size:.86rem; margin:8px 0 16px; }
+    @media(max-width:520px) {
+      .solitaire-wrap { overflow-x:auto; padding-bottom:8px; }
+      .solitaire-board { min-width:440px; }
+      .solitaire-row { gap:6px; }
+      .solitaire-pile,.solitaire-foundation,.solitaire-column { width:54px; }
+      .sol-card { height:76px; padding:4px; }
+    }
+
   </style>
 </head>
 <body>
@@ -539,6 +594,18 @@
           <div class="game-icon"><i class="fa-solid fa-dragon"></i></div>
           <div class="game-name">Dínós játék</div>
           <div class="game-desc">Ugorj át az akadályokon, és próbálj minél tovább életben maradni!</div>
+        </button>
+
+        <button class="game-card" onclick="openGame('reaction')">
+          <div class="game-icon"><i class="fa-solid fa-stopwatch"></i></div>
+          <div class="game-name">Reflex teszt</div>
+          <div class="game-desc">Várd meg a zöld jelzést, majd nyomd meg a SPACE-t, és mérd le a reakcióidődet.</div>
+        </button>
+
+        <button class="game-card" onclick="openGame('solitaire')">
+          <div class="game-icon"><i class="fa-solid fa-clone"></i></div>
+          <div class="game-name">Pasziánsz</div>
+          <div class="game-desc">Klasszikus húzós-kattintós Klondike pasziánsz, gyönyörű kártyákkal.</div>
         </button>
       </div>
     </section>
@@ -654,6 +721,50 @@
       </div>
       <div class="game-subcontrols"><button class="btn btn-primary" onclick="dinoJump()">Ugrás <i class="fa-solid fa-arrow-up"></i></button></div>
     </section>
+
+    <!-- 5. REFLEX TESZT -->
+    <section class="game-view" id="game-reaction">
+      <div class="game-header">
+        <div class="game-title-group"><h2>Reflex teszt</h2><span class="stat-pill">Eredmény: <span id="reaction-best">—</span></span></div>
+        <button class="btn btn-primary" onclick="startReaction()">Új próba</button>
+      </div>
+      <p class="controls-hint">SPACE vagy kattintás: indítás, reakciómérés és újrapróbálás. Várd meg, amíg pirosról zöldre vált!</p>
+      <div class="reaction-stage result" id="reaction-stage" onclick="reactionClick()">
+        <h3 id="reaction-title">Készen állsz?</h3>
+        <div class="reaction-time" id="reaction-time">—</div>
+        <p id="reaction-desc">Indítsd el a próbát a mezőre kattintva vagy az „Új próba” gombbal.</p>
+      </div>
+      <p class="controls-hint" style="margin-top:14px">Ha túl korán nyomsz, a próba érvénytelen lesz.</p>
+    </section>
+
+    <!-- 6. PASZIÁNSZ -->
+    <section class="game-view" id="game-solitaire">
+      <div class="game-header">
+        <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span></div>
+        <div class="game-subcontrols" style="margin-top:0">
+          <button class="btn" onclick="solUndoStock()">Visszavétel</button>
+          <button class="btn btn-primary" onclick="initSolitaire()">Új játék</button>
+        </div>
+      </div>
+      <p class="controls-hint">Húzd a lapokat, vagy kattints rájuk: a játék automatikusan megpróbálja a megfelelő helyre tenni őket. Az ászok az alapokra kerülnek.</p>
+      <div class="solitaire-wrap">
+        <div class="solitaire-board">
+          <div class="solitaire-top">
+            <div class="solitaire-top-left">
+              <div class="solitaire-pile" id="sol-stock" onclick="solDrawStock()"><div class="solitaire-placeholder">↻</div></div>
+              <div class="solitaire-pile" id="sol-waste"><div class="solitaire-placeholder">—</div></div>
+            </div>
+            <div class="solitaire-foundations" id="sol-foundations">
+              <div class="solitaire-foundation" data-foundation="0"></div><div class="solitaire-foundation" data-foundation="1"></div><div class="solitaire-foundation" data-foundation="2"></div><div class="solitaire-foundation" data-foundation="3"></div>
+            </div>
+          </div>
+          <div class="solitaire-row" id="sol-tableau">
+            <div class="solitaire-column" data-column="0"></div><div class="solitaire-column" data-column="1"></div><div class="solitaire-column" data-column="2"></div><div class="solitaire-column" data-column="3"></div><div class="solitaire-column" data-column="4"></div><div class="solitaire-column" data-column="5"></div><div class="solitaire-column" data-column="6"></div>
+          </div>
+        </div>
+      </div>
+      <div class="solitaire-status" id="sol-status">Rakd az ászokat az alapokra, és építs csökkenő sorrendű, váltakozó színű sorokat!</div>
+    </section>
   </div>
 
   <script>
@@ -664,6 +775,7 @@
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
       if (dinoTimer) clearTimeout(dinoTimer);
+      stopReaction();
       document.querySelectorAll(".game-view").forEach(v => v.classList.remove("active"));
       document.getElementById("menu-view").style.display = "block";
       document.getElementById("back-to-menu").style.display = "none";
@@ -680,6 +792,8 @@
       if (name === "snake") initSnake();
       if (name === "tetris") initTetris();
       if (name === "dino") initDino();
+      if (name === "reaction") resetReaction();
+      if (name === "solitaire") initSolitaire();
     }
 
     // ---------------- 1. 2048 ----------------
@@ -1245,6 +1359,184 @@
     }
     dinoCanvas.addEventListener("pointerdown",e=>{e.preventDefault();dinoJump();});
 
+    // ---------------- 5. REFLEX TESZT ----------------
+    let reactionState = "idle", reactionTimeout = null, reactionStartedAt = 0, reactionBest = null;
+    function stopReaction() {
+      if (reactionTimeout) clearTimeout(reactionTimeout);
+      reactionTimeout = null;
+      reactionState = "idle";
+    }
+    function resetReaction() {
+      stopReaction();
+      const stage=document.getElementById("reaction-stage");
+      stage.className="reaction-stage result";
+      document.getElementById("reaction-title").textContent="Készen állsz?";
+      document.getElementById("reaction-time").textContent="—";
+      document.getElementById("reaction-desc").textContent="Kattints a mezőre vagy az Új próba gombra az indításhoz.";
+      document.getElementById("reaction-best").textContent=reactionBest===null?"—":reactionBest+" ms";
+    }
+    function startReaction() {
+      if (activeGame!=="reaction") return;
+      if (reactionTimeout) clearTimeout(reactionTimeout);
+      reactionState="waiting";
+      const stage=document.getElementById("reaction-stage");
+      stage.className="reaction-stage waiting";
+      document.getElementById("reaction-title").textContent="Várj a zöldre…";
+      document.getElementById("reaction-time").textContent="—";
+      document.getElementById("reaction-desc").textContent="Ne nyomj meg semmit, amíg piros a mező!";
+      reactionTimeout=setTimeout(()=>{
+        if(activeGame!=="reaction"||reactionState!=="waiting")return;
+        reactionState="ready"; reactionStartedAt=performance.now();
+        stage.className="reaction-stage ready";
+        document.getElementById("reaction-title").textContent="MOST!";
+        document.getElementById("reaction-desc").textContent="Nyomd meg a SPACE-t vagy kattints!";
+      },1500+Math.random()*3500);
+    }
+    function reactionStop() {
+      if(reactionState==="waiting") {
+        if(reactionTimeout)clearTimeout(reactionTimeout);
+        reactionTimeout=null;reactionState="idle";
+        const stage=document.getElementById("reaction-stage");stage.className="reaction-stage result";
+        document.getElementById("reaction-title").textContent="Túl korai!";
+        document.getElementById("reaction-time").textContent="✕";
+        document.getElementById("reaction-desc").textContent="Meg kellett volna várnod a zöld jelzést. Próbáld újra!";
+      } else if(reactionState==="ready") {
+        const ms=Math.round(performance.now()-reactionStartedAt);
+        reactionState="result";
+        const stage=document.getElementById("reaction-stage");stage.className="reaction-stage result";
+        document.getElementById("reaction-title").textContent="A reakcióidőd";
+        document.getElementById("reaction-time").textContent=ms+" ms";
+        document.getElementById("reaction-desc").textContent=ms<200?"Villámgyors reflex!":ms<300?"Nagyon szép reakció!":"Próbáld meg még egyszer, hátha gyorsabb leszel!";
+        if(reactionBest===null||ms<reactionBest)reactionBest=ms;
+        document.getElementById("reaction-best").textContent=reactionBest+" ms";
+      } else if(reactionState==="idle"||reactionState==="result") startReaction();
+    }
+    function reactionClick() {
+      if(reactionState==="idle"||reactionState==="result")startReaction();
+      else reactionStop();
+    }
+
+    // ---------------- 6. KLONDIKE PASZIÁNSZ ----------------
+    const solSuits=["♠","♥","♦","♣"], solRanks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+    let solStock=[],solWaste=[],solFoundations=[[],[],[],[]],solTableau=Array.from({length:7},()=>[]),solSelected=null,solMoves=0,solHistory=[];
+    function solSnapshot(){return JSON.stringify({solStock,solWaste,solFoundations,solTableau,solMoves});}
+    function solSave(){solHistory.push(solSnapshot());if(solHistory.length>80)solHistory.shift();}
+    function solRestore(snapshot){
+      const x=JSON.parse(snapshot);solStock=x.solStock;solWaste=x.solWaste;solFoundations=x.solFoundations;solTableau=x.solTableau;solMoves=x.solMoves;solSelected=null;solRender();
+    }
+    function solUndoStock(){if(!solHistory.length)return;solRestore(solHistory.pop());}
+    function initSolitaire(){
+      const deck=[];for(let suit=0;suit<4;suit++)for(let rank=1;rank<=13;rank++)deck.push({suit,rank,up:false});
+      for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+      solStock=[];solWaste=[];solFoundations=[[],[],[],[]];solTableau=Array.from({length:7},()=>[]);solSelected=null;solMoves=0;solHistory=[];
+      let k=0;for(let c=0;c<7;c++)for(let r=0;r<=c;r++){const card=deck[k++];card.up=r===c;solTableau[c].push(card);}
+      solStock=deck.slice(k);solRender();
+      document.getElementById("sol-status").textContent="Jó játékot! A paklira kattintva húzhatsz új lapot.";
+    }
+    function solCardText(card){return solRanks[card.rank-1]+solSuits[card.suit];}
+    function solIsRed(card){return card.suit===1||card.suit===2;}
+    function solMakeCard(card,source,index){
+      const el=document.createElement("div");el.className="sol-card"+(solIsRed(card)?" red":"");
+      el.innerHTML='<span>'+solRanks[card.rank-1]+solSuits[card.suit]+'</span><span class="suit-large">'+solSuits[card.suit]+'</span><span class="corner-bottom">'+solRanks[card.rank-1]+solSuits[card.suit]+'</span>';
+      el.draggable=true;
+      if(solSelected&&solSelected.source===source&&solSelected.index===index)el.classList.add("selected");
+      el.addEventListener("click",e=>{e.stopPropagation();solSelect(source,index);});
+      el.addEventListener("dragstart",e=>{solSelected={source,index};e.dataTransfer.setData("text/plain","solitaire-card");e.dataTransfer.effectAllowed="move";});
+      return el;
+    }
+    function solMakeBack(){
+      const el=document.createElement("div");el.className="sol-card back";el.textContent="✦";return el;
+    }
+    function solRender(){
+      document.getElementById("sol-moves").textContent=solMoves;
+      const stock=document.getElementById("sol-stock");stock.innerHTML="";
+      if(solStock.length){stock.appendChild(solMakeBack());}else{const p=document.createElement("div");p.className="solitaire-placeholder";p.textContent=solWaste.length?"↻":"—";stock.appendChild(p);}
+      const waste=document.getElementById("sol-waste");waste.innerHTML="";
+      if(solWaste.length)waste.appendChild(solMakeCard(solWaste[solWaste.length-1],"waste",solWaste.length-1));
+      else {const p=document.createElement("div");p.className="solitaire-placeholder";p.textContent="—";waste.appendChild(p);}
+      document.querySelectorAll(".solitaire-foundation").forEach((el,i)=>{
+        el.innerHTML="";const pile=solFoundations[i];
+        if(pile.length)el.appendChild(solMakeCard(pile[pile.length-1],"foundation",i));
+        else {const p=document.createElement("div");p.className="solitaire-placeholder";p.textContent=solSuits[i];el.appendChild(p);}
+        el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();solMoveToFoundation(i);};el.onclick=()=>solMoveToFoundation(i);
+      });
+      document.querySelectorAll(".solitaire-column").forEach((el,i)=>{
+        el.innerHTML="";const pile=solTableau[i];
+        if(!pile.length){const p=document.createElement("div");p.className="solitaire-placeholder";p.textContent="K";el.appendChild(p);}
+        pile.forEach((card,j)=>{
+          if(!card.up){const back=solMakeBack();back.style.top=(j*26)+"px";el.appendChild(back);}
+          else {const node=solMakeCard(card,"tableau",i+":"+j);node.style.top=(j*26)+"px";node.addEventListener("dragstart",()=>{solSelected={source:"tableau",index:i+":"+j};});el.appendChild(node);}
+        });
+        el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();solMoveToColumn(i);};el.onclick=()=>solMoveToColumn(i);
+      });
+      document.getElementById("sol-status").textContent=solFoundations.every(p=>p.length===13)?"Gratulálok, megnyerted a játékot!":"Váltakozó színű sorokat építs csökkenő sorrendben.";
+    }
+    function solSelect(source,index){
+      if(source==="tableau"){
+        const [c,j]=index.split(":").map(Number);if(!solTableau[c][j].up)return;
+        if(solSelected&&solSelected.source===source&&solSelected.index===index){solSelected=null;solRender();return;}
+      }
+      solSelected={source,index};
+      if(solAutoMoveSelected())return;
+      solRender();
+    }
+    function solAutoMoveSelected(){
+      if(!solSelected)return false;
+      const moving=solPeekSelected();if(!moving||!moving.length)return false;
+      if(moving.length===1){
+        const card=moving[0],pile=solFoundations[card.suit],top=pile[pile.length-1];
+        if(card.rank===(top?top.rank+1:1)){
+          solSave();const cards=solTakeSelected();pile.push(cards[0]);solMoves++;solRender();return true;
+        }
+      }
+      const first=moving[0];
+      for(let i=0;i<solTableau.length;i++){
+        if(solSelected.source==="tableau"&&Number(solSelected.index.split(":")[0])===i)continue;
+        const dest=solTableau[i],top=dest[dest.length-1];
+        if((!top&&first.rank===13)||(top&&top.up&&solIsRed(top)!==solIsRed(first)&&top.rank===first.rank+1)){
+          solSave();const cards=solTakeSelected();dest.push(...cards);solMoves++;solRender();return true;
+        }
+      }
+      return false;
+    }
+    function solTakeSelected(){
+      if(!solSelected)return null;
+      const {source,index}=solSelected;let cards=null;
+      if(source==="waste"&&solWaste.length)cards=[solWaste.pop()];
+      else if(source==="tableau"){
+        const [c,j]=index.split(":").map(Number);cards=solTableau[c].splice(j);
+        if(solTableau[c].length&&!solTableau[c][solTableau[c].length-1].up)solTableau[c][solTableau[c].length-1].up=true;
+      } else if(source==="foundation"){const p=solFoundations[index];if(p.length)cards=[p.pop()];}
+      solSelected=null;return cards;
+    }
+    function solPeekSelected(){
+      if(!solSelected)return null;const {source,index}=solSelected;
+      if(source==="waste")return solWaste.length?[solWaste[solWaste.length-1]]:null;
+      if(source==="tableau"){const [c,j]=index.split(":").map(Number);return solTableau[c].slice(j);}
+      if(source==="foundation")return solFoundations[index].length?[solFoundations[index][solFoundations[index].length-1]]:null;
+      return null;
+    }
+    function solMoveToColumn(target){
+      if(!solSelected)return;
+      const moving=solPeekSelected();if(!moving||!moving.length)return;
+      const dest=solTableau[target],first=moving[0],top=dest[dest.length-1];
+      if((!top&&first.rank===13)||(top&&top.up&&solIsRed(top)!==solIsRed(first)&&top.rank===first.rank+1)){
+        solSave();const cards=solTakeSelected();solTableau[target].push(...cards);solMoves++;solRender();
+      }else if(solSelected.source==="tableau"&&Number(solSelected.index.split(":")[0])===target){solSelected=null;solRender();}
+    }
+    function solMoveToFoundation(target){
+      if(!solSelected)return;
+      const moving=solPeekSelected();if(!moving||moving.length!==1)return;
+      const card=moving[0],pile=solFoundations[target],top=pile[pile.length-1];
+      if(card.rank===(top?top.rank+1:1)&&card.suit===target){
+        solSave();const cards=solTakeSelected();pile.push(cards[0]);solMoves++;solRender();
+      }
+    }
+    function solDrawStock(){
+      if(solStock.length){solSave();const card=solStock.pop();card.up=true;solWaste.push(card);solMoves++;}
+      else if(solWaste.length){solSave();solStock=solWaste.reverse().map(c=>({...c,up:false}));solWaste=[];solMoves++;}
+      solSelected=null;solRender();
+    }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
       if (!activeGame) return;
@@ -1256,6 +1548,10 @@
         else if(activeGame==="snake" && snakeOver) initSnake();
         else if(activeGame==="tetris"){ if(tetrisOver)initTetris(); else tetrisDrop(); }
         else if(activeGame==="dino"){ if(dinoOver)initDino(); else dinoJump(); }
+        else if(activeGame==="reaction"){
+          if(reactionState==="idle"||reactionState==="result") startReaction();
+          else reactionStop();
+        }
         return;
       }
       if(["arrowleft","arrowright","arrowup","arrowdown"].includes(key))e.preventDefault();
