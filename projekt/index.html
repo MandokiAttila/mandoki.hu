@@ -257,23 +257,23 @@
       text-align: center;
     }
 
-    canvas {
-      display: block;
-      margin: 0 auto;
-      max-width: 100%;
-      border-radius: 14px;
-      background: #0f131c;
-      border: 1px solid var(--border);
-      touch-action: none;
-    }
-
-    /* ---------------- 2048 BIZTOS NÉGYZETES RÁCCSAL + OVERLAY ---------------- */
-    .board-2048-wrap {
+    /* ---------------- KÖZÖS NÉGYZETES JÁTÉKTÉR + OVERLAY ---------------- */
+    .stage-wrap {
       position: relative;
       width: 360px;
       max-width: 100%;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: #131824;
+      border: 1px solid var(--border);
+      touch-action: none;
     }
 
     .board-2048 {
@@ -328,7 +328,7 @@
       position: absolute;
       inset: 0;
       border-radius: 16px;
-      background: rgba(11, 13, 18, 0.86);
+      background: rgba(11, 13, 18, 0.88);
       backdrop-filter: blur(8px);
       display: none;
       flex-direction: column;
@@ -336,7 +336,7 @@
       justify-content: center;
       text-align: center;
       padding: 22px;
-      gap: 12px;
+      gap: 10px;
       z-index: 10;
       animation: viewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -378,7 +378,26 @@
       font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.45;
-      max-width: 270px;
+      max-width: 280px;
+    }
+
+    .space-hint {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .space-hint kbd {
+      font-family: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 6px;
     }
 
     .overlay-actions {
@@ -386,7 +405,7 @@
       gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     @keyframes tilePop {
@@ -416,7 +435,7 @@
       }
     }
 
-    /* ---------------- KÍGYÓ ---------------- */
+    /* ---------------- MOBIL IRÁNYÍTÁS ---------------- */
     .mobile-pad {
       display: none;
       margin-top: 14px;
@@ -430,7 +449,7 @@
       .mobile-pad {
         display: flex;
       }
-      .board-2048-wrap {
+      .stage-wrap {
         width: 312px;
       }
       .board-2048 {
@@ -490,12 +509,15 @@
       </div>
       <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong> (mobilon húzás vagy gombok).</p>
 
-      <div class="board-2048-wrap">
+      <div class="stage-wrap">
         <div class="board-2048" id="board-2048"></div>
         <div class="board-overlay" id="g2048-overlay">
           <div class="overlay-badge" id="g2048-overlay-badge"><i class="fa-solid fa-trophy"></i></div>
           <div class="overlay-title" id="g2048-overlay-title">Gratulálok!</div>
           <div class="overlay-desc" id="g2048-overlay-desc">Elérted a 2048-as lapkát!</div>
+          <div class="space-hint" id="g2048-space-hint" style="display:none;">
+            Nyomd meg a <kbd>SPACE</kbd> billentyűt az újrakezdéshez
+          </div>
           <div class="overlay-actions" id="g2048-overlay-actions"></div>
         </div>
       </div>
@@ -520,7 +542,22 @@
         <button class="btn btn-primary" onclick="initSnake()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
       </div>
       <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong>.</p>
-      <canvas id="snake-canvas" width="420" height="420"></canvas>
+
+      <div class="stage-wrap">
+        <canvas id="snake-canvas" width="360" height="360"></canvas>
+        <div class="board-overlay" id="snake-overlay">
+          <div class="overlay-badge over"><i class="fa-solid fa-circle-xmark"></i></div>
+          <div class="overlay-title">Játék vége!</div>
+          <div class="overlay-desc" id="snake-overlay-desc">Nekimentél a falnak vagy önmagadnak. Végső pontszám: 0.</div>
+          <div class="space-hint">
+            Nyomd meg a <kbd>SPACE</kbd> billentyűt az újrakezdéshez
+          </div>
+          <div class="overlay-actions">
+            <button class="btn btn-primary" onclick="initSnake()"><i class="fa-solid fa-rotate-right"></i> Új játék indítása</button>
+          </div>
+        </div>
+      </div>
+
       <div class="mobile-pad">
         <button class="btn" onclick="setSnakeDir(0, -1)"><i class="fa-solid fa-arrow-up"></i></button>
         <button class="btn" onclick="setSnakeDir(-1, 0)"><i class="fa-solid fa-arrow-left"></i></button>
@@ -568,6 +605,7 @@
     function hide2048Overlay() {
       g2048State.overlayOpen = false;
       document.getElementById("g2048-overlay").classList.remove("active");
+      document.getElementById("g2048-space-hint").style.display = "none";
     }
 
     function show2048Overlay(type) {
@@ -575,6 +613,7 @@
       const badge = document.getElementById("g2048-overlay-badge");
       const title = document.getElementById("g2048-overlay-title");
       const desc = document.getElementById("g2048-overlay-desc");
+      const spaceHint = document.getElementById("g2048-space-hint");
       const actions = document.getElementById("g2048-overlay-actions");
 
       g2048State.overlayOpen = true;
@@ -585,6 +624,7 @@
         badge.innerHTML = '<i class="fa-solid fa-trophy"></i>';
         title.textContent = "Gratulálok, elérted a 2048-at!";
         desc.textContent = `Szép munka! Jelenlegi pontszámod: ${g2048State.score}. Folytathatod a játékot a még nagyobb számokért, vagy indíthatsz újat.`;
+        spaceHint.style.display = "none";
 
         const contBtn = document.createElement("button");
         contBtn.className = "btn btn-success";
@@ -602,7 +642,8 @@
         badge.className = "overlay-badge over";
         badge.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
         title.textContent = "Játék vége!";
-        desc.textContent = `Betelt a tábla, már nincs több lehetséges lépés. Végső pontszám: ${g2048State.score}. Indíts új játékot!`;
+        desc.textContent = `Betelt a tábla, már nincs több lehetséges lépés. Végső pontszám: ${g2048State.score}.`;
+        spaceHint.style.display = "inline-flex";
 
         const restartBtn = document.createElement("button");
         restartBtn.className = "btn btn-primary";
@@ -816,7 +857,7 @@
       }
     }, { passive: true });
 
-    // ---------------- 2. KÍGYÓ (IRÁNYVÁLTÓ SORRAL + GYORSULÁSSAL) ----------------
+    // ---------------- 2. KÍGYÓ (EGYSÉGES GAME OVER OVERLAY + SPACE ÚJRAINDÍTÁS) ----------------
     const snakeCanvas = document.getElementById("snake-canvas");
     const snakeCtx = snakeCanvas.getContext("2d");
     const GRID_SIZE = 20;
@@ -831,6 +872,16 @@
     let snakeOver = false;
     let snakeDelay = 130;
     document.getElementById("snake-best").textContent = snakeBest;
+
+    function showSnakeOverlay(reasonText) {
+      document.getElementById("snake-overlay-desc").textContent =
+        `${reasonText} Végső pontszám: ${snakeScore}.`;
+      document.getElementById("snake-overlay").classList.add("active");
+    }
+
+    function hideSnakeOverlay() {
+      document.getElementById("snake-overlay").classList.remove("active");
+    }
 
     function spawnFood() {
       while (true) {
@@ -859,6 +910,7 @@
 
     function initSnake() {
       if (snakeTimer) clearTimeout(snakeTimer);
+      hideSnakeOverlay();
       snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
       snakeDir = { x: 1, y: 0 };
       dirQueue = [];
@@ -879,7 +931,10 @@
       }
       const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
 
-      if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE || snake.some(s => s.x === head.x && s.y === head.y)) {
+      const hitWall = head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE;
+      const hitSelf = snake.some(s => s.x === head.x && s.y === head.y);
+
+      if (hitWall || hitSelf) {
         snakeOver = true;
         if (snakeScore > snakeBest) {
           snakeBest = snakeScore;
@@ -887,6 +942,7 @@
           document.getElementById("snake-best").textContent = snakeBest;
         }
         drawSnake();
+        showSnakeOverlay(hitWall ? "Nekimentél a falnak." : "Nekimentél a saját farkadnak.");
         return;
       }
 
@@ -913,7 +969,7 @@
       snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
 
       // Finom háttérrács
-      snakeCtx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      snakeCtx.strokeStyle = "rgba(255, 255, 255, 0.04)";
       snakeCtx.lineWidth = 1;
       for (let i = 1; i < GRID_SIZE; i++) {
         snakeCtx.beginPath();
@@ -940,32 +996,30 @@
         snakeCtx.roundRect(seg.x * CELL + 1.5, seg.y * CELL + 1.5, CELL - 3, CELL - 3, 5);
         snakeCtx.fill();
       });
-
-      if (snakeOver) {
-        snakeCtx.fillStyle = "rgba(11, 13, 18, 0.78)";
-        snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-        snakeCtx.fillStyle = "#f3f4f6";
-        snakeCtx.font = "700 20px Inter, sans-serif";
-        snakeCtx.textAlign = "center";
-        snakeCtx.fillText("Játék vége!", snakeCanvas.width / 2, snakeCanvas.height / 2 - 12);
-        snakeCtx.fillStyle = "#9ca3af";
-        snakeCtx.font = "500 14px Inter, sans-serif";
-        snakeCtx.fillText("Kattints az 'Új játék' gombra az újrakezdéshez.", snakeCanvas.width / 2, snakeCanvas.height / 2 + 16);
-      }
     }
 
     // Billentyűzetkezelés
     window.addEventListener("keydown", (e) => {
       if (!activeGame) return;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(e.key) || e.code === "Space") {
         e.preventDefault();
       }
+
       if (activeGame === "g2048") {
+        if (g2048State.gameOver && (e.code === "Space" || e.key === " ")) {
+          init2048();
+          return;
+        }
         if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move2048("left");
         if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move2048("right");
         if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") move2048("up");
         if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") move2048("down");
       } else if (activeGame === "snake") {
+        if (snakeOver && (e.code === "Space" || e.key === " ")) {
+          initSnake();
+          return;
+        }
         if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") setSnakeDir(-1, 0);
         if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") setSnakeDir(1, 0);
         if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") setSnakeDir(0, -1);
