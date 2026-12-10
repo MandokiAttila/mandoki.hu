@@ -908,6 +908,51 @@
         justify-content: center; min-height: 44px; padding: 8px 18px;
       }
     }
+
+    /* Block Blast: a single responsive board and a three-piece tray. */
+    .blast-stage {width:min(440px,100%); margin:0 auto; display:grid; gap:clamp(8px,2vmin,16px); touch-action:manipulation;}
+    .blast-board-wrap {position:relative; min-width:0;}
+    .blast-board {display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); aspect-ratio:1; gap:3px; padding:6px; border-radius:14px; background:#141c35; border:1px solid #536a9d; box-shadow:inset 0 2px 8px #0005; touch-action:manipulation;}
+    .blast-cell {min-width:0;min-height:0;border:0;border-radius:4px;background:#24304f;padding:0;cursor:pointer;position:relative;}
+    .blast-color {background:linear-gradient(145deg,#ffffff38,transparent 58%),var(--block-color);border:1px solid #ffffff36;border-radius:4px;box-shadow:inset 0 2px 0 #ffffff35,inset 0 -3px 0 #0003;}
+    .blast-cell.blast-preview {background:var(--preview-color);opacity:.65;outline:1px solid #fff9;outline-offset:-1px;}
+    .blast-cell.blast-invalid {outline:2px solid #ff7b7b;outline-offset:-2px;}
+    .blast-burst-layer {
+      position:absolute; inset:0; pointer-events:none; z-index:12;
+      overflow:visible;
+    }
+    .blast-fragment {
+      position:absolute; pointer-events:none; border-radius:2px;
+      background:linear-gradient(145deg,#ffffff55,transparent 58%),var(--fragment-color);
+      box-shadow:inset 0 1px 0 #ffffff60,inset 0 -2px 0 #0003;
+      animation:blastFragmentFall var(--duration) linear var(--delay) both;
+      will-change:transform,opacity;
+    }
+    @keyframes blastFragmentFall {
+      0% {transform:translate(0,0) rotate(0deg) scale(1);opacity:1;}
+      24% {transform:translate(var(--burst-x),var(--burst-y)) rotate(var(--angle-mid)) scale(.98);opacity:1;}
+      62% {transform:translate(var(--drift-x),var(--fall-mid)) rotate(var(--angle-late)) scale(.86);opacity:.85;}
+      100% {transform:translate(var(--end-x),var(--fall-end)) rotate(var(--angle-end)) scale(.4);opacity:0;}
+    }
+    .blast-tray {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:none;}
+    .blast-piece {display:grid;place-items:center;min-width:0;aspect-ratio:1.3;container-type:size;border:1px solid var(--border);border-radius:12px;background:var(--card);cursor:grab;touch-action:none;padding:6px;}
+    .blast-piece:active {cursor:grabbing;}
+    .blast-piece[aria-pressed=true] {border-color:#60a5fa;background:#3b82f625;box-shadow:0 0 0 1px #60a5fa;}
+    .blast-piece:disabled {opacity:.3;cursor:default;}
+    .blast-piece-grid {display:grid;gap:2px;pointer-events:none;--mini:max(4px,min(22px,calc((100cqh - 8px)/5),calc((100cqw - 8px)/5)));grid-template-columns:repeat(var(--pw),var(--mini));grid-template-rows:repeat(var(--ph),var(--mini));}
+    .blast-piece-grid > span {min-width:0;min-height:0;}
+    .blast-ghost {position:fixed;z-index:9999;pointer-events:none;display:grid;opacity:.85;}
+    .blast-status {text-align:center;color:var(--muted);font-size:.84rem;min-height:1.3em;}
+    .blast-piece:focus-visible,.blast-cell:focus-visible {outline:2px solid #93c5fd;outline-offset:-2px;}
+    .expanded-game .blast-stage {width:min(100cqw,75cqh,640px);margin:0;}
+    #game-blast.expanded-game .play-space {min-height:240px;}
+    @media (orientation:landscape) and (max-height:520px) {
+      .expanded-game .blast-stage {width:min(100cqw,130cqh,760px);grid-template-columns:minmax(0,1fr) minmax(0,.35fr);align-items:center;}
+      .expanded-game .blast-tray {grid-template-columns:1fr;gap:5px;}
+      .expanded-game .blast-piece {aspect-ratio:auto;min-height:0;height:29cqh;padding:3px;}
+    }
+    @media(prefers-reduced-motion:reduce){.blast-fragment{display:none;}}
+
 </style>
 </head>
 <body>
@@ -971,6 +1016,7 @@
           <div class="game-name">Pasziánsz</div>
           <div class="game-desc">Klasszikus Klondike pasziánsz, időmérővel</div>
         </button>
+        <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
       </div>
     </section>
 
@@ -1145,6 +1191,23 @@
       <div class="solitaire-status" id="sol-status">Rakd az ászokat az alapokra, és építs csökkenő sorrendű, váltakozó színű sorokat!</div>
     </section>
 
+
+    <section class="game-view" id="game-blast">
+      <div class="game-header">
+        <div class="game-title-group"><h2>Block Blast</h2><span class="stat-pill">Pont: <span id="blast-score">0</span></span><span class="stat-pill">Rekord: <span id="blast-best">0</span></span></div>
+        <button class="btn btn-primary" type="button" onclick="initBlast()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
+      </div>
+      <p class="controls-hint">Húzd az alakzatokat a táblára, vagy válassz egy elemet és koppints a helyére. A teljes sorok és oszlopok eltűnnek.</p>
+      <div class="blast-stage">
+        <div class="blast-board-wrap">
+          <div class="blast-board" id="blast-board" role="group" aria-label="8 × 8-as játéktábla"></div>
+          <div class="board-overlay" id="blast-over"><div class="overlay-badge over"><i class="fa-solid fa-cubes"></i></div><div class="overlay-title">Játék vége!</div><p class="overlay-desc" id="blast-result"></p><button class="btn btn-primary" type="button" onclick="initBlast()">Új játék</button></div>
+        </div>
+        <div class="blast-tray" id="blast-tray" aria-label="Felhasználható alakzatok"></div>
+      </div>
+      <p class="blast-status" id="blast-status" role="status">Helyezd el a három alakzatot!</p>
+    </section>
+
       <a
     href="https://mandoki.hu"
     class="corner-btn"
@@ -1159,6 +1222,7 @@
 
     function openMenu() {
       activeGame = null;
+      blastCancelDrag();
       stopChessRobot();
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
@@ -1184,6 +1248,7 @@
       if (name === "dino") initDino();
       if (name === "reaction") resetReaction();
       if (name === "solitaire") initSolitaire();
+      if (name === "blast") initBlast();
     }
 
     // ---------------- 1. 2048 ----------------
@@ -2097,7 +2162,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -4310,6 +4375,144 @@ if(location.hash==='#sakk') openGame('chess');
     updateButton();
   })();
   </script>
+
+<script>
+const blastBoard = document.getElementById('blast-board');
+const blastTray = document.getElementById('blast-tray');
+const blastStatus = document.getElementById('blast-status');
+const blastColors = ['#3689ed','#f5b82e','#ad60e8','#f18335','#e54b52','#38b95e','#22b8be'];
+const blastShapes = [
+  ['1'],['11'],['1','1'],['111'],['1','1','1'],['1111'],['1','1','1','1'],['11111'],['1','1','1','1','1'],
+  ['11','11'],['111','111'],['11','11','11'],['111','111','111'],
+  ['10','11'],['01','11'],['11','10'],['11','01'],['100','100','111'],['001','001','111'],['111','100','100'],['111','001','001'],
+  ['111','010'],['010','111'],['10','11','10'],['01','11','01'],['011','110'],['110','011'],['10','11','01'],['01','11','10']
+];
+let blastGrid=[],blastPieces=[],blastScore=0,blastBest=0,blastSelected=-1,blastFinished=false,blastDrag=null;
+try {blastBest=Math.max(0,Number(localStorage.getItem('projekt_blast_best'))||0);} catch {}
+const blastCells=Array.from({length:64},(_,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='blast-cell';b.dataset.cell=i;b.setAttribute('aria-label',`${Math.floor(i/8)+1}. sor, ${i%8+1}. oszlop`);blastBoard.append(b);return b;
+});
+function blastNewPiece(){
+  const shape=blastShapes[Math.floor(Math.random()*blastShapes.length)];
+  return {w:shape[0].length,h:shape.length,cells:shape.flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[[x,y]]:[])),color:blastColors[Math.floor(Math.random()*blastColors.length)]};
+}
+function blastRefill(){blastPieces=Array.from({length:3},blastNewPiece);}
+function blastCanPlace(p,x,y){return !!p && p.cells.every(([dx,dy])=>x+dx>=0&&x+dx<8&&y+dy>=0&&y+dy<8&&!blastGrid[(y+dy)*8+x+dx]);}
+function blastHasMove(){return blastPieces.some(p=>p&&Array.from({length:64},(_,i)=>i).some(i=>blastCanPlace(p,i%8,Math.floor(i/8))));}
+function blastClearPreview(){for(const cell of blastCells){cell.classList.remove('blast-preview','blast-invalid');cell.style.removeProperty('--preview-color');}}
+function blastPreview(p,x,y){
+  blastClearPreview();if(!p)return;
+  const valid=blastCanPlace(p,x,y);
+  for(const [dx,dy] of p.cells){let a=x+dx,b=y+dy;if(a<0||a>=8||b<0||b>=8)continue;const cell=blastCells[b*8+a];cell.classList.add(valid?'blast-preview':'blast-invalid');cell.style.setProperty('--preview-color',p.color);}
+}
+function blastPaint(){
+  blastCells.forEach((cell,i)=>{
+    cell.className='blast-cell';
+    cell.style.removeProperty('--block-color');
+    cell.style.removeProperty('--preview-color');
+    if(blastGrid[i]){
+      cell.classList.add('blast-color');
+      cell.style.setProperty('--block-color',blastGrid[i]);
+    }
+  });
+  document.getElementById('blast-score').textContent=blastScore;
+  if(blastScore>blastBest){blastBest=blastScore;try{localStorage.setItem('projekt_blast_best',String(blastBest));}catch{}}
+  document.getElementById('blast-best').textContent=blastBest;
+}
+function blastBurst(cleared){
+  if(!cleared.size || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const wrap=blastBoard.parentElement, origin=wrap.getBoundingClientRect();
+  if(!origin.width)return;
+  const layer=document.createElement('div');
+  layer.className='blast-burst-layer';layer.setAttribute('aria-hidden','true');
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  for(const i of cleared){
+    const rect=blastCells[i].getBoundingClientRect();
+    const unit=Math.min(rect.width,rect.height);
+    if(!unit)continue;
+    const size=unit*.46;
+    for(let n=0;n<4;n++){
+      const dx=n%2?1:-1, dy=n<2?-1:1;
+      const f=document.createElement('span');f.className='blast-fragment';
+      f.style.left=(rect.left-origin.left+unit/2+dx*unit*.25-size/2)+'px';
+      f.style.top=(rect.top-origin.top+unit/2+dy*unit*.25-size/2)+'px';
+      f.style.width=f.style.height=size+'px';
+      const vx=dx*unit*rand(.32,.85), vy=-unit*rand(.24,.85)+(dy>0?unit*.35:0);
+      const spin=dx*rand(70,170);
+      const props={'--fragment-color':blastGrid[i], '--burst-x':vx+'px','--burst-y':vy+'px',
+        '--drift-x':vx*1.6+'px','--fall-mid':(vy+unit*.95)+'px','--end-x':vx*2.15+'px',
+        '--fall-end':(vy+unit*rand(2.3,3.8))+'px','--angle-mid':spin*.3+'deg',
+        '--angle-late':spin*.75+'deg','--angle-end':spin*1.5+'deg',
+        '--duration':rand(490,650)+'ms','--delay':rand(0,35)+'ms'};
+      for(const [key,val] of Object.entries(props))f.style.setProperty(key,val);
+      layer.append(f);
+    }
+  }
+  wrap.append(layer);
+  setTimeout(()=>layer.remove(),710);
+}
+function blastResetEffects(){
+  blastBoard.parentElement.querySelectorAll('.blast-burst-layer').forEach(layer=>layer.remove());
+}
+function blastPieceGrid(p){
+  const node=document.createElement('span');node.className='blast-piece-grid';node.style.setProperty('--pw',p.w);node.style.setProperty('--ph',p.h);
+  for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){const c=document.createElement('span');if(p.cells.some(([a,b])=>a===x&&b===y)){c.className='blast-color';c.style.setProperty('--block-color',p.color);}node.append(c);}return node;
+}
+function blastRenderTray(){
+  blastTray.replaceChildren();blastPieces.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='blast-piece';b.dataset.piece=i;b.disabled=!p||blastFinished;b.setAttribute('aria-label',p?`${i+1}. alakzat, ${p.cells.length} kocka`:'Felhasznált alakzat');b.setAttribute('aria-pressed',String(i===blastSelected));if(p)b.append(blastPieceGrid(p));blastTray.append(b);});
+}
+function blastSelect(i){if(blastFinished)return;blastSelected=blastSelected===i?-1:i;for(const b of blastTray.children)b.setAttribute('aria-pressed',String(Number(b.dataset.piece)===blastSelected));blastClearPreview();}
+function blastPlace(i,x,y){
+  const p=blastPieces[i];if(blastFinished||!blastCanPlace(p,x,y))return false;
+  for(const [dx,dy] of p.cells)blastGrid[(y+dy)*8+x+dx]=p.color;
+  blastScore+=p.cells.length;
+  const clear=new Set();
+  let lines=0;
+  for(let a=0;a<8;a++){
+    const row=Array.from({length:8},(_,b)=>a*8+b);
+    const col=Array.from({length:8},(_,b)=>b*8+a);
+    for(const line of [row,col]) if(line.every(k=>blastGrid[k])){ lines++; line.forEach(k=>clear.add(k)); }
+  }
+  blastPieces[i]=null;blastSelected=-1;
+  blastStatus.textContent=lines?`${lines} sor vagy oszlop törölve! +${lines*10} bónuszpont`:'Helyezd el a következő alakzatot!';
+  if(lines){
+    blastBurst(clear);
+    clear.forEach(k=>blastGrid[k]=null);
+    blastScore+=lines*10;
+  }
+  if(blastPieces.every(p=>!p))blastRefill();
+  blastFinished=!blastHasMove();
+  blastPaint();blastRenderTray();
+  if(blastFinished){document.getElementById('blast-result').textContent=`Nincs több lehetséges lépés. Pontszámod: ${blastScore}.`;document.getElementById('blast-over').classList.add('active');blastStatus.textContent='Nincs több lehetséges lépés.';}
+  return true;
+}
+function blastCancelDrag(){if(blastDrag){blastDrag.ghost?.remove();blastDrag=null;}blastClearPreview();}
+function initBlast(){blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
+function blastDragPosition(e,d){
+  const first=blastCells[0].getBoundingClientRect(), second=blastCells[1].getBoundingClientRect();const step=second.left-first.left;
+  const left=e.clientX-(d.p.w*step)/2, top=e.clientY-(d.p.h*step)/2-(d.touch?step*.7:0);
+  const x=Math.round((left-first.left)/step),y=Math.round((top-first.top)/step);
+  if(!d.ghost){d.ghost=blastPieceGrid(d.p);d.ghost.classList.add('blast-ghost');(document.fullscreenElement||document.webkitFullscreenElement||document.body).append(d.ghost);}
+  d.ghost.style.left=left+'px';d.ghost.style.top=top+'px';d.ghost.style.setProperty('--mini',first.width+'px');d.ghost.style.gap=Math.max(0,step-first.width)+'px';
+  blastPreview(d.p,x,y);return {x,y};
+}
+blastTray.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.blast-piece');if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
+  const i=Number(b.dataset.piece);blastCancelDrag();blastDrag={i,p:blastPieces[i],id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',moved:false,ghost:null};b.setPointerCapture(e.pointerId);
+});
+blastTray.addEventListener('pointermove',e=>{const d=blastDrag;if(!d||e.pointerId!==d.id)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;blastDragPosition(e,d);});
+blastTray.addEventListener('pointerup',e=>{
+  const d=blastDrag;if(!d||e.pointerId!==d.id)return;
+  const pos=d.moved?blastDragPosition(e,d):null;blastCancelDrag();if(pos){if(!blastPlace(d.i,pos.x,pos.y)){blastSelected=-1;blastSelect(d.i);}}else blastSelect(d.i);
+});
+blastTray.addEventListener('pointercancel',blastCancelDrag);
+blastTray.addEventListener('lostpointercapture',e=>{if(blastDrag&&e.pointerId===blastDrag.id)blastCancelDrag();});
+blastTray.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.blast-piece');if(b&&!b.disabled)blastSelect(Number(b.dataset.piece));});
+blastBoard.addEventListener('pointermove',e=>{if(blastDrag||blastSelected<0)return;const c=e.target.closest('.blast-cell');if(c){const i=Number(c.dataset.cell);blastPreview(blastPieces[blastSelected],i%8,Math.floor(i/8));}});
+blastBoard.addEventListener('pointerleave',blastClearPreview);
+blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');if(!c||blastSelected<0)return;const i=Number(c.dataset.cell);blastPlace(blastSelected,i%8,Math.floor(i/8));});
+</script>
+
 <script>
   (() => {
     let expanded = null;
@@ -4349,7 +4552,7 @@ if(location.hash==='#sakk') openGame('chess');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
