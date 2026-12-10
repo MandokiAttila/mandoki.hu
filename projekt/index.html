@@ -282,6 +282,8 @@
     }
 
     .board-2048 {
+      position: relative;
+      isolation: isolate;
       width: 100%;
       height: 100%;
       padding: 10px;
@@ -319,6 +321,13 @@
       line-height: 1;
       color: #fff;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.22);
+    }
+
+    .board-2048.is-sliding > .cell-2048 > .tile-2048 {visibility:hidden;}
+    .g2048-motion-layer {position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:inherit;}
+    .g2048-motion-layer .tile-2048 {
+      position:absolute; margin:0; animation:none !important; transition:none !important;
+      will-change:transform; pointer-events:none;
     }
 
     .tile-2048.tile-new {
@@ -1340,12 +1349,14 @@
 
     function openMenu() {
       activeGame = null;
+      cancel2048Motion();
       stopTwentyoneTimer();
       blastCancelDrag();
       blastResetEffects();
       stopChessRobot();
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
+      cancelTetrisClear();
       clearTetrisTouch();
       if (dinoTimer) clearTimeout(dinoTimer);
       stopReaction();
@@ -1385,6 +1396,16 @@
     };
     document.getElementById("g2048-best").textContent = g2048State.best;
     let g2048OverlayTimer = null;
+    let g2048MotionTimer = null, g2048QueuedDir = null;
+
+    function cancel2048Motion() {
+      cancelAnimationFrame(g2048MotionTimer);
+      g2048MotionTimer = null;
+      g2048QueuedDir = null;
+      const board = document.getElementById("board-2048");
+      board.classList.remove("is-sliding");
+      board.querySelector(".g2048-motion-layer")?.remove();
+    }
 
     function hide2048Overlay() {
       if (g2048OverlayTimer) {
@@ -1463,6 +1484,7 @@
     }
 
     function init2048() {
+      cancel2048Motion();
       g2048State.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
       g2048State.score = 0;
       g2048State.newSet.clear();
@@ -1488,94 +1510,91 @@
       g2048State.newSet.add(`${r},${c}`);
     }
 
-    function slideRow2048(row) {
-      const nums = row.filter(v => v !== 0);
-      const out = [];
-      const mergedFlags = [];
-      for (let i = 0; i < nums.length; i++) {
-        if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
-          const merged = nums[i] * 2;
-          out.push(merged);
-          mergedFlags.push(true);
-          g2048State.score += merged;
-          i++;
-        } else {
-          out.push(nums[i]);
-          mergedFlags.push(false);
+    // Egy mozdulat megtervezése: minden eredeti lap útja és az összevonások.
+    function plan2048(dir, grid) {
+      const next = Array.from({length:4},()=>Array(4).fill(0));
+      const moves = [], merged = new Set();
+      let gain = 0;
+      for(let lane=0;lane<4;lane++) {
+        const coords = Array.from({length:4},(_,i)=>
+          dir==="left"?[lane,i]:dir==="right"?[lane,3-i]:dir==="up"?[i,lane]:[3-i,lane]);
+        const occupied = coords.filter(([r,c])=>grid[r][c]);
+        let dest = 0;
+        for(let i=0;i<occupied.length;i++) {
+          const from = occupied[i], value = grid[from[0]][from[1]], to = coords[dest++];
+          const [r,c] = to;
+          moves.push({from,to});
+          if(i+1<occupied.length && grid[occupied[i+1][0]][occupied[i+1][1]]===value) {
+            moves.push({from:occupied[++i],to});
+            next[r][c]=value*2; gain+=value*2; merged.add(`${r},${c}`);
+          } else next[r][c]=value;
         }
       }
-      while (out.length < 4) {
-        out.push(0);
-        mergedFlags.push(false);
+      return {next,moves,merged,gain,changed:moves.some(m=>m.from[0]!==m.to[0]||m.from[1]!==m.to[1])};
+    }
+
+    function animate2048(moves, done) {
+      const board=document.getElementById("board-2048");
+      const cells=Array.from(board.children).filter(el=>el.classList.contains("cell-2048"));
+      if(cells.length!==16 || !board.clientWidth){done();return;}
+      const layer=document.createElement("div");
+      layer.className="g2048-motion-layer";layer.setAttribute("aria-hidden","true");
+      board.append(layer);
+      const rect=layer.getBoundingClientRect(), sprites=[];
+      for(const {from,to} of moves) {
+        const src=cells[from[0]*4+from[1]], dest=cells[to[0]*4+to[1]];
+        const original=src.firstElementChild;
+        if(!original)continue;
+        const r=src.getBoundingClientRect(), t=dest.getBoundingClientRect();
+        const tile=original.cloneNode(true);
+        tile.className="tile-2048";
+        Object.assign(tile.style,{left:(r.left-rect.left)+"px",top:(r.top-rect.top)+"px",width:r.width+"px",height:r.height+"px",transform:"translate3d(0,0,0)"});
+        layer.append(tile);
+        sprites.push({tile,dx:t.left-r.left,dy:t.top-r.top});
       }
-      return { out, mergedFlags };
+      if(!sprites.length){layer.remove();done();return;}
+      board.classList.add("is-sliding");
+      // Frame-based movement is independent of CSS animation preferences.
+      const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?150:230;
+      let start=null;
+      function frame(now){
+        if(start===null)start=now;
+        const t=Math.min(1,(now-start)/duration), q=1-Math.pow(1-t,2);
+        for(const {tile,dx,dy} of sprites)tile.style.transform=`translate3d(${dx*q}px,${dy*q}px,0)`;
+        if(t<1){g2048MotionTimer=requestAnimationFrame(frame);return;}
+        g2048MotionTimer=null;layer.remove();board.classList.remove("is-sliding");done();
+      }
+      g2048MotionTimer=requestAnimationFrame(frame);
     }
 
     function move2048(dir) {
-      if (activeGame !== "g2048" || g2048State.gameOver || g2048State.overlayOpen) return;
-      const prev = JSON.stringify(g2048State.grid);
-      g2048State.newSet.clear();
-      g2048State.mergedSet.clear();
-
-      if (dir === "left") {
-        for (let r = 0; r < 4; r++) {
-          const { out, mergedFlags } = slideRow2048(g2048State.grid[r]);
-          g2048State.grid[r] = out;
-          mergedFlags.forEach((m, c) => { if (m) g2048State.mergedSet.add(`${r},${c}`); });
-        }
-      } else if (dir === "right") {
-        for (let r = 0; r < 4; r++) {
-          const rev = [...g2048State.grid[r]].reverse();
-          const { out, mergedFlags } = slideRow2048(rev);
-          g2048State.grid[r] = out.reverse();
-          mergedFlags.reverse().forEach((m, c) => { if (m) g2048State.mergedSet.add(`${r},${c}`); });
-        }
-      } else if (dir === "up" || dir === "down") {
-        for (let c = 0; c < 4; c++) {
-          let col = [0, 1, 2, 3].map(r => g2048State.grid[r][c]);
-          if (dir === "down") col.reverse();
-          const { out, mergedFlags } = slideRow2048(col);
-          if (dir === "down") {
-            out.reverse();
-            mergedFlags.reverse();
-          }
-          for (let r = 0; r < 4; r++) {
-            g2048State.grid[r][c] = out[r];
-            if (mergedFlags[r]) g2048State.mergedSet.add(`${r},${c}`);
-          }
-        }
-      }
-
-      if (JSON.stringify(g2048State.grid) !== prev) {
-        addTile2048();
-        if (g2048State.score > g2048State.best) {
-          g2048State.best = g2048State.score;
-          localStorage.setItem("projekt_2048_best", String(g2048State.best));
-        }
-        render2048(g2048State.mergedSet.size > 0);
-
-        const maxTile = get2048MaxTile();
-        if (maxTile >= 2048 && !g2048State.wonNotified) {
-          g2048State.wonNotified = true;
-          if (g2048OverlayTimer) clearTimeout(g2048OverlayTimer);
-          g2048OverlayTimer = setTimeout(() => {
-            if (activeGame === "g2048" && g2048State.wonNotified && !g2048State.gameOver) {
-              show2048Overlay("win");
-            }
-          }, 220);
+      if(activeGame!=="g2048" || g2048State.gameOver || g2048State.overlayOpen || g2048OverlayTimer!==null) return;
+      if(!["left","right","up","down"].includes(dir))return;
+      if(g2048MotionTimer!==null){g2048QueuedDir=dir;return;}
+      const plan=plan2048(dir,g2048State.grid);
+      if(!plan.changed)return;
+      g2048State.grid=plan.next;g2048State.score+=plan.gain;
+      g2048State.newSet.clear();g2048State.mergedSet=plan.merged;
+      addTile2048();
+      if(g2048State.score>g2048State.best){g2048State.best=g2048State.score;try{localStorage.setItem("projekt_2048_best",String(g2048State.best));}catch{}}
+      animate2048(plan.moves,()=>{
+        if(activeGame!=="g2048")return;
+        render2048(plan.gain>0);
+        const won=get2048MaxTile()>=2048&&!g2048State.wonNotified;
+        const over=!has2048Moves();
+        if(won||over){
+          if(won)g2048State.wonNotified=true;
+          g2048State.gameOver=over;
+          g2048QueuedDir=null;
+          g2048OverlayTimer=setTimeout(()=>{
+            g2048OverlayTimer=null;
+            if(activeGame==="g2048")show2048Overlay(over?"over":"win");
+          },200);
           return;
         }
-
-        if (!has2048Moves()) {
-          g2048State.gameOver = true;
-          if (g2048OverlayTimer) clearTimeout(g2048OverlayTimer);
-          g2048OverlayTimer = setTimeout(() => {
-            if (activeGame === "g2048" && g2048State.gameOver) {
-              show2048Overlay("over");
-            }
-          }, 260);
-        }
-      }
+        const queued=g2048QueuedDir;g2048QueuedDir=null;
+        if(queued)move2048(queued);
+      });
     }
 
     const TILE_COLORS = {
@@ -1846,6 +1865,11 @@
       [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]
     ];
     let tetrisBoard, tetrisPiece, tetrisScore=0, tetrisLines=0, tetrisOver=false, tetrisTimer=null;
+    let tetrisClearFrame=null, tetrisClearEffect=null;
+    function cancelTetrisClear(){
+      if(tetrisClearFrame!==null)cancelAnimationFrame(tetrisClearFrame);
+      tetrisClearFrame=null;tetrisClearEffect=null;
+    }
     function tetrisNewPiece() {
       const type=Math.floor(Math.random()*TSHAPES.length), shape=TSHAPES[type].map(r=>r.slice());
       tetrisPiece={shape,x:Math.floor((TW-shape[0].length)/2),y:0,color:TCOLORS[type]};
@@ -1860,35 +1884,79 @@
     function tetrisDraw() {
       tetrisCtx.fillStyle="#101722"; tetrisCtx.fillRect(0,0,300,600);
       for(let y=0;y<TH;y++) for(let x=0;x<TW;x++) {
-        const color=tetrisBoard[y][x]; if(color) { tetrisCtx.fillStyle=color; tetrisCtx.fillRect(x*TC+1,y*TC+1,TC-2,TC-2); }
+        const color=tetrisBoard[y][x]; if(color && !tetrisClearEffect?.rows.includes(y)) { tetrisCtx.fillStyle=color; tetrisCtx.fillRect(x*TC+1,y*TC+1,TC-2,TC-2); }
         tetrisCtx.strokeStyle="rgba(255,255,255,.06)"; tetrisCtx.strokeRect(x*TC,y*TC,TC,TC);
       }
       if(tetrisPiece) tetrisPiece.shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){tetrisCtx.fillStyle=tetrisPiece.color;tetrisCtx.fillRect((tetrisPiece.x+x)*TC+1,(tetrisPiece.y+y)*TC+1,TC-2,TC-2);}}));
+      if(tetrisClearEffect) drawTetrisClear(tetrisClearEffect);
       document.getElementById("tetris-score").textContent=tetrisScore;
       document.getElementById("tetris-lines").textContent=tetrisLines;
     }
+    function drawTetrisClear(fx){
+      const ctx=tetrisCtx,t=fx.progress;
+      ctx.save();
+      for(const y of fx.rows){
+        // A brief colored sweep, then fragments drift down and fade.
+        for(let x=0;x<TW;x++){
+          const local=Math.max(0,Math.min(1,(t-x*.025)/.77));
+          const size=(TC-2)*(1-local*.86);
+          ctx.globalAlpha=1-local;
+          ctx.fillStyle=tetrisBoard[y][x];
+          ctx.fillRect(x*TC+TC/2-size/2,y*TC+TC/2-size/2,size,size);
+          ctx.globalAlpha=(1-local)*.25;
+          ctx.fillStyle="#fff";ctx.fillRect(x*TC+TC/2-size/2,y*TC+TC/2-size/2,size,size);
+        }
+      }
+      for(const p of fx.parts){
+        const q=Math.max(0,(t-p.delay)/(1-p.delay));if(q<=0||q>=1)continue;
+        ctx.save();ctx.globalAlpha=(1-q)*(1-q*.35);
+        ctx.translate(p.x+p.vx*q,p.y+p.vy*q+45*q*q);ctx.rotate(p.spin*q);
+        ctx.fillStyle=p.color;const size=p.size*(1-q*.45);ctx.fillRect(-size/2,-size/2,size,size);ctx.restore();
+      }
+      ctx.restore();
+    }
     function tetrisLock() {
+      if(!tetrisPiece||tetrisClearEffect)return;
       tetrisPiece.shape.forEach((row,y)=>row.forEach((v,x)=>{if(v && tetrisPiece.y+y>=0)tetrisBoard[tetrisPiece.y+y][tetrisPiece.x+x]=tetrisPiece.color;}));
-      let cleared=0;
-      for(let y=TH-1;y>=0;y--) if(tetrisBoard[y].every(Boolean)){tetrisBoard.splice(y,1);tetrisBoard.unshift(Array(TW).fill(0));cleared++;y++;}
-      if(cleared){tetrisLines+=cleared;tetrisScore+=[0,100,300,500,800][cleared]||800;}
-      tetrisNewPiece(); tetrisDraw();
+      tetrisPiece=null;
+      const rows=[];for(let y=0;y<TH;y++)if(tetrisBoard[y].every(Boolean))rows.push(y);
+      if(!rows.length){tetrisNewPiece();tetrisDraw();return;}
+      tetrisLines+=rows.length;tetrisScore+=[0,100,300,500,800][rows.length]||800;
+      const parts=[];
+      for(const y of rows)for(let x=0;x<TW;x++)for(let k=0;k<4;k++)parts.push({
+        x:x*TC+TC*(k%2?.72:.28),y:y*TC+TC*(k>1?.72:.28),
+        vx:(Math.random()-.5)*95,vy:-15-Math.random()*35,spin:(Math.random()-.5)*5,
+        color:tetrisBoard[y][x],size:8+Math.random()*5,delay:x*.018
+      });
+      const fx={rows,parts,progress:0};tetrisClearEffect=fx;
+      const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?240:440;
+      let start=null;tetrisDraw();
+      function frame(now){
+        if(tetrisClearEffect!==fx||activeGame!=="tetris")return;
+        if(start===null)start=now;
+        fx.progress=Math.min(1,(now-start)/duration);
+        if(fx.progress<1){tetrisDraw();tetrisClearFrame=requestAnimationFrame(frame);return;}
+        tetrisBoard=tetrisBoard.filter((_,y)=>!rows.includes(y));
+        while(tetrisBoard.length<TH)tetrisBoard.unshift(Array(TW).fill(0));
+        cancelTetrisClear();tetrisNewPiece();tetrisDraw();
+      }
+      tetrisClearFrame=requestAnimationFrame(frame);
     }
     function tetrisTick() {
-      if(tetrisOver || activeGame!=="tetris") return;
+      if(tetrisOver || activeGame!=="tetris" || tetrisClearEffect || !tetrisPiece) return;
       if(!tetrisCollides(tetrisPiece.x,tetrisPiece.y+1,tetrisPiece.shape)) tetrisPiece.y++;
       else tetrisLock();
       tetrisDraw();
     }
-    function tetrisMove(dx) { if(activeGame!=="tetris"||tetrisOver)return; if(!tetrisCollides(tetrisPiece.x+dx,tetrisPiece.y,tetrisPiece.shape))tetrisPiece.x+=dx;tetrisDraw(); }
+    function tetrisMove(dx) { if(activeGame!=="tetris"||tetrisOver||tetrisClearEffect||!tetrisPiece)return; if(!tetrisCollides(tetrisPiece.x+dx,tetrisPiece.y,tetrisPiece.shape))tetrisPiece.x+=dx;tetrisDraw(); }
     function tetrisRotate() {
-      if(activeGame!=="tetris"||tetrisOver)return;
+      if(activeGame!=="tetris"||tetrisOver||tetrisClearEffect||!tetrisPiece)return;
       const rotated=tetrisPiece.shape[0].map((_,i)=>tetrisPiece.shape.map(row=>row[i]).reverse());
       if(!tetrisCollides(tetrisPiece.x,tetrisPiece.y,rotated))tetrisPiece.shape=rotated;
       tetrisDraw();
     }
     function tetrisDrop() {
-      if(activeGame!=="tetris"||tetrisOver)return;
+      if(activeGame!=="tetris"||tetrisOver||tetrisClearEffect||!tetrisPiece)return;
       while(!tetrisCollides(tetrisPiece.x,tetrisPiece.y+1,tetrisPiece.shape))tetrisPiece.y++;
       tetrisLock();
     }
@@ -1923,6 +1991,7 @@
     }
     window.addEventListener("blur", () => clearTetrisTouch());
     function initTetris() {
+      cancelTetrisClear();
       clearTetrisTouch();
       clearInterval(tetrisTimer); tetrisBoard=Array.from({length:TH},()=>Array(TW).fill(0));
       tetrisScore=0;tetrisLines=0;tetrisOver=false;tetrisPiece=null;
@@ -1934,6 +2003,24 @@
     const dinoCanvas=document.getElementById("dino-canvas"), dinoCtx=dinoCanvas.getContext("2d");
     const DINO_GROUND=158, DINO_X=58;
     let dinoY=DINO_GROUND-42,dinoV=0,dinoObstacles=[],dinoScore=0,dinoSpeed=7,dinoOver=false,dinoTimer=null,dinoFrame=0,dinoNextObstacle=95,dinoLeg=0;
+    function dinoRand(min,max){return min+Math.random()*(max-min);}
+    function dinoSpawn(){
+      const roll=Math.random();
+      let parts=[];
+      if(roll<.22){parts=[{dx:0,w:dinoRand(20,33),h:dinoRand(15,24),kind:"rock"}];}
+      else if(roll<.64){parts=[{dx:0,w:dinoRand(15,24),h:dinoRand(26,46),kind:"cactus"}];}
+      else {
+        const w=dinoRand(12,18), w2=dinoRand(13,20);
+        parts=[{dx:0,w,h:dinoRand(23,39),kind:"cactus"},{dx:w+dinoRand(3,8),w:w2,h:dinoRand(20,42),kind:"cactus"}];
+      }
+      const width=Math.max(...parts.map(p=>p.dx+p.w));
+      for(const p of parts)dinoObstacles.push({x:620+p.dx,w:p.w,h:p.h,kind:p.kind});
+      // A csoportok közötti távolság biztosítja a következő ugrás idejét.
+      // Véletlen rövid, közepes és hosszú szünetek, sebességfüggő alsó korláttal.
+      const min=Math.ceil(39+width/dinoSpeed);
+      const extra=Math.random()<.30?dinoRand(0,11):Math.random()<.65?dinoRand(12,36):dinoRand(37,76);
+      dinoNextObstacle=Math.floor(min+extra);
+    }
     function dinoJump(){if(activeGame!=="dino"||dinoOver)return;if(dinoY>=DINO_GROUND-43){dinoV=-15.5;}}
     function dinoDraw(){
       dinoCtx.clearRect(0,0,600,200);dinoCtx.fillStyle="#131824";dinoCtx.fillRect(0,0,600,200);
@@ -1945,13 +2032,19 @@
       dinoCtx.fillStyle="#e5e7eb";dinoCtx.fillRect(DINO_X+8,dinoY+13,27,25);dinoCtx.fillRect(DINO_X+25,dinoY+2,22,20);dinoCtx.fillRect(DINO_X+39,dinoY+8,15,8);dinoCtx.fillRect(DINO_X+3,dinoY+17,10,7);dinoCtx.fillRect(DINO_X+13,dinoY+34,8,7);
       dinoCtx.fillStyle="#131824";dinoCtx.fillRect(DINO_X+40,dinoY+7,3,3);
       dinoCtx.fillStyle="#e5e7eb";if(dinoY<DINO_GROUND-42){dinoCtx.fillRect(DINO_X+13,dinoY+38,7,5);dinoCtx.fillRect(DINO_X+29,dinoY+37,7,6);}else if(Math.floor(dinoLeg/5)%2===0){dinoCtx.fillRect(DINO_X+13,dinoY+37,7,10);dinoCtx.fillRect(DINO_X+29,dinoY+37,7,5);}else{dinoCtx.fillRect(DINO_X+13,dinoY+37,7,5);dinoCtx.fillRect(DINO_X+29,dinoY+37,7,10);}
-      dinoCtx.fillStyle="#10b981";dinoObstacles.forEach(o=>{dinoCtx.fillRect(o.x+o.w*.35,DINO_GROUND-o.h,o.w*.3,o.h);dinoCtx.fillRect(o.x,DINO_GROUND-o.h*.62,o.w*.42,o.h*.22);dinoCtx.fillRect(o.x+o.w*.58,DINO_GROUND-o.h*.8,o.w*.42,o.h*.2);});
+      dinoObstacles.forEach(o=>{
+        if(o.kind==="rock"){
+          dinoCtx.fillStyle="#94a3b8";dinoCtx.beginPath();dinoCtx.moveTo(o.x,DINO_GROUND);dinoCtx.lineTo(o.x+o.w*.16,DINO_GROUND-o.h*.65);dinoCtx.lineTo(o.x+o.w*.44,DINO_GROUND-o.h);dinoCtx.lineTo(o.x+o.w*.76,DINO_GROUND-o.h*.8);dinoCtx.lineTo(o.x+o.w,DINO_GROUND);dinoCtx.closePath();dinoCtx.fill();
+        }else{
+          dinoCtx.fillStyle="#10b981";dinoCtx.fillRect(o.x+o.w*.35,DINO_GROUND-o.h,o.w*.3,o.h);dinoCtx.fillRect(o.x,DINO_GROUND-o.h*.62,o.w*.42,o.h*.22);dinoCtx.fillRect(o.x+o.w*.58,DINO_GROUND-o.h*.8,o.w*.42,o.h*.2);
+        }
+      });
       dinoCtx.fillStyle="#cbd5e1";dinoCtx.font="bold 15px Inter, sans-serif";dinoCtx.fillText("HI  "+String(Math.floor(dinoScore)).padStart(5,"0"),485,25);
     }
     function dinoTick(){
       if(activeGame!=="dino"||dinoOver)return;
       dinoFrame++;dinoLeg++;dinoV+=.92;dinoY+=dinoV;if(dinoY>DINO_GROUND-42){dinoY=DINO_GROUND-42;dinoV=0;}
-      if(--dinoNextObstacle<=0){const h=25+Math.random()*23,w=13+Math.random()*12;dinoObstacles.push({x:620,w,h});dinoNextObstacle= Math.max(48,Math.floor(82+Math.random()*48-(dinoSpeed-7)*3));}
+      if(--dinoNextObstacle<=0)dinoSpawn();
       dinoObstacles.forEach(o=>o.x-=dinoSpeed);dinoObstacles=dinoObstacles.filter(o=>o.x>-35);
       const hit=dinoObstacles.some(o=>DINO_X+51>o.x+3&&DINO_X+10<o.x+o.w-2&&dinoY+39>DINO_GROUND-o.h+3);
       if(hit){dinoOver=true;document.getElementById("dino-overlay").classList.add("active");dinoDraw();return;}
@@ -1960,7 +2053,7 @@
       dinoDraw();dinoTimer=setTimeout(dinoTick,16);
     }
     function initDino(){
-      clearTimeout(dinoTimer);dinoY=DINO_GROUND-42;dinoV=0;dinoObstacles=[];dinoScore=0;dinoSpeed=7;dinoOver=false;dinoFrame=0;dinoLeg=0;dinoNextObstacle=95;
+      clearTimeout(dinoTimer);dinoY=DINO_GROUND-42;dinoV=0;dinoObstacles=[];dinoScore=0;dinoSpeed=7;dinoOver=false;dinoFrame=0;dinoLeg=0;dinoNextObstacle=Math.floor(dinoRand(42,95));
       document.getElementById("dino-score").textContent="0";document.getElementById("dino-overlay").classList.remove("active");
       dinoDraw();dinoTimer=setTimeout(dinoTick,16);
     }
