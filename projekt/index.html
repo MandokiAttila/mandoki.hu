@@ -1508,7 +1508,7 @@
       const rank=solRanks[card.rank-1],suit=solSuits[card.suit];
       const corner=`<span class="corner"><b>${rank}</b><span>${suit}</span></span>`;
       const center=card.rank>=11
-        ? `<span class="court-art"><span class="court-label">${card.rank===11?"JACK":card.rank===12?"QUEEN":"KING"}</span><span class="crown">${card.rank===11?"♞":card.rank===12?"♛":"♚"}</span><span class="court-suit">${suit}</span></span>`
+        ? `<span class="court-art"><span class="court-label">${card.rank===11?"":card.rank===12?"":""}</span><span class="crown">${card.rank===11?"♞":card.rank===12?"♛":"♚"}</span><span class="court-suit">${suit}</span></span>`
         : `<span class="suit-large">${suit}</span>`;
       el.innerHTML=corner+center+'<span class="corner corner-bottom"><b>'+rank+'</b><span>'+suit+'</span></span>';
       el.draggable=true;
