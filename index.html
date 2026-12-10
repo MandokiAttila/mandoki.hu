@@ -196,7 +196,7 @@
     <div class="avatar">MA</div>
 
     <h1>Mándoki Attila</h1>
-    <p class="bio">Elérhetőségeim és közösségi felületeim egy helyen.</p>
+    <p class="bio">tesztuzem gatya helo sziasztok</p>
 
     <div class="links" id="links-container"></div>
 
@@ -216,7 +216,7 @@
     // Linkjeim
     // ============================================================
     const LINKS = [
-       {
+      {
         title: "Instagram",
         subtitle: "@mandoki.attila",
         url: "https://www.instagram.com/mandoki.attila",
@@ -245,11 +245,40 @@
     const container = document.getElementById("links-container");
     const toast = document.getElementById("toast");
     const viewCountEl = document.getElementById("view-count");
+    let toastTimeout = null;
 
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2200);
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.top = "-9999px";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        temp.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(temp);
+        return ok;
+      } catch (_) {
+        return false;
+      }
     }
 
     LINKS.forEach((item) => {
@@ -257,11 +286,16 @@
       a.className = "link-card";
 
       if (item.copyText) {
-        a.href = "#";
-        a.addEventListener("click", (e) => {
+        a.href = "javascript:void(0)";
+        a.setAttribute("role", "button");
+        a.addEventListener("click", async (e) => {
           e.preventDefault();
-          navigator.clipboard.writeText(item.copyText);
-          showToast(`Kimásolva: ${item.copyText}`);
+          const success = await copyToClipboard(item.copyText);
+          if (success) {
+            showToast(`Kimásolva: ${item.copyText}`);
+          } else {
+            showToast(`Másold ki kézzel: ${item.copyText}`);
+          }
         });
       } else {
         a.href = item.url;
