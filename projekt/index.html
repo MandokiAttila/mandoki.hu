@@ -885,6 +885,18 @@
     }
     [data-theme="light"] .btn-primary:is(:hover,:focus-visible) {background:#354fb3;color:white;}
     [data-theme="light"] .btn-success:is(:hover,:focus-visible) {background:#096444;color:white;}
+    /* Mobil: dupla koppintásos zoom tiltása, kétujjas nagyítás megtartása. */
+    html, body, .game-view, .btn, .game-card { touch-action: manipulation; }
+    #tetris-canvas { touch-action: none; }
+    #game-tetris .tetris-touch-hint { display: none; }
+    @media (pointer: coarse) {
+      #game-tetris .tetris-key-hint { display: none; }
+      #game-tetris .tetris-touch-hint { display: inline; }
+      #game-tetris .tetris-side-button { display: none; }
+      #game-tetris .tetris-controls .btn {
+        justify-content: center; min-height: 44px; padding: 8px 18px;
+      }
+    }
 </style>
 </head>
 <body>
@@ -1025,7 +1037,7 @@
         </div>
         <button class="btn btn-primary" onclick="initTetris()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
       </div>
-      <p class="controls-hint">Irányítás: ← → mozgatás, ↑ forgatás, ↓ gyorsítás, SPACE leejtés. Játék vége után SPACE: újrakezdés.</p>
+      <p class="controls-hint"><span class="tetris-key-hint">Irányítás: ← → mozgatás, ↑ forgatás, ↓ gyorsítás, SPACE leejtés. Játék vége után SPACE: újrakezdés.</span><span class="tetris-touch-hint">Csúsztasd az ujjad a pályán jobbra vagy balra. Forgatáshoz és leejtéshez használd az alsó gombokat.</span></p>
       <div class="stage-wrap tetris-stage"><canvas id="tetris-canvas" width="300" height="600"></canvas>
         <div class="board-overlay" id="tetris-overlay">
           <div class="overlay-badge over"><i class="fa-solid fa-cubes-stacked"></i></div>
@@ -1034,11 +1046,11 @@
           <div class="overlay-actions"><button class="btn btn-primary" onclick="initTetris()">Új játék</button></div>
         </div>
       </div>
-      <div class="game-subcontrols">
-        <button class="btn" onclick="tetrisMove(-1)"><i class="fa-solid fa-arrow-left"></i></button>
-        <button class="btn" onclick="tetrisRotate()"><i class="fa-solid fa-rotate"></i></button>
-        <button class="btn" onclick="tetrisMove(1)"><i class="fa-solid fa-arrow-right"></i></button>
-        <button class="btn" onclick="tetrisDrop()"><i class="fa-solid fa-arrow-down"></i></button>
+      <div class="game-subcontrols tetris-controls">
+        <button type="button" class="btn tetris-side-button" onclick="tetrisMove(-1)" aria-label="Balra"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <button type="button" class="btn" onclick="tetrisRotate()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Forgatás</button>
+        <button type="button" class="btn tetris-side-button" onclick="tetrisMove(1)" aria-label="Jobbra"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        <button type="button" class="btn" onclick="tetrisDrop()"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Leejtés</button>
       </div>
     </section>
 
@@ -1139,6 +1151,7 @@
       stopChessRobot();
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
+      clearTetrisTouch();
       if (dinoTimer) clearTimeout(dinoTimer);
       stopReaction();
       document.querySelectorAll(".game-view").forEach(v => v.classList.remove("active"));
@@ -1682,7 +1695,38 @@
       while(!tetrisCollides(tetrisPiece.x,tetrisPiece.y+1,tetrisPiece.shape))tetrisPiece.y++;
       tetrisLock();
     }
+    // Folyamatos mobilos csúsztatás: egy látható rácscella = egy lépés.
+    let tetrisTouch = null;
+    function clearTetrisTouch(e) {
+      if (!tetrisTouch || (e && e.pointerId !== tetrisTouch.id)) return;
+      const id = tetrisTouch.id;
+      tetrisTouch = null;
+      if (tetrisCanvas.hasPointerCapture?.(id)) tetrisCanvas.releasePointerCapture(id);
+    }
+    tetrisCanvas.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "touch" || e.isPrimary === false || activeGame !== "tetris" || tetrisOver) return;
+      const cellWidth = tetrisCanvas.getBoundingClientRect().width / TW;
+      tetrisTouch = { id: e.pointerId, x: e.clientX, remainder: 0, step: Math.max(12, cellWidth) };
+      tetrisCanvas.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    });
+    tetrisCanvas.addEventListener("pointermove", e => {
+      if (!tetrisTouch || e.pointerId !== tetrisTouch.id) return;
+      if (activeGame !== "tetris" || tetrisOver) { clearTetrisTouch(e); return; }
+      const delta = e.clientX - tetrisTouch.x;
+      tetrisTouch.x = e.clientX;
+      tetrisTouch.remainder += delta;
+      const steps = Math.trunc(tetrisTouch.remainder / tetrisTouch.step);
+      tetrisTouch.remainder -= steps * tetrisTouch.step;
+      for (let i = 0; i < Math.min(TW, Math.abs(steps)); i++) tetrisMove(Math.sign(steps));
+      e.preventDefault();
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      tetrisCanvas.addEventListener(event, clearTetrisTouch);
+    }
+    window.addEventListener("blur", () => clearTetrisTouch());
     function initTetris() {
+      clearTetrisTouch();
       clearInterval(tetrisTimer); tetrisBoard=Array.from({length:TH},()=>Array(TW).fill(0));
       tetrisScore=0;tetrisLines=0;tetrisOver=false;tetrisPiece=null;
       document.getElementById("tetris-overlay").classList.remove("active");
