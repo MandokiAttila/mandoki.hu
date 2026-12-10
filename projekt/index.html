@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>projekt.mandoki.hu — Játékközpont</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: rgba(255, 255, 255, 0.05);
+      --card-hover: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(139, 92, 246, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 14px 44px;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      text-align: left;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .game-card:active {
+      transform: scale(0.98);
+    }
+
+    .game-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .game-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .game-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .game-view {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      animation: viewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-view.active {
+      display: block;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .game-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .stat-pill.bump {
+      transform: scale(1.08);
+      background: rgba(59, 130, 246, 0.22);
+    }
+
+    .controls-hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      border-radius: 14px;
+      background: #0f131c;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    /* ---------------- 2048 BIZTOS NÉGYZETES RÁCCSAL + OVERLAY ---------------- */
+    .board-2048-wrap {
+      position: relative;
+      width: 360px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .board-2048 {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      border-radius: 16px;
+      background: #131824;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .cell-2048 {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-2048 {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.22);
+    }
+
+    .tile-2048.tile-new {
+      animation: tilePop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tile-2048.tile-merged {
+      animation: tileMerge 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: rgba(11, 13, 18, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      gap: 12px;
+      z-index: 10;
+      animation: viewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .board-overlay.active {
+      display: flex;
+    }
+
+    .overlay-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.3);
+    }
+
+    .overlay-badge.win {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+    }
+
+    .overlay-badge.over {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.3);
+    }
+
+    .overlay-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .overlay-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 270px;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    @keyframes tilePop {
+      0% {
+        opacity: 0;
+        transform: scale(0.35);
+      }
+      75% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes tileMerge {
+      0% {
+        transform: scale(0.88);
+      }
+      55% {
+        transform: scale(1.15);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* ---------------- KÍGYÓ ---------------- */
+    .mobile-pad {
+      display: none;
+      margin-top: 14px;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .mobile-pad {
+        display: flex;
+      }
+      .board-2048-wrap {
+        width: 312px;
+      }
+      .board-2048 {
+        padding: 8px;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge"><i class="fa-solid fa-gamepad"></i></div>
+        <div>
+          <div class="brand-title">projekt.mandoki.hu</div>
+          <div class="brand-sub">Böngészős játékközpont • Mándoki Attila</div>
+        </div>
+      </div>
+      <button class="btn" id="back-to-menu" style="display:none;" onclick="openMenu()">
+        <i class="fa-solid fa-arrow-left"></i> Főmenü
+      </button>
+    </div>
+
+    <!-- FŐMENÜ -->
+    <section id="menu-view">
+      <div class="hero">
+        <h1>Válassz egy játékot</h1>
+        <p>Kattints bármelyik gombra az oldalon belüli indításhoz.</p>
+      </div>
+
+      <div class="menu-grid">
+        <button class="game-card" onclick="openGame('g2048')">
+          <div class="game-icon"><i class="fa-solid fa-border-all"></i></div>
+          <div class="game-name">2048</div>
+          <div class="game-desc">Csúsztasd és egyesítsd az azonos számokat, érd el a 2048-at és döntsd meg a rekordod.</div>
+        </button>
+
+        <button class="game-card" onclick="openGame('snake')">
+          <div class="game-icon"><i class="fa-solid fa-worm"></i></div>
+          <div class="game-name">Kígyó (Snake)</div>
+          <div class="game-desc">Gyűjtsd össze a pontokat, gyorsulj egyre jobban, és ne ütközz falnak vagy önmagadba.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. 2048 -->
+    <section class="game-view" id="game-g2048">
+      <div class="game-header">
+        <div class="game-title-group">
+          <h2>2048</h2>
+          <span class="stat-pill" id="g2048-score-pill">Pont: <span id="g2048-score">0</span></span>
+          <span class="stat-pill">Rekord: <span id="g2048-best">0</span></span>
+          <span class="stat-pill">Max lapka: <span id="g2048-max">2</span></span>
+        </div>
+        <button class="btn btn-primary" onclick="init2048()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
+      </div>
+      <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong> (mobilon húzás vagy gombok).</p>
+
+      <div class="board-2048-wrap">
+        <div class="board-2048" id="board-2048"></div>
+        <div class="board-overlay" id="g2048-overlay">
+          <div class="overlay-badge" id="g2048-overlay-badge"><i class="fa-solid fa-trophy"></i></div>
+          <div class="overlay-title" id="g2048-overlay-title">Gratulálok!</div>
+          <div class="overlay-desc" id="g2048-overlay-desc">Elérted a 2048-as lapkát!</div>
+          <div class="overlay-actions" id="g2048-overlay-actions"></div>
+        </div>
+      </div>
+
+      <div class="mobile-pad">
+        <button class="btn" onclick="move2048('up')"><i class="fa-solid fa-arrow-up"></i></button>
+        <button class="btn" onclick="move2048('left')"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="btn" onclick="move2048('down')"><i class="fa-solid fa-arrow-down"></i></button>
+        <button class="btn" onclick="move2048('right')"><i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <!-- 2. KÍGYÓ -->
+    <section class="game-view" id="game-snake">
+      <div class="game-header">
+        <div class="game-title-group">
+          <h2>Kígyó</h2>
+          <span class="stat-pill" id="snake-score-pill">Pont: <span id="snake-score">0</span></span>
+          <span class="stat-pill">Rekord: <span id="snake-best">0</span></span>
+          <span class="stat-pill">Sebesség: <span id="snake-speed">1.0x</span></span>
+        </div>
+        <button class="btn btn-primary" onclick="initSnake()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
+      </div>
+      <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong>.</p>
+      <canvas id="snake-canvas" width="420" height="420"></canvas>
+      <div class="mobile-pad">
+        <button class="btn" onclick="setSnakeDir(0, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+        <button class="btn" onclick="setSnakeDir(-1, 0)"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="btn" onclick="setSnakeDir(0, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+        <button class="btn" onclick="setSnakeDir(1, 0)"><i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let activeGame = null;
+
+    function openMenu() {
+      activeGame = null;
+      if (snakeTimer) clearTimeout(snakeTimer);
+      document.querySelectorAll(".game-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("menu-view").style.display = "block";
+      document.getElementById("back-to-menu").style.display = "none";
+    }
+
+    function openGame(name) {
+      activeGame = name;
+      document.getElementById("menu-view").style.display = "none";
+      document.getElementById("back-to-menu").style.display = "inline-flex";
+      document.querySelectorAll(".game-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("game-" + name).classList.add("active");
+
+      if (name === "g2048") init2048();
+      if (name === "snake") initSnake();
+    }
+
+    // ---------------- 1. 2048 ----------------
+    let g2048State = {
+      grid: Array.from({ length: 4 }, () => Array(4).fill(0)),
+      score: 0,
+      best: Number(localStorage.getItem("projekt_2048_best") || "0"),
+      newSet: new Set(),
+      mergedSet: new Set(),
+      wonNotified: false,
+      gameOver: false,
+      overlayOpen: false
+    };
+    document.getElementById("g2048-best").textContent = g2048State.best;
+
+    function hide2048Overlay() {
+      g2048State.overlayOpen = false;
+      document.getElementById("g2048-overlay").classList.remove("active");
+    }
+
+    function show2048Overlay(type) {
+      const overlay = document.getElementById("g2048-overlay");
+      const badge = document.getElementById("g2048-overlay-badge");
+      const title = document.getElementById("g2048-overlay-title");
+      const desc = document.getElementById("g2048-overlay-desc");
+      const actions = document.getElementById("g2048-overlay-actions");
+
+      g2048State.overlayOpen = true;
+      actions.innerHTML = "";
+
+      if (type === "win") {
+        badge.className = "overlay-badge win";
+        badge.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+        title.textContent = "Gratulálok, elérted a 2048-at!";
+        desc.textContent = `Szép munka! Jelenlegi pontszámod: ${g2048State.score}. Folytathatod a játékot a még nagyobb számokért, vagy indíthatsz újat.`;
+
+        const contBtn = document.createElement("button");
+        contBtn.className = "btn btn-success";
+        contBtn.innerHTML = '<i class="fa-solid fa-play"></i> Továbbjátszom';
+        contBtn.onclick = hide2048Overlay;
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn";
+        restartBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Új játék';
+        restartBtn.onclick = init2048;
+
+        actions.appendChild(contBtn);
+        actions.appendChild(restartBtn);
+      } else {
+        badge.className = "overlay-badge over";
+        badge.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        title.textContent = "Játék vége!";
+        desc.textContent = `Betelt a tábla, már nincs több lehetséges lépés. Végső pontszám: ${g2048State.score}. Indíts új játékot!`;
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-primary";
+        restartBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Új játék indítása';
+        restartBtn.onclick = init2048;
+
+        actions.appendChild(restartBtn);
+      }
+
+      overlay.classList.add("active");
+    }
+
+    function has2048Moves() {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = g2048State.grid[r][c];
+          if (val === 0) return true;
+          if (c < 3 && val === g2048State.grid[r][c + 1]) return true;
+          if (r < 3 && val === g2048State.grid[r + 1][c]) return true;
+        }
+      }
+      return false;
+    }
+
+    function get2048MaxTile() {
+      let maxVal = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (g2048State.grid[r][c] > maxVal) maxVal = g2048State.grid[r][c];
+        }
+      }
+      return maxVal;
+    }
+
+    function init2048() {
+      g2048State.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
+      g2048State.score = 0;
+      g2048State.newSet.clear();
+      g2048State.mergedSet.clear();
+      g2048State.wonNotified = false;
+      g2048State.gameOver = false;
+      hide2048Overlay();
+      addTile2048();
+      addTile2048();
+      render2048(false);
+    }
+
+    function addTile2048() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (g2048State.grid[r][c] === 0) empty.push([r, c]);
+        }
+      }
+      if (empty.length === 0) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      g2048State.grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+      g2048State.newSet.add(`${r},${c}`);
+    }
+
+    function slideRow2048(row) {
+      const nums = row.filter(v => v !== 0);
+      const out = [];
+      const mergedFlags = [];
+      for (let i = 0; i < nums.length; i++) {
+        if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
+          const merged = nums[i] * 2;
+          out.push(merged);
+          mergedFlags.push(true);
+          g2048State.score += merged;
+          i++;
+        } else {
+          out.push(nums[i]);
+          mergedFlags.push(false);
+        }
+      }
+      while (out.length < 4) {
+        out.push(0);
+        mergedFlags.push(false);
+      }
+      return { out, mergedFlags };
+    }
+
+    function move2048(dir) {
+      if (activeGame !== "g2048" || g2048State.gameOver || g2048State.overlayOpen) return;
+      const prev = JSON.stringify(g2048State.grid);
+      g2048State.newSet.clear();
+      g2048State.mergedSet.clear();
+
+      if (dir === "left") {
+        for (let r = 0; r < 4; r++) {
+          const { out, mergedFlags } = slideRow2048(g2048State.grid[r]);
+          g2048State.grid[r] = out;
+          mergedFlags.forEach((m, c) => { if (m) g2048State.mergedSet.add(`${r},${c}`); });
+        }
+      } else if (dir === "right") {
+        for (let r = 0; r < 4; r++) {
+          const rev = [...g2048State.grid[r]].reverse();
+          const { out, mergedFlags } = slideRow2048(rev);
+          g2048State.grid[r] = out.reverse();
+          mergedFlags.reverse().forEach((m, c) => { if (m) g2048State.mergedSet.add(`${r},${c}`); });
+        }
+      } else if (dir === "up" || dir === "down") {
+        for (let c = 0; c < 4; c++) {
+          let col = [0, 1, 2, 3].map(r => g2048State.grid[r][c]);
+          if (dir === "down") col.reverse();
+          const { out, mergedFlags } = slideRow2048(col);
+          if (dir === "down") {
+            out.reverse();
+            mergedFlags.reverse();
+          }
+          for (let r = 0; r < 4; r++) {
+            g2048State.grid[r][c] = out[r];
+            if (mergedFlags[r]) g2048State.mergedSet.add(`${r},${c}`);
+          }
+        }
+      }
+
+      if (JSON.stringify(g2048State.grid) !== prev) {
+        addTile2048();
+        if (g2048State.score > g2048State.best) {
+          g2048State.best = g2048State.score;
+          localStorage.setItem("projekt_2048_best", String(g2048State.best));
+        }
+        render2048(g2048State.mergedSet.size > 0);
+
+        const maxTile = get2048MaxTile();
+        if (maxTile >= 2048 && !g2048State.wonNotified) {
+          g2048State.wonNotified = true;
+          setTimeout(() => show2048Overlay("win"), 220);
+          return;
+        }
+
+        if (!has2048Moves()) {
+          g2048State.gameOver = true;
+          setTimeout(() => show2048Overlay("over"), 260);
+        }
+      }
+    }
+
+    const TILE_COLORS = {
+      2: "#25314d",
+      4: "#2d3f69",
+      8: "#3b5998",
+      16: "#4f46e5",
+      32: "#7c3aed",
+      64: "#9333ea",
+      128: "#059669",
+      256: "#0d9488",
+      512: "#d97706",
+      1024: "#ea580c",
+      2048: "#dc2626"
+    };
+
+    function render2048(bumpScore) {
+      document.getElementById("g2048-score").textContent = g2048State.score;
+      document.getElementById("g2048-best").textContent = g2048State.best;
+      document.getElementById("g2048-max").textContent = get2048MaxTile();
+
+      if (bumpScore) {
+        const pill = document.getElementById("g2048-score-pill");
+        pill.classList.remove("bump");
+        void pill.offsetWidth;
+        pill.classList.add("bump");
+      }
+
+      const board = document.getElementById("board-2048");
+      board.innerHTML = "";
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = g2048State.grid[r][c];
+          const cell = document.createElement("div");
+          cell.className = "cell-2048";
+
+          if (val !== 0) {
+            const tile = document.createElement("div");
+            const classes = ["tile-2048"];
+            const key = `${r},${c}`;
+            if (g2048State.newSet.has(key)) classes.push("tile-new");
+            if (g2048State.mergedSet.has(key)) classes.push("tile-merged");
+            tile.className = classes.join(" ");
+            tile.style.background = TILE_COLORS[val] || "#be123c";
+            tile.style.fontSize = val >= 1000 ? "1.05rem" : val >= 100 ? "1.22rem" : "1.4rem";
+            tile.textContent = val;
+            cell.appendChild(tile);
+          }
+
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    // Érintőképernyős húzás a 2048-hoz
+    const board2048El = document.getElementById("board-2048");
+    let touchStartX = 0;
+    let touchStartY = 0;
+    board2048El.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    board2048El.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 28) {
+          if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
+          else move2048(dy > 0 ? "down" : "up");
+        }
+      }
+    }, { passive: true });
+
+    // ---------------- 2. KÍGYÓ (IRÁNYVÁLTÓ SORRAL + GYORSULÁSSAL) ----------------
+    const snakeCanvas = document.getElementById("snake-canvas");
+    const snakeCtx = snakeCanvas.getContext("2d");
+    const GRID_SIZE = 20;
+    const CELL = snakeCanvas.width / GRID_SIZE;
+    let snakeTimer = null;
+    let snake = [];
+    let snakeDir = { x: 1, y: 0 };
+    let dirQueue = [];
+    let food = { x: 10, y: 10 };
+    let snakeScore = 0;
+    let snakeBest = Number(localStorage.getItem("projekt_snake_best") || "0");
+    let snakeOver = false;
+    let snakeDelay = 130;
+    document.getElementById("snake-best").textContent = snakeBest;
+
+    function spawnFood() {
+      while (true) {
+        const fx = Math.floor(Math.random() * GRID_SIZE);
+        const fy = Math.floor(Math.random() * GRID_SIZE);
+        if (!snake.some(s => s.x === fx && s.y === fy)) {
+          food = { x: fx, y: fy };
+          return;
+        }
+      }
+    }
+
+    function setSnakeDir(x, y) {
+      const lastDir = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : snakeDir;
+      if (x === -lastDir.x && y === -lastDir.y) return;
+      if (x === lastDir.x && y === lastDir.y) return;
+      if (dirQueue.length < 2) {
+        dirQueue.push({ x, y });
+      }
+    }
+
+    function updateSnakeSpeedLabel() {
+      const mult = (130 / snakeDelay).toFixed(1);
+      document.getElementById("snake-speed").textContent = `${mult}x`;
+    }
+
+    function initSnake() {
+      if (snakeTimer) clearTimeout(snakeTimer);
+      snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+      snakeDir = { x: 1, y: 0 };
+      dirQueue = [];
+      snakeScore = 0;
+      snakeOver = false;
+      snakeDelay = 130;
+      document.getElementById("snake-score").textContent = "0";
+      updateSnakeSpeedLabel();
+      spawnFood();
+      drawSnake();
+      snakeTimer = setTimeout(stepSnake, snakeDelay);
+    }
+
+    function stepSnake() {
+      if (activeGame !== "snake" || snakeOver) return;
+      if (dirQueue.length > 0) {
+        snakeDir = dirQueue.shift();
+      }
+      const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+
+      if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE || snake.some(s => s.x === head.x && s.y === head.y)) {
+        snakeOver = true;
+        if (snakeScore > snakeBest) {
+          snakeBest = snakeScore;
+          localStorage.setItem("projekt_snake_best", String(snakeBest));
+          document.getElementById("snake-best").textContent = snakeBest;
+        }
+        drawSnake();
+        return;
+      }
+
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        snakeScore += 10;
+        document.getElementById("snake-score").textContent = snakeScore;
+        const pill = document.getElementById("snake-score-pill");
+        pill.classList.remove("bump");
+        void pill.offsetWidth;
+        pill.classList.add("bump");
+
+        snakeDelay = Math.max(68, 130 - Math.floor(snakeScore / 20) * 4);
+        updateSnakeSpeedLabel();
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+      drawSnake();
+      snakeTimer = setTimeout(stepSnake, snakeDelay);
+    }
+
+    function drawSnake() {
+      snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+      // Finom háttérrács
+      snakeCtx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      snakeCtx.lineWidth = 1;
+      for (let i = 1; i < GRID_SIZE; i++) {
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(i * CELL, 0);
+        snakeCtx.lineTo(i * CELL, snakeCanvas.height);
+        snakeCtx.stroke();
+
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(0, i * CELL);
+        snakeCtx.lineTo(snakeCanvas.width, i * CELL);
+        snakeCtx.stroke();
+      }
+
+      // Kaja
+      snakeCtx.fillStyle = "#ef4444";
+      snakeCtx.beginPath();
+      snakeCtx.arc((food.x + 0.5) * CELL, (food.y + 0.5) * CELL, CELL * 0.36, 0, Math.PI * 2);
+      snakeCtx.fill();
+
+      // Kígyó
+      snake.forEach((seg, idx) => {
+        snakeCtx.fillStyle = idx === 0 ? "#3b82f6" : "#60a5fa";
+        snakeCtx.beginPath();
+        snakeCtx.roundRect(seg.x * CELL + 1.5, seg.y * CELL + 1.5, CELL - 3, CELL - 3, 5);
+        snakeCtx.fill();
+      });
+
+      if (snakeOver) {
+        snakeCtx.fillStyle = "rgba(11, 13, 18, 0.78)";
+        snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+        snakeCtx.fillStyle = "#f3f4f6";
+        snakeCtx.font = "700 20px Inter, sans-serif";
+        snakeCtx.textAlign = "center";
+        snakeCtx.fillText("Játék vége!", snakeCanvas.width / 2, snakeCanvas.height / 2 - 12);
+        snakeCtx.fillStyle = "#9ca3af";
+        snakeCtx.font = "500 14px Inter, sans-serif";
+        snakeCtx.fillText("Kattints az 'Új játék' gombra az újrakezdéshez.", snakeCanvas.width / 2, snakeCanvas.height / 2 + 16);
+      }
+    }
+
+    // Billentyűzetkezelés
+    window.addEventListener("keydown", (e) => {
+      if (!activeGame) return;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (activeGame === "g2048") {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move2048("left");
+        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move2048("right");
+        if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") move2048("up");
+        if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") move2048("down");
+      } else if (activeGame === "snake") {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") setSnakeDir(-1, 0);
+        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") setSnakeDir(1, 0);
+        if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") setSnakeDir(0, -1);
+        if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") setSnakeDir(0, 1);
+      }
+    });
+  </script>
+</body>
+</html>
