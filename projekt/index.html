@@ -508,44 +508,38 @@
     .reaction-stage h3 { font-size:clamp(1.7rem,5vw,2.7rem); font-weight:800; }
     .reaction-stage p { color:rgba(255,255,255,.82); line-height:1.5; }
     .reaction-time { font-size:clamp(2.4rem,8vw,4.2rem); font-weight:800; font-variant-numeric:tabular-nums; }
-    .solitaire-wrap { max-width:940px; margin:0 auto; padding:18px; border-radius:22px; background:linear-gradient(145deg,rgba(16,54,49,.92),rgba(8,31,37,.96)); border:1px solid rgba(148,220,190,.18); box-shadow:0 18px 50px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06); }
+    .solitaire-wrap { max-width:1000px; margin:0 auto; padding:22px; border-radius:24px; background:radial-gradient(ellipse at 50% 0%,#24734e 0%,#145638 52%,#0b3829 100%); border:8px solid #6b4326; box-shadow:0 18px 50px rgba(0,0,0,.32),inset 0 0 0 2px rgba(255,255,255,.12),inset 0 0 35px rgba(0,0,0,.2); }
     .solitaire-board { padding:4px; }
-    .solitaire-top, .solitaire-row { display:flex; justify-content:space-between; gap:12px; margin-bottom:20px; }
-    .solitaire-pile, .solitaire-foundation, .solitaire-column {
-      width:clamp(54px,10vw,82px); min-height:clamp(76px,13vw,114px);
-      border:1px dashed rgba(210,245,226,.28); border-radius:11px;
-      background:rgba(1,18,20,.22); position:relative; flex-shrink:0;
-      box-shadow:inset 0 2px 8px rgba(0,0,0,.12);
-    }
+    .solitaire-top, .solitaire-row { display:flex; justify-content:space-between; gap:clamp(5px,1.3vw,14px); margin-bottom:22px; }
+    .solitaire-pile, .solitaire-foundation, .solitaire-column { width:clamp(56px,9vw,88px); min-height:clamp(80px,12vw,122px); border:2px dashed rgba(231,255,238,.36); border-radius:10px; background:rgba(0,25,15,.20); position:relative; flex-shrink:0; box-shadow:inset 0 2px 9px rgba(0,0,0,.17); }
     .solitaire-top { justify-content:space-between; }
-    .solitaire-top-left,.solitaire-foundations { display:flex; gap:8px; }
+    .solitaire-top-left,.solitaire-foundations { display:flex; gap:clamp(5px,1.1vw,12px); }
     .solitaire-foundations { margin-left:auto; }
-    .sol-card {
-      width:100%; height:clamp(76px,13vw,114px); border-radius:10px;
-      background:linear-gradient(145deg,#fff 0%,#f7f8fb 72%,#e8edf2 100%); color:#172033; border:1px solid #d6dce5;
-      box-shadow:0 5px 12px rgba(0,0,0,.27),inset 0 1px 0 #fff; position:absolute; left:0; top:0;
-      display:flex; flex-direction:column; justify-content:space-between;
-      padding:6px 8px; font-family:Georgia,serif; font-weight:800; font-size:clamp(.75rem,2vw,1rem);
-      cursor:grab; user-select:none; touch-action:manipulation; transition:transform .12s,box-shadow .12s;
-    }
+    .sol-card { width:100%; height:clamp(80px,12vw,122px); aspect-ratio:5/7; border-radius:9px; background:linear-gradient(135deg,#fff 0%,#fff 72%,#e9edf2 100%); color:#101827; border:1px solid #d5dce5; box-shadow:0 5px 13px rgba(0,0,0,.30),inset 0 0 0 1px #fff; position:absolute; left:0; top:0; display:flex; flex-direction:column; justify-content:space-between; padding:5px 6px; font-family:Georgia,'Times New Roman',serif; font-weight:800; font-size:clamp(.76rem,1.7vw,1.02rem); cursor:grab; user-select:none; touch-action:manipulation; transition:box-shadow .16s ease,filter .16s ease; }
     .sol-card:active { cursor:grabbing; }
-    .sol-card.red { color:#d1263c; }
-    .sol-card.back { background:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 4px,transparent 4px 8px),linear-gradient(135deg,#173e68,#245d78 48%,#102d50); color:#f4e7b5; border:3px solid #e8dfc7; box-shadow:0 5px 13px rgba(0,0,0,.32),inset 0 0 0 2px rgba(255,255,255,.22); align-items:center; justify-content:center; font-size:2rem; }
-    .sol-card.selected { outline:3px solid #facc15; transform:translateY(-5px); box-shadow:0 8px 18px rgba(0,0,0,.38); z-index:5; }
-    .sol-card .suit-large { align-self:center; font-size:1.85em; text-shadow:0 1px 0 rgba(0,0,0,.08); }
+    .sol-card.red { color:#c51f36; }
+    .sol-card.back { background:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 7px),linear-gradient(135deg,#123d77,#2670a0 50%,#102d5c); color:#f8e9b9; border:3px solid #f4edda; box-shadow:0 5px 13px rgba(0,0,0,.34),inset 0 0 0 2px rgba(255,255,255,.30); align-items:center; justify-content:center; font-size:2rem; }
+    .sol-card.back::before { content:' '; position:absolute; inset:5px; border:1px solid rgba(255,255,255,.55); border-radius:4px; }
+    .sol-card.selected { outline:3px solid #ffdb4d; box-shadow:0 8px 18px rgba(0,0,0,.34); z-index:20!important; filter:brightness(1.03); }
+    .sol-card .corner { display:flex; flex-direction:column; align-items:center; line-height:.9; gap:2px; width:max-content; font-size:.95em; position:relative; z-index:2; }
     .sol-card .corner-bottom { align-self:flex-end; transform:rotate(180deg); }
-    .solitaire-column { min-height:clamp(170px,27vw,260px); }
-    .solitaire-column .sol-card:not(:first-child) { top:clamp(24px,4vw,34px); }
-    .solitaire-placeholder { color:rgba(222,245,230,.38); display:flex; height:100%; min-height:76px; align-items:center; justify-content:center; font-size:1.5rem; }
-    .solitaire-pile.drop-target,.solitaire-foundation.drop-target,.solitaire-column.drop-target { border-color:#60a5fa; background:rgba(59,130,246,.13); }
-    .solitaire-status { text-align:center; color:var(--muted); font-size:.86rem; margin:8px 0 16px; }
-    @media(max-width:520px) {
-      .solitaire-wrap { overflow-x:auto; padding-bottom:8px; }
-      .solitaire-board { min-width:440px; }
-      .solitaire-row { gap:6px; }
-      .solitaire-pile,.solitaire-foundation,.solitaire-column { width:54px; }
-      .sol-card { height:76px; padding:4px; }
-    }
+    .sol-card .suit-large { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.7em; text-shadow:0 1px 0 rgba(0,0,0,.08); }
+    .sol-card .court-art { position:absolute; inset:19% 15%; overflow:hidden; border:2px solid currentColor; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0; background:linear-gradient(90deg,rgba(255,255,255,.86) 0 48%,rgba(0,0,0,.045) 49% 51%,rgba(255,255,255,.86) 52%),repeating-linear-gradient(0deg,transparent 0 8px,rgba(0,0,0,.07) 8px 10px); }
+    .sol-card .court-art::before { content:''; position:absolute; width:30%; height:28%; top:20%; border-radius:50%; background:#f0c6a2; border:1px solid currentColor; box-shadow:0 -7px 0 -2px #4b3029; }
+    .sol-card .court-art::after { content:''; position:absolute; width:70%; height:38%; bottom:4%; border-radius:48% 48% 10% 10%; background:linear-gradient(90deg,#244e8a 0 45%,#d7b34b 46% 54%,#9b2536 55%); border:1px solid currentColor; }
+    .sol-card .court-art .crown { position:absolute; top:2%; z-index:2; font-size:1.05em; line-height:1; text-shadow:0 1px 0 #fff; }
+    .sol-card .court-art .court-suit { position:absolute; bottom:2%; z-index:3; font-size:.9em; background:#fff; border-radius:50%; width:1.2em; text-align:center; }
+    .sol-card .court-art .court-label { position:absolute; top:0; left:0; font:700 .36em Arial,sans-serif; letter-spacing:.08em; }
+    .sol-card .corner, .sol-card .suit-large, .sol-card .court-art { pointer-events:none; }
+    .solitaire-column { min-height:clamp(190px,29vw,290px); }
+    .solitaire-column .sol-card:not(:first-child) { top:clamp(25px,3.2vw,34px); }
+    .solitaire-placeholder { color:rgba(235,255,241,.62); display:flex; height:100%; min-height:80px; align-items:center; justify-content:center; font-size:1.55rem; text-shadow:0 1px 3px #082c1c; }
+    .solitaire-pile.drop-target,.solitaire-foundation.drop-target,.solitaire-column.drop-target { border-color:#ffe082; background:rgba(255,224,130,.18); }
+    .solitaire-status { text-align:center; color:#d5f3df; font-size:.9rem; margin:12px 0 2px; min-height:1.4em; }
+    .sol-flight { position:fixed!important; z-index:99999!important; pointer-events:none!important; margin:0!important; transform-origin:center center; }
+    .sol-flight-target { opacity:0!important; }
+    @media(max-width:520px) { .solitaire-wrap { overflow-x:auto; padding:12px; border-width:5px; } .solitaire-board { min-width:440px; } .solitaire-row { gap:6px; } .solitaire-pile,.solitaire-foundation,.solitaire-column { width:54px; } .sol-card { height:80px; padding:4px; } }
+
 
   </style>
 </head>
@@ -740,7 +734,7 @@
     <!-- 6. PASZIÁNSZ -->
     <section class="game-view" id="game-solitaire">
       <div class="game-header">
-        <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span></div>
+        <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span><span class="stat-pill">Játékidő: <span id="sol-time">00:00</span></span><span class="stat-pill">Kivitel: <span id="sol-finish-time">—</span></span></div>
         <div class="game-subcontrols" style="margin-top:0">
           <button class="btn" onclick="solUndoStock()">Visszavétel</button>
           <button class="btn btn-primary" onclick="initSolitaire()">Új játék</button>
@@ -1419,16 +1413,89 @@
     // ---------------- 6. KLONDIKE PASZIÁNSZ ----------------
     const solSuits=["♠","♥","♦","♣"], solRanks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     let solStock=[],solWaste=[],solFoundations=[[],[],[],[]],solTableau=Array.from({length:7},()=>[]),solSelected=null,solMoves=0,solHistory=[];
+    let solStartedAt=0,solElapsed=0,solClock=null,solFinished=false;
+    function solFormatTime(ms){
+      const total=Math.floor(ms/1000),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+      return h>0?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+    }
+    function solUpdateClock(){
+      if(!solStartedAt||solFinished)return;
+      solElapsed=Date.now()-solStartedAt;
+      document.getElementById("sol-time").textContent=solFormatTime(solElapsed);
+    }
+    function solStopClock(){
+      if(solFinished)return;
+      solUpdateClock();solFinished=true;
+      if(solClock){clearInterval(solClock);solClock=null;}
+      document.getElementById("sol-finish-time").textContent=solFormatTime(solElapsed);
+    }
     function solSnapshot(){return JSON.stringify({solStock,solWaste,solFoundations,solTableau,solMoves});}
-    function solSave(){solHistory.push(solSnapshot());if(solHistory.length>80)solHistory.shift();}
+    function solSave(meta={}){solHistory.push({snapshot:solSnapshot(),meta});if(solHistory.length>80)solHistory.shift();}
     function solRestore(snapshot){
       const x=JSON.parse(snapshot);solStock=x.solStock;solWaste=x.solWaste;solFoundations=x.solFoundations;solTableau=x.solTableau;solMoves=x.solMoves;solSelected=null;solRender();
     }
-    function solUndoStock(){if(!solHistory.length)return;solRestore(solHistory.pop());}
+    function solCardId(card){return `${card.suit}-${card.rank}`;}
+    function solCaptureMoveMeta(targetSelector){
+      const source=solSelected;
+      let undoTargetSelector="#sol-waste";
+      if(source?.source==="tableau"){
+        const [column]=source.index.split(":").map(Number);
+        undoTargetSelector=`#sol-tableau [data-column="${column}"]`;
+      } else if(source?.source==="foundation") {
+        undoTargetSelector=`#sol-foundations [data-foundation="${source.index}"]`;
+      }
+      return {cardIds:(solPeekSelected()||[]).map(solCardId),undoTargetSelector,targetSelector};
+    }
+    function solAnimateUndo(entry){
+      const meta=entry.meta||{}, ids=meta.cardIds||[];
+      const launch=[];
+      ids.forEach(id=>{
+        const node=document.querySelector(`.sol-card[data-sol-card="${id}"]`);
+        if(node){const rect=node.getBoundingClientRect();launch.push({id,node,rect});}
+      });
+      let specialStart=null;
+      if(meta.undoUseRestoredTargetAsGhost){
+        const node=document.querySelector(meta.undoGhostSelector||"");
+        if(node)specialStart=node.getBoundingClientRect();
+      }
+      solRestore(entry.snapshot);
+      if(meta.undoUseRestoredTargetAsGhost){
+        const target=document.querySelector(meta.undoTargetSelector||"");
+        if(!target||!specialStart)return;
+        const ghost=target.cloneNode(true),b=target.getBoundingClientRect();
+        Object.assign(ghost.style,{position:"fixed",left:specialStart.left+"px",top:specialStart.top+"px",width:specialStart.width+"px",height:specialStart.height+"px",zIndex:"99999",margin:"0"});
+        ghost.classList.add("sol-flight");document.body.appendChild(ghost);
+        target.classList.add("sol-flight-target");
+        const dx=b.left-specialStart.left,dy=b.top-specialStart.top;
+        const animation=ghost.animate([{transform:"translate(0,0)"},{transform:`translate(${dx*.55}px,${dy*.55-24}px) rotate(7deg) scale(1.05)`,offset:.58},{transform:`translate(${dx}px,${dy}px) rotate(0) scale(1)`}],{duration:560,easing:"cubic-bezier(.22,.78,.2,1)"});
+        animation.onfinish=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+        animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+        return;
+      }
+      launch.forEach(({id,node,rect})=>{
+        const ghost=node.cloneNode(true);ghost.classList.remove("selected");ghost.classList.add("sol-flight");
+        Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",zIndex:"99999",margin:"0"});
+        document.body.appendChild(ghost);
+        let target=document.querySelector(`.sol-card[data-sol-card="${id}"]`);
+        if(!target)target=document.querySelector(meta.undoTargetSelector||"");
+        if(!target){ghost.remove();return;}
+        const b=target.getBoundingClientRect(),dx=b.left-rect.left,dy=b.top-rect.top;
+        if(target.classList.contains("sol-card"))target.classList.add("sol-flight-target");
+        const animation=ghost.animate([{transform:"translate(0,0) rotate(0deg) scale(1)"},{transform:`translate(${dx*.55}px,${dy*.55-24}px) rotate(-7deg) scale(1.05)`,offset:.58},{transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(1)`}],{duration:560,easing:"cubic-bezier(.22,.78,.2,1)"});
+        animation.onfinish=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+        animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+      });
+    }
+    function solUndoStock(){if(!solHistory.length)return;solAnimateUndo(solHistory.pop());}
     function initSolitaire(){
       const deck=[];for(let suit=0;suit<4;suit++)for(let rank=1;rank<=13;rank++)deck.push({suit,rank,up:false});
       for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
       solStock=[];solWaste=[];solFoundations=[[],[],[],[]];solTableau=Array.from({length:7},()=>[]);solSelected=null;solMoves=0;solHistory=[];
+      if(solClock)clearInterval(solClock);
+      solStartedAt=Date.now();solElapsed=0;solFinished=false;
+      document.getElementById("sol-time").textContent="00:00";
+      document.getElementById("sol-finish-time").textContent="—";
+      solClock=setInterval(solUpdateClock,250);
       let k=0;for(let c=0;c<7;c++)for(let r=0;r<=c;r++){const card=deck[k++];card.up=r===c;solTableau[c].push(card);}
       solStock=deck.slice(k);solRender();
       document.getElementById("sol-status").textContent="Jó játékot! A paklira kattintva húzhatsz új lapot.";
@@ -1437,7 +1504,13 @@
     function solIsRed(card){return card.suit===1||card.suit===2;}
     function solMakeCard(card,source,index){
       const el=document.createElement("div");el.className="sol-card"+(solIsRed(card)?" red":"");
-      el.innerHTML='<span>'+solRanks[card.rank-1]+solSuits[card.suit]+'</span><span class="suit-large">'+solSuits[card.suit]+'</span><span class="corner-bottom">'+solRanks[card.rank-1]+solSuits[card.suit]+'</span>';
+      el.dataset.solCard=solCardId(card);
+      const rank=solRanks[card.rank-1],suit=solSuits[card.suit];
+      const corner=`<span class="corner"><b>${rank}</b><span>${suit}</span></span>`;
+      const center=card.rank>=11
+        ? `<span class="court-art"><span class="court-label">${card.rank===11?"JACK":card.rank===12?"QUEEN":"KING"}</span><span class="crown">${card.rank===11?"♞":card.rank===12?"♛":"♚"}</span><span class="court-suit">${suit}</span></span>`
+        : `<span class="suit-large">${suit}</span>`;
+      el.innerHTML=corner+center+'<span class="corner corner-bottom"><b>'+rank+'</b><span>'+suit+'</span></span>';
       el.draggable=true;
       if(solSelected&&solSelected.source===source&&solSelected.index===index)el.classList.add("selected");
       el.addEventListener("click",e=>{e.stopPropagation();solSelect(source,index);});
@@ -1464,12 +1537,26 @@
         el.innerHTML="";const pile=solTableau[i];
         if(!pile.length){const p=document.createElement("div");p.className="solitaire-placeholder";p.textContent="K";el.appendChild(p);}
         pile.forEach((card,j)=>{
-          if(!card.up){const back=solMakeBack();back.style.top=(j*26)+"px";el.appendChild(back);}
-          else {const node=solMakeCard(card,"tableau",i+":"+j);node.style.top=(j*26)+"px";node.addEventListener("dragstart",()=>{solSelected={source:"tableau",index:i+":"+j};});el.appendChild(node);}
+          if(!card.up){
+            const back=solMakeBack();
+            back.style.top=(j*26)+"px";
+            back.style.zIndex=String(j+1);
+            el.appendChild(back);
+          } else {
+            const node=solMakeCard(card,"tableau",i+":"+j);
+            node.style.top=(j*26)+"px";
+            // A későbbi lap mindig a korábbi fölött legyen: a sarokjelölések
+            // ne lógjanak rá az alatta lévő kártya előlapjára.
+            node.style.zIndex=String(j+1);
+            node.addEventListener("dragstart",()=>{solSelected={source:"tableau",index:i+":"+j};});
+            el.appendChild(node);
+          }
         });
         el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();solMoveToColumn(i);};el.onclick=()=>solMoveToColumn(i);
       });
-      document.getElementById("sol-status").textContent=solFoundations.every(p=>p.length===13)?"Gratulálok, megnyerted a játékot!":"Váltakozó színű sorokat építs csökkenő sorrendben.";
+      const won=solFoundations.every(p=>p.length===13);
+      if(won)solStopClock();
+      document.getElementById("sol-status").textContent=won?"Gratulálok, megnyerted a játékot! A kivitel ideje: "+solFormatTime(solElapsed):"Váltakozó színű sorokat építs csökkenő sorrendben.";
     }
     function solSelect(source,index){
       if(source==="tableau"){
@@ -1480,13 +1567,41 @@
       if(solAutoMoveSelected())return;
       solRender();
     }
+    function solSelectedElement(){
+      if(!solSelected)return null;
+      if(solSelected.source==="waste")return document.querySelector("#sol-waste .sol-card");
+      if(solSelected.source==="tableau"){const [c,j]=solSelected.index.split(":").map(Number);return document.querySelectorAll(`#sol-tableau [data-column="${c}"] .sol-card`)[j]||null;}
+      if(solSelected.source==="foundation")return document.querySelector(`#sol-foundations [data-foundation="${solSelected.index}"] .sol-card`);
+      return null;
+    }
+    function solFlySelectedTo(targetSelector, mutate){
+      const source=solSelectedElement();
+      if(!source){mutate();solRender();return;}
+      const a=source.getBoundingClientRect();
+      const ghost=source.cloneNode(true);ghost.classList.remove("selected");ghost.classList.add("sol-flight");
+      Object.assign(ghost.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",zIndex:"99999"});
+      document.body.appendChild(ghost);
+      mutate();solRender();
+      const target=document.querySelector(targetSelector);
+      if(!target){ghost.remove();return;}
+      const b=target.getBoundingClientRect();target.classList.add("sol-flight-target");
+      const dx=b.left-a.left,dy=b.top-a.top;
+      const animation=ghost.animate([
+        {transform:"translate(0,0) rotate(0deg) scale(1)"},
+        {transform:`translate(${dx*.55}px,${dy*.55-28}px) rotate(8deg) scale(1.06)`,offset:.58},
+        {transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(1)`}
+      ],{duration:560,easing:"cubic-bezier(.22,.78,.2,1)"});
+      animation.onfinish=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+      animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+    }
+
     function solAutoMoveSelected(){
       if(!solSelected)return false;
       const moving=solPeekSelected();if(!moving||!moving.length)return false;
       if(moving.length===1){
         const card=moving[0],pile=solFoundations[card.suit],top=pile[pile.length-1];
         if(card.rank===(top?top.rank+1:1)){
-          solSave();const cards=solTakeSelected();pile.push(cards[0]);solMoves++;solRender();return true;
+          const targetSelector=`#sol-foundations [data-foundation="${card.suit}"] .sol-card`;solSave(solCaptureMoveMeta(targetSelector));solFlySelectedTo(targetSelector,()=>{const cards=solTakeSelected();pile.push(cards[0]);solMoves++;});return true;
         }
       }
       const first=moving[0];
@@ -1494,7 +1609,7 @@
         if(solSelected.source==="tableau"&&Number(solSelected.index.split(":")[0])===i)continue;
         const dest=solTableau[i],top=dest[dest.length-1];
         if((!top&&first.rank===13)||(top&&top.up&&solIsRed(top)!==solIsRed(first)&&top.rank===first.rank+1)){
-          solSave();const cards=solTakeSelected();dest.push(...cards);solMoves++;solRender();return true;
+          const targetSelector=`#sol-tableau [data-column="${i}"] .sol-card:last-child`;solSave(solCaptureMoveMeta(targetSelector));solFlySelectedTo(targetSelector,()=>{const cards=solTakeSelected();dest.push(...cards);solMoves++;});return true;
         }
       }
       return false;
@@ -1521,7 +1636,7 @@
       const moving=solPeekSelected();if(!moving||!moving.length)return;
       const dest=solTableau[target],first=moving[0],top=dest[dest.length-1];
       if((!top&&first.rank===13)||(top&&top.up&&solIsRed(top)!==solIsRed(first)&&top.rank===first.rank+1)){
-        solSave();const cards=solTakeSelected();solTableau[target].push(...cards);solMoves++;solRender();
+        const targetSelector=`#sol-tableau [data-column="${target}"] .sol-card:last-child`;solSave(solCaptureMoveMeta(targetSelector));solFlySelectedTo(targetSelector,()=>{const cards=solTakeSelected();solTableau[target].push(...cards);solMoves++;});
       }else if(solSelected.source==="tableau"&&Number(solSelected.index.split(":")[0])===target){solSelected=null;solRender();}
     }
     function solMoveToFoundation(target){
@@ -1529,12 +1644,17 @@
       const moving=solPeekSelected();if(!moving||moving.length!==1)return;
       const card=moving[0],pile=solFoundations[target],top=pile[pile.length-1];
       if(card.rank===(top?top.rank+1:1)&&card.suit===target){
-        solSave();const cards=solTakeSelected();pile.push(cards[0]);solMoves++;solRender();
+        const targetSelector=`#sol-foundations [data-foundation="${target}"] .sol-card`;solSave(solCaptureMoveMeta(targetSelector));solFlySelectedTo(targetSelector,()=>{const cards=solTakeSelected();pile.push(cards[0]);solMoves++;});
       }
     }
     function solDrawStock(){
-      if(solStock.length){solSave();const card=solStock.pop();card.up=true;solWaste.push(card);solMoves++;}
-      else if(solWaste.length){solSave();solStock=solWaste.reverse().map(c=>({...c,up:false}));solWaste=[];solMoves++;}
+      if(solStock.length){
+        const card=solStock[solStock.length-1];solSave({cardIds:[solCardId(card)],undoTargetSelector:"#sol-stock"});
+        solStock.pop();card.up=true;solWaste.push(card);solMoves++;
+      } else if(solWaste.length){
+        solSave({cardIds:solWaste.map(solCardId),undoTargetSelector:"#sol-waste .sol-card",undoGhostSelector:"#sol-stock .sol-card",undoUseRestoredTargetAsGhost:true});
+        solStock=solWaste.reverse().map(c=>({...c,up:false}));solWaste=[];solMoves++;
+      }
       solSelected=null;solRender();
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
