@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>projekt.mandoki.hu — Játékközpont</title>
+  <title>mandoki.hu/projekt</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -732,8 +732,9 @@
       <div class="brand">
         <div class="brand-badge"><i class="fa-solid fa-gamepad"></i></div>
         <div>
-          <div class="brand-title">projekt.mandoki.hu</div>
+          <div class="brand-title">mandoki.hu/projekt</div>
           <div class="brand-sub">Böngészős játékközpont • Mándoki Attila</div>
+          <div class="brand-sub">Ha tetszik kövess be instán! • mandoki.attila</div>
         </div>
       </div>
       <button class="btn" id="back-to-menu" style="display:none;" onclick="openMenu()">
@@ -758,7 +759,7 @@
 
         <button class="game-card" onclick="openGame('snake')">
           <div class="game-icon"><i class="fa-solid fa-worm"></i></div>
-          <div class="game-name">Kígyó (Snake)</div>
+          <div class="game-name">Snake</div>
           <div class="game-desc">Gyűjtsd össze a pontokat, gyorsulj egyre jobban, és ne ütközz falnak vagy önmagadba.</div>
         </button>
 
@@ -783,7 +784,7 @@
         <button class="game-card" onclick="openGame('solitaire')">
           <div class="game-icon"><i class="fa-solid fa-clone"></i></div>
           <div class="game-name">Pasziánsz</div>
-          <div class="game-desc">Klasszikus húzós-kattintós Klondike pasziánsz, gyönyörű kártyákkal.</div>
+          <div class="game-desc">Klasszikus Klondike pasziánsz, időmérővel</div>
         </button>
       </div>
     </section>
@@ -823,14 +824,14 @@
     <section class="game-view" id="game-snake">
       <div class="game-header">
         <div class="game-title-group">
-          <h2>Kígyó</h2>
+          <h2>Snake</h2>
           <span class="stat-pill" id="snake-score-pill">Pont: <span id="snake-score">0</span></span>
           <span class="stat-pill">Rekord: <span id="snake-best">0</span></span>
           <span class="stat-pill">Sebesség: <span id="snake-speed">1.0x</span></span>
         </div>
         <button class="btn btn-primary" onclick="initSnake()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
       </div>
-      <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong>.</p>
+      <p class="controls-hint">Irányítás: <strong>Nyilak</strong> vagy <strong>WASD</strong> (mobilon húzás vagy gombok).</p>
 
       <div class="stage-wrap">
         <canvas id="snake-canvas" width="360" height="360"></canvas>
@@ -893,7 +894,7 @@
         <div class="board-overlay" id="dino-overlay">
           <div class="overlay-badge over"><i class="fa-solid fa-dragon"></i></div>
           <div class="overlay-title">Játék vége!</div>
-          <div class="overlay-desc">Elütött egy akadály. Próbáld újra!</div>
+          <div class="overlay-desc">Nekimentél egy akadálynak. Próbáld újra!</div>
           <div class="overlay-actions"><button class="btn btn-primary" onclick="initDino()">Új játék</button></div>
         </div>
       </div>
@@ -927,6 +928,9 @@
       </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span></div><p id="chess-status" role="status"></p><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
       <p class="controls-hint">Válassz egy figurát, majd kattints a jelölt célmezőre.</p></div></div>
     </section>
+
+
+    
     <section class="game-view" id="game-solitaire">
       <div class="game-header">
         <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span><span class="stat-pill">Játékidő: <span id="sol-time">00:00</span></span><span class="stat-pill">Kivitel: <span id="sol-finish-time">—</span></span></div>
