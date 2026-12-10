@@ -785,6 +785,51 @@
         to {clip-path:circle(var(--reveal-radius) at var(--reveal-origin));}
       }
     }
+
+    [data-theme="light"] :is(.btn,.game-card,.corner-btn):is(:hover,:focus-visible) {
+      background:#e2eaf8;color:#182a47;border-color:#8399bd;
+    }
+    [data-theme="light"] .btn-primary:is(:hover,:focus-visible) {background:#354fb3;color:white;}
+    [data-theme="light"] .btn-success:is(:hover,:focus-visible) {background:#096444;color:white;}
+    .play-space {display:contents;}
+    .game-view.expanded-game {
+      display:flex;flex-direction:column;overflow:hidden;padding:clamp(6px,1.3vmin,16px);
+      gap:clamp(4px,.9vmin,10px);
+    }
+    .expanded-game > * {flex:none;}
+    .expanded-game .game-header {width:100%;max-width:none;margin:0;gap:6px;}
+    .expanded-game .controls-hint,.expanded-game .game-subcontrols,.expanded-game .mobile-pad {margin:0;}
+    .expanded-game .play-space {
+      display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;container-type:size;flex:1;min-height:0;min-width:0;
+      position:relative;
+    }
+    .expanded-game .stage-wrap {width:min(100cqw,100cqh);height:auto;min-height:0;}
+    .expanded-game .tetris-stage {width:min(100cqw,50cqh);}
+    .expanded-game .dino-stage {width:min(100cqw,300cqh);}
+    .expanded-game .tetris-stage canvas {width:100%;}
+    .expanded-game .reaction-stage {width:100%;height:100%;min-height:0;}
+    .expanded-game .solitaire-wrap {width:100cqw;max-width:none;transform:scale(var(--table-scale,1));}
+    .expanded-game .solitaire-row {min-height:0;}
+    .expanded-game .chess-area,.expanded-game #chess-match {display:flex;flex:1;flex-direction:column;min-height:0;width:100%;max-width:none;}
+    .expanded-game .chess-frame {width:min(100cqw,100cqh);}
+    .expanded-game #chess-choose {margin:auto;}
+    .expanded-game .chess-setting {flex:none;margin:0 auto;width:min(100%,520px);}
+    .expanded-game .chess-tray {min-height:22px;justify-content:center;padding:1px;}
+    .expanded-game #chess-status {margin:3px 0;}
+    .expanded-game .controls-hint {display:none;}
+    @media (min-aspect-ratio: 3/2) {
+      #game-chess.expanded-game .chess-area:has(#chess-match:not([hidden])) {
+        display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);grid-template-rows:auto auto auto auto 1fr;gap:7px 12px;
+      }
+      .expanded-game #chess-match:not([hidden]) {display:contents;}
+      .expanded-game .chess-area .play-space {grid-column:2;grid-row:1 / 7;}
+      .expanded-game .chess-setting,.expanded-game .chess-tray,.expanded-game #chess-status,.expanded-game #chess-promotion {grid-column:1;}
+    }
+    @media(max-height:500px){
+      .expanded-game .game-header .btn,.expanded-game .game-subcontrols .btn {padding:5px 8px;}
+      .expanded-game .game-header h2 {font-size:1.15rem;}
+      .expanded-game .stat-pill {padding:3px 6px;}
+    }
 </style>
 </head>
 <body>
@@ -1735,7 +1780,7 @@
         if(!target||!specialStart)return;
         const ghost=target.cloneNode(true),b=target.getBoundingClientRect();
         Object.assign(ghost.style,{position:"fixed",left:specialStart.left+"px",top:specialStart.top+"px",width:specialStart.width+"px",height:specialStart.height+"px",zIndex:"99999",margin:"0"});
-        ghost.classList.add("sol-flight");document.body.appendChild(ghost);
+        ghost.classList.add("sol-flight");(document.querySelector("#game-solitaire.expanded-game") || document.body).appendChild(ghost);
         target.classList.add("sol-flight-target");
         const dx=b.left-specialStart.left,dy=b.top-specialStart.top;
         const animation=ghost.animate([{transform:"translate(0,0)"},{transform:`translate(${dx*.55}px,${dy*.55-24}px) rotate(7deg) scale(1.05)`,offset:.58},{transform:`translate(${dx}px,${dy}px) rotate(0) scale(1)`}],{duration:560,easing:"cubic-bezier(.22,.78,.2,1)"});
@@ -1746,7 +1791,7 @@
       launch.forEach(({id,node,rect})=>{
         const ghost=node.cloneNode(true);ghost.classList.remove("selected");ghost.classList.add("sol-flight");
         Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",zIndex:"99999",margin:"0"});
-        document.body.appendChild(ghost);
+        (document.querySelector("#game-solitaire.expanded-game") || document.body).appendChild(ghost);
         let target=document.querySelector(`.sol-card[data-sol-card="${id}"]`);
         if(!target)target=document.querySelector(meta.undoTargetSelector||"");
         if(!target){ghost.remove();return;}
@@ -1862,7 +1907,7 @@
       const a=source.getBoundingClientRect();
       const ghost=source.cloneNode(true);ghost.classList.remove("selected");ghost.classList.add("sol-flight");
       Object.assign(ghost.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",zIndex:"99999"});
-      document.body.appendChild(ghost);
+      (document.querySelector("#game-solitaire.expanded-game") || document.body).appendChild(ghost);
       mutate();solRender();
       const target=document.querySelector(targetSelector);
       if(!target){ghost.remove();return;}
@@ -4178,13 +4223,15 @@ if(location.hash==='#sakk') openGame('chess');
         expanded.classList.remove('expanded-game');
         const button = expanded.querySelector('.game-screen-button');
         button.textContent = 'Teljes képernyő';
+        button.title = 'Teljes képernyő';
         button.setAttribute('aria-pressed', 'false');
       }
       expanded = game;
       if (game) {
         game.classList.add('expanded-game');
         const button = game.querySelector('.game-screen-button');
-        button.textContent = 'Kilépés a teljes képernyőből';
+        button.textContent = 'Kilépés';
+        button.title = 'Kilépés a teljes képernyőből';
         button.setAttribute('aria-pressed', 'true');
       }
     }
@@ -4198,10 +4245,24 @@ if(location.hash==='#sakk') openGame('chess');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap');
+      const space = document.createElement('div');
+      space.className = 'play-space';
+      board.before(space);
+      space.append(board);
+      if (board.classList.contains('solitaire-wrap')) {
+        const fit = new ResizeObserver(() => {
+          if (!game.classList.contains('expanded-game') || !board.offsetHeight) return;
+          board.style.setProperty('--table-scale', Math.min(1,space.clientHeight / board.offsetHeight));
+        });
+        fit.observe(space);
+        fit.observe(board);
+      }
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'btn game-screen-button';
       button.textContent = 'Teljes képernyő';
+        button.title = 'Teljes képernyő';
       button.setAttribute('aria-pressed', 'false');
       game.querySelector('.game-header').append(button);
       button.addEventListener('keydown', e => {
