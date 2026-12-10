@@ -1016,7 +1016,32 @@
     }
     @media(prefers-reduced-motion:reduce){.twentyone-card.twentyone-deal{animation:none;}}
 
-</style>
+
+    /* Keep Dino's short landscape canvas and its result dialog in a stable stage. */
+    #game-dino .dino-stage {
+      display:grid; place-items:center; min-height:190px;
+      background:#131824; border-radius:16px;
+    }
+    #game-dino .dino-stage canvas {width:100%;height:auto;aspect-ratio:3 / 1;}
+    #game-dino.expanded-game .play-space {min-height:190px;}
+    #game-dino #dino-overlay {
+      padding:10px; gap:6px; justify-content:center; overflow:auto;
+    }
+    #game-dino #dino-overlay .overlay-badge {width:34px;height:34px;font-size:1rem;flex:none;}
+    #game-dino #dino-overlay .overlay-title {font-size:1.12rem;line-height:1.2;flex:none;}
+    #game-dino #dino-overlay .overlay-desc {font-size:.82rem;line-height:1.3;flex:none;}
+    #game-dino #dino-overlay .overlay-actions {margin-top:0;flex:none;}
+    #game-dino #dino-overlay .btn {padding:8px 13px;min-height:36px;}
+    /* iOS WebKit requires its prefixed properties as well. */
+    #game-blast, #game-blast *, .blast-ghost, .blast-ghost * {
+      -webkit-user-select:none; user-select:none;
+      -webkit-touch-callout:none; -webkit-user-drag:none;
+    }
+    #game-blast .blast-stage, #game-blast .blast-board,
+    #game-blast .blast-tray, #game-blast .blast-piece {touch-action:none;}
+    #game-blast ::selection {background:transparent;}
+
+  </style>
 </head>
 <body>
   <div class="app">
@@ -1080,7 +1105,7 @@
           <div class="game-desc">Klasszikus Klondike pasziánsz, időmérővel</div>
         </button>
         <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
-        <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: az nyer, aki közelebb kerül a 21-hez!</div></button>
+        <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
       </div>
     </section>
 
@@ -1277,7 +1302,7 @@
         <div class="game-title-group"><h2>21 – Kártyapárbaj</h2><span class="stat-pill">Te: <span id="twentyone-total">0</span></span><span class="stat-pill">Gép: <span id="twentyone-machine-total">0</span></span></div>
         <button class="btn btn-primary" type="button" onclick="nextTwentyone()">Új párbaj</button>
       </div>
-      <p class="controls-hint">Felváltva válasszatok a közös, nyílt lapokból. Megállhatsz, amikor szeretnél. Az nyer, akinek az összege közelebb van a 21-hez, akár alatta, akár fölötte. Az ász értéke 1.</p>
+      <p class="controls-hint">Felváltva válasszatok a közös, nyílt lapokból. Megállhatsz, amikor szeretnél. A 21-et meg nem haladó, ahhoz legközelebbi összeg nyer. Ha mindketten túllépik, döntetlen. Az ász értéke 1.</p>
       <div class="twentyone-stage">
         <div class="twentyone-zone twentyone-robot-zone"><div class="twentyone-label">Gép</div><div class="twentyone-cards" id="twentyone-machine" aria-label="A gép lapjai"></div></div>
         <div class="twentyone-zone twentyone-pool-zone"><div class="twentyone-label">Közös, választható lapok</div><div class="twentyone-cards" id="twentyone-pool" aria-label="Választható lapok"></div></div>
@@ -4627,6 +4652,16 @@ function blastDragPosition(e,d){
   d.ghost.style.left=left+'px';d.ghost.style.top=top+'px';d.ghost.style.setProperty('--mini',first.width+'px');d.ghost.style.gap=Math.max(0,step-first.width)+'px';
   blastPreview(d.p,x,y);return {x,y};
 }
+const blastView=document.getElementById('game-blast');
+blastView.addEventListener('selectstart',e=>e.preventDefault());
+blastView.addEventListener('dragstart',e=>e.preventDefault());
+blastView.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches||e.pointerType==='touch')e.preventDefault();});
+blastView.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){
+    const selection=window.getSelection();
+    if(selection&&!selection.isCollapsed)selection.removeAllRanges();
+  }
+},true);
 blastTray.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.blast-piece');if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
   e.preventDefault();const i=Number(b.dataset.piece);blastCancelDrag();blastDrag={i,p:blastPieces[i],id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',moved:false,ghost:null};b.setPointerCapture(e.pointerId);
@@ -4742,7 +4777,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   const twentyoneEl=id=>document.getElementById('twentyone-'+id);
   function twentyoneCard(value,id){return {value,id,suit:twentyoneSuits[(id+twentyoneIndex)%4]};}
   function twentyoneSum(hand){return hand.reduce((sum,c)=>sum+c.value,0);}
-  function twentyoneDistance(hand){return Math.abs(21-twentyoneSum(hand));}
+  function twentyoneDistance(hand){const total=twentyoneSum(hand);return total>21?Infinity:21-total;}
   function twentyoneCanChoose(){return !twentyoneFinished&&!twentyonePlayerDone&&twentyoneTurn==='player';}
   function twentyoneNode(c,selectable=false,animate=false){
     const el=document.createElement(selectable?'button':'div');
@@ -4767,7 +4802,18 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     stopTwentyoneTimer();
     twentyoneEl('end').hidden=true;
     delete twentyoneEl('end').dataset.result;
-    const [player,machine,pool]=twentyonePuzzles[twentyoneIndex];
+    // Independent randomized starting hands; all subsequent choices remain visible.
+    const pool=twentyonePuzzles[twentyoneIndex][2].slice();
+    const sums=new Set([0]);
+    for(const v of pool) for(const n of [...sums]) sums.add(n+v);
+    const pairs=[];
+    for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){
+      const target=21-a-b;
+      // Each opening must have at least one exact-21 solution from the visible pool.
+      if(target>0 && sums.has(target))pairs.push([a,b]);
+    }
+    const player=pairs[Math.floor(Math.random()*pairs.length)];
+    const machine=pairs[Math.floor(Math.random()*pairs.length)];
     twentyoneHand=player.map((v,i)=>twentyoneCard(v,i));twentyoneMachine=machine.map((v,i)=>twentyoneCard(v,i+2));twentyonePool=pool.map((v,i)=>twentyoneCard(v,i+4));
     twentyoneSelected=-1;twentyonePlayerDone=false;twentyoneMachineDone=false;twentyoneFinished=false;twentyoneTurn='player';
     twentyoneMessage('Te következel. Válassz egy lapot a közös sorból!');
@@ -4799,9 +4845,9 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   }
   function twentyoneMachineMove(){
     twentyoneTimer=null;if(activeGame!=='21'||twentyoneFinished||twentyoneTurn!=='machine')return;
-    const total=twentyoneSum(twentyoneMachine),distance=Math.abs(21-total);
+    const total=twentyoneSum(twentyoneMachine),distance=twentyoneDistance(twentyoneMachine);
     let best=-1,bestDist=distance;
-    twentyonePool.forEach((c,i)=>{const d=Math.abs(21-total-c.value);if(d<bestDist){bestDist=d;best=i;}});
+    twentyonePool.forEach((c,i)=>{const d=total+c.value>21?Infinity:21-total-c.value;if(d<bestDist){bestDist=d;best=i;}});
     let ids=[];
     if(best<0){twentyoneMachineDone=true;}else{const c=twentyonePool.splice(best,1)[0];twentyoneMachine.push(c);ids=[c.id];if(twentyoneSum(twentyoneMachine)>=21)twentyoneMachineDone=true;}
     twentyoneTurn=twentyonePlayerDone?'machine':'player';twentyoneAdvance(ids);
