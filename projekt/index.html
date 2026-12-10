@@ -752,84 +752,139 @@
       .theme-toggle {grid-column:2;}
       #back-to-menu {grid-row:2;justify-self:start;}
     }
-    @media(prefers-reduced-motion:no-preference){
-      :root, :is(body,.brand-sub,.hero p,.game-card,.game-desc,.game-view,.btn,.chess-setting,.chess-tray,#chess-status,.stat-pill,.solitaire-status,.controls-hint,.game-icon,.corner-btn) {
-        transition:background-color .34s ease,color .34s ease,border-color .34s ease,transform .16s ease;
-      }
+    /* Fast, native color transitions; no View Transition API required. */
+    :root { --theme-duration: 240ms; }
+    html, body, .brand-title, .brand-sub, .hero h1, .hero p,
+    .game-card, .game-name, .game-desc, .game-view, .btn, .chess-setting,
+    .chess-tray, #chess-status, .stat-pill, .stat-pill span,
+    .solitaire-status, .controls-hint, .game-icon, .corner-btn {
+      transition: background-color var(--theme-duration) ease,
+        color var(--theme-duration) ease,
+        border-color var(--theme-duration) ease,
+        box-shadow var(--theme-duration) ease,
+        transform 160ms ease;
     }
-    @media(prefers-reduced-motion:reduce){.theme-toggle span {transition:none;}}
+    /* Keep a brief, movement-free color fade with reduced motion. */
+    @media (prefers-reduced-motion: reduce) {
+      :root { --theme-duration: 100ms; }
+      .theme-toggle span { transition: opacity 100ms ease; transform: none !important; }
+    }
 
     html {background-color:var(--bg);}
-    .game-screen-button {margin-left:auto;font-size:.81rem;}
+    .game-screen-button {margin-left:auto;font-size:.81rem;white-space:nowrap;}
     .game-view.expanded-game {
       position:fixed;inset:0;z-index:1000;width:100%;height:100%;max-width:none;
-      overflow:auto;overscroll-behavior:contain;border-radius:0;background-color:var(--bg);
-      padding:clamp(12px,3vw,32px);animation:none;
+      max-height:none;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+      border-radius:0;background-color:var(--bg);animation:none;backdrop-filter:none;
+      padding:clamp(8px,1.5vmin,22px);display:flex;flex-direction:column;
+      gap:clamp(6px,1vmin,12px);
     }
     body:has(.expanded-game) {overflow:hidden;}
-    .expanded-game .game-header {max-width:1000px;margin-inline:auto;}
-    .expanded-game .chess-area {max-width:min(720px, max(320px, 72dvh));}
-    .expanded-game .solitaire-wrap {max-width:min(860px, 100%);}
-
-    @media (prefers-reduced-motion:no-preference) {
-      :root[data-theme="light"]:not(.light-reveal) body,
-      :root[data-theme="light"]:not(.light-reveal) .game-card {transition-duration:.75s;}
-      .light-reveal, .light-reveal * {transition-duration:0s !important;}
-      .light-reveal::view-transition-old(root) {animation:none;mix-blend-mode:normal;}
-      .light-reveal::view-transition-new(root) {
-        mix-blend-mode:normal;
-        animation:reveal-light .85s cubic-bezier(.4,0,.24,1) both;
-      }
-      @keyframes reveal-light {
-        from {clip-path:circle(0 at var(--reveal-origin));}
-        to {clip-path:circle(var(--reveal-radius) at var(--reveal-origin));}
-      }
+    .expanded-game > * {flex:none;}
+    .expanded-game .game-header, #game-chess.expanded-game .game-header {width:100%;max-width:none;margin:0;gap:8px;}
+    .expanded-game .controls-hint {
+      display:block;flex-shrink:0;margin:0;line-height:1.4;overflow-wrap:anywhere;
     }
-
+    .expanded-game .game-subcontrols,.expanded-game .mobile-pad {margin:0;flex-shrink:0;}
+    .play-space {display:contents;}
+    .expanded-game .play-space {
+      display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+      align-items:safe center;justify-items:safe center;container-type:size;
+      flex:1 0 0;min-height:180px;min-width:0;width:100%;position:relative;
+    }
+    .expanded-game .stage-wrap {width:min(100cqw,100cqh);height:auto;min-height:0;max-width:100%;}
+    .expanded-game .tile-2048 {font-size:clamp(1rem,min(6cqw,6cqh),3rem);}
+    .expanded-game .tetris-stage {width:min(100cqw,50cqh);aspect-ratio:1 / 2;}
+    .expanded-game .dino-stage {width:min(100cqw,300cqh);aspect-ratio:3 / 1;}
+    .expanded-game .tetris-stage canvas {width:100%;height:100%;}
+    .expanded-game .reaction-stage {width:100%;max-width:100%;height:100%;min-height:0;padding:clamp(12px,3vmin,28px);}
+    #game-tetris.expanded-game .play-space {min-height:260px;}
+    #game-dino.expanded-game .play-space {min-height:120px;}
+    #game-reaction.expanded-game .play-space {min-height:200px;}
+    /* Fullscreen Klondike: the felt fills the remaining area; cards are sized independently. */
+    #game-solitaire.expanded-game .play-space {
+      order:1; min-height:300px; align-items:stretch; justify-items:stretch;
+    }
+    #game-solitaire.expanded-game .solitaire-wrap {
+      --table-pad: clamp(8px, 1.6cqw, 26px);
+      --gap: clamp(3px, .7cqw, 12px);
+      --row-gap: clamp(10px, 2.5cqh, 26px);
+      --row-inset: clamp(0px, calc((100cqw - 650px) * .045), 52px);
+      --card-w: min(112px,
+        calc((100cqw - 2 * var(--table-pad) - 2 * var(--row-inset) - 6 * var(--gap) - 2px) / 7),
+        calc((100cqh - 2 * var(--table-pad) - var(--row-gap) - 24px - 3px) / 6.1));
+      --face-step: calc(var(--card-w) * .25);
+      --back-step: calc(var(--card-w) * .10);
+      width:100%; height:100%; min-width:0; min-height:0;
+      max-width:none; margin:0; padding:var(--table-pad);
+      border-radius:clamp(10px, 1.5cqw, 22px);
+    }
+    #game-solitaire.expanded-game .solitaire-board {
+      width:100%; height:100%; display:flex; flex-direction:column;
+    }
+    #game-solitaire.expanded-game .solitaire-top {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:var(--gap); flex:none; margin:0; padding:0 0 calc(var(--row-gap) / 2);
+      border-bottom:1px solid #ffffff24;
+    }
+    #game-solitaire.expanded-game .solitaire-top-left {
+      grid-template-columns:repeat(2,var(--card-w));
+    }
+    #game-solitaire.expanded-game .solitaire-foundations {
+      grid-template-columns:repeat(4,var(--card-w));
+    }
+    #game-solitaire.expanded-game .solitaire-row {
+      grid-template-columns:repeat(7,var(--card-w)); justify-content:space-between;
+      flex:1 1 0; min-height:0; padding:calc(var(--row-gap) / 2) var(--row-inset) 0;
+      align-items:stretch;
+    }
+    #game-solitaire.expanded-game .solitaire-column { min-width:0; min-height:0; }
+    #game-solitaire.expanded-game .sol-card {
+      --index-size: clamp(8px, calc(var(--card-w) * .17), 19px);
+      --index-inset: clamp(1px, calc(var(--card-w) * .025), 3px);
+    }
+    #game-solitaire.expanded-game .solitaire-placeholder {
+      font-size:clamp(14px,calc(var(--card-w) * .32),34px);
+    }
+    #game-solitaire.expanded-game .controls-hint,
+    #game-solitaire.expanded-game .solitaire-status {
+      width:100%; margin:0; text-align:left; flex-shrink:0;
+    }
+    .expanded-game .chess-area {
+      display:flex;flex:1 0 auto;flex-direction:column;min-height:0;width:100%;max-width:none;
+      gap:clamp(4px,.7vmin,9px);
+    }
+    .expanded-game #chess-match:not([hidden]) {
+      display:flex;flex:1 0 auto;flex-direction:column;justify-content:center;min-height:0;width:100%;gap:4px;
+    }
+    .expanded-game #chess-match[hidden] {display:none;}
+    .expanded-game .chess-frame {width:min(100cqw,100cqh);max-width:100%;margin:0;}
+    .expanded-game #chess-match .play-space {min-height:180px;max-height:calc(100vw - 2 * clamp(8px,1.5vmin,22px) - 2px);}
+    .expanded-game #chess-choose:not([hidden]) {margin:auto;}
+    .expanded-game .chess-setting {flex:none;margin:0 auto;width:min(100%,520px);}
+    .expanded-game .chess-tray {flex:none;min-height:26px;justify-content:flex-start;padding:2px 3px;width:min(100%,max(350px,var(--chess-board-size,520px)));margin-inline:auto;}
+    .expanded-game .chess-tray span {min-width:0;}
+    .expanded-game #chess-status {margin:2px 0;flex:none;}
+    .expanded-game #chess-promotion {margin:2px 0;flex:none;}
+    .expanded-game .chess-area > .controls-hint {text-align:center;}
+    .expanded-game .board-overlay {overflow:auto; padding:clamp(6px,2vmin,22px);}
+    @media (hover:none) and (pointer:coarse) {
+      .expanded-game .mobile-pad {display:flex;}
+    }
+    @media(max-height:500px){
+      .expanded-game .game-header .btn,.expanded-game .game-subcontrols .btn {padding:6px 9px;}
+      .expanded-game .game-header h2 {font-size:1.15rem;}
+      .expanded-game .stat-pill {padding:4px 7px;}
+      .expanded-game .board-overlay {gap:5px;}
+      .expanded-game .overlay-badge {width:34px;height:34px;font-size:1rem;}
+      .expanded-game .overlay-title {font-size:1rem;}
+      .expanded-game .overlay-desc {font-size:.8rem;}
+    }
     [data-theme="light"] :is(.btn,.game-card,.corner-btn):is(:hover,:focus-visible) {
       background:#e2eaf8;color:#182a47;border-color:#8399bd;
     }
     [data-theme="light"] .btn-primary:is(:hover,:focus-visible) {background:#354fb3;color:white;}
     [data-theme="light"] .btn-success:is(:hover,:focus-visible) {background:#096444;color:white;}
-    .play-space {display:contents;}
-    .game-view.expanded-game {
-      display:flex;flex-direction:column;overflow:hidden;padding:clamp(6px,1.3vmin,16px);
-      gap:clamp(4px,.9vmin,10px);
-    }
-    .expanded-game > * {flex:none;}
-    .expanded-game .game-header {width:100%;max-width:none;margin:0;gap:6px;}
-    .expanded-game .controls-hint,.expanded-game .game-subcontrols,.expanded-game .mobile-pad {margin:0;}
-    .expanded-game .play-space {
-      display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;container-type:size;flex:1;min-height:0;min-width:0;
-      position:relative;
-    }
-    .expanded-game .stage-wrap {width:min(100cqw,100cqh);height:auto;min-height:0;}
-    .expanded-game .tetris-stage {width:min(100cqw,50cqh);}
-    .expanded-game .dino-stage {width:min(100cqw,300cqh);}
-    .expanded-game .tetris-stage canvas {width:100%;}
-    .expanded-game .reaction-stage {width:100%;height:100%;min-height:0;}
-    .expanded-game .solitaire-wrap {width:100cqw;max-width:none;transform:scale(var(--table-scale,1));}
-    .expanded-game .solitaire-row {min-height:0;}
-    .expanded-game .chess-area,.expanded-game #chess-match {display:flex;flex:1;flex-direction:column;min-height:0;width:100%;max-width:none;}
-    .expanded-game .chess-frame {width:min(100cqw,100cqh);}
-    .expanded-game #chess-choose {margin:auto;}
-    .expanded-game .chess-setting {flex:none;margin:0 auto;width:min(100%,520px);}
-    .expanded-game .chess-tray {min-height:22px;justify-content:center;padding:1px;}
-    .expanded-game #chess-status {margin:3px 0;}
-    .expanded-game .controls-hint {display:none;}
-    @media (min-aspect-ratio: 3/2) {
-      #game-chess.expanded-game .chess-area:has(#chess-match:not([hidden])) {
-        display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);grid-template-rows:auto auto auto auto 1fr;gap:7px 12px;
-      }
-      .expanded-game #chess-match:not([hidden]) {display:contents;}
-      .expanded-game .chess-area .play-space {grid-column:2;grid-row:1 / 7;}
-      .expanded-game .chess-setting,.expanded-game .chess-tray,.expanded-game #chess-status,.expanded-game #chess-promotion {grid-column:1;}
-    }
-    @media(max-height:500px){
-      .expanded-game .game-header .btn,.expanded-game .game-subcontrols .btn {padding:5px 8px;}
-      .expanded-game .game-header h2 {font-size:1.15rem;}
-      .expanded-game .stat-pill {padding:3px 6px;}
-    }
 </style>
 </head>
 <body>
@@ -1014,18 +1069,19 @@
         <div class="game-title-group"><h2>Reflex teszt</h2><span class="stat-pill">Eredmény: <span id="reaction-best">—</span></span></div>
         <button class="btn btn-primary" onclick="startReaction()">Új próba</button>
       </div>
-      <p class="controls-hint">SPACE vagy kattintás: indítás, reakciómérés és újrapróbálás. Várd meg, amíg pirosról zöldre vált!</p>
+      <p class="controls-hint">SPACE vagy kattintás: indítás, reakciómérés és újrapróbálás. Várd meg, amíg pirosról zöldre vált! Ha túl korán nyomsz, a próba érvénytelen lesz.</p>
       <div class="reaction-stage result" id="reaction-stage" onclick="reactionClick()">
         <h3 id="reaction-title">Készen állsz?</h3>
         <div class="reaction-time" id="reaction-time">—</div>
         <p id="reaction-desc">Indítsd el a próbát a mezőre kattintva vagy az „Új próba” gombbal.</p>
       </div>
-      <p class="controls-hint" style="margin-top:14px">Ha túl korán nyomsz, a próba érvénytelen lesz.</p>
+      
     </section>
 
     <!-- 6. PASZIÁNSZ -->
     <section class="game-view" id="game-chess">
       <div class="game-header"><div class="game-title-group"><h2>Sakk</h2></div><button class="btn btn-primary" id="chess-restart" onclick="resetChess()">Új parti</button></div>
+      <p class="controls-hint">Válassz egy figurát, majd kattints a jelölt célmezőre.</p>
       <div class="chess-area"><div class="chess-setting"><label for="chess-level">Nehézség</label><input id="chess-level" type="range" min="1" max="5" value="3"><output id="chess-difficulty" for="chess-level"></output></div>
       <div id="chess-choose" role="group" aria-labelledby="color-question"><h3 id="color-question">Melyik színnel játszol?</h3>
         <button class="btn" data-side="w">Fehér</button><button class="btn" data-side="b">Fekete</button><button class="btn" data-side="random">Véletlen</button></div>
@@ -1033,7 +1089,7 @@
         <div role="status"><h3 id="chess-end-title">Vége a partinak</h3><p id="chess-result"></p></div>
         <button type="button" class="btn btn-primary" onclick="resetChess()">Új játék</button>
       </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span></div><p id="chess-status" role="status"></p><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
-      <p class="controls-hint">Válassz egy figurát, majd kattints a jelölt célmezőre.</p></div></div>
+      </div></div>
     </section>
 
 
@@ -4194,22 +4250,7 @@ if(location.hash==='#sakk') openGame('chess');
       updateButton();
     }
     button.onclick = () => {
-      const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-      if (theme === 'dark' || !document.startViewTransition ||
-          matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setTheme(theme);
-        return;
-      }
-      const rect = button.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
-      root.style.setProperty('--reveal-origin', x+'px '+y+'px');
-      root.style.setProperty('--reveal-radius', Math.ceil(radius)+'px');
-      root.classList.add('light-reveal');
-      document.startViewTransition(() => setTheme(theme)).finished.finally(() => {
-        root.classList.remove('light-reveal');
-      });
+      setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
     };
     updateButton();
   })();
@@ -4239,6 +4280,14 @@ if(location.hash==='#sakk') openGame('chess');
       const current = nativeGame();
       setExpanded(current?.matches('.game-view') ? current : null);
     }
+    const closeOnMenu = new MutationObserver(() => {
+      if (expanded && !expanded.classList.contains('active')) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (nativeGame() && exit) Promise.resolve(exit.call(document)).catch(() => {});
+        setExpanded(null);
+      }
+    });
+    for (const game of document.querySelectorAll('.game-view')) closeOnMenu.observe(game,{attributes:true,attributeFilter:['class']});
     document.addEventListener('fullscreenchange', syncNative);
     document.addEventListener('webkitfullscreenchange', syncNative);
     document.addEventListener('keydown', e => {
@@ -4248,15 +4297,15 @@ if(location.hash==='#sakk') openGame('chess');
       const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap');
       const space = document.createElement('div');
       space.className = 'play-space';
+      if (!board) continue;
       board.before(space);
       space.append(board);
-      if (board.classList.contains('solitaire-wrap')) {
-        const fit = new ResizeObserver(() => {
-          if (!game.classList.contains('expanded-game') || !board.offsetHeight) return;
-          board.style.setProperty('--table-scale', Math.min(1,space.clientHeight / board.offsetHeight));
-        });
-        fit.observe(space);
-        fit.observe(board);
+      if (board.classList.contains('chess-frame') && typeof ResizeObserver !== 'undefined') {
+        const match = document.getElementById('chess-match');
+        new ResizeObserver(() => {
+          if (game.classList.contains('expanded-game') && board.offsetWidth)
+            match.style.setProperty('--chess-board-size', board.offsetWidth+'px');
+        }).observe(board);
       }
       const button = document.createElement('button');
       button.type = 'button';
@@ -4271,13 +4320,14 @@ if(location.hash==='#sakk') openGame('chess');
       button.onclick = async () => {
         if (expanded === game) {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
-          if (nativeGame() && exit) await exit.call(document);
-          else setExpanded(null);
+          if (nativeGame() && exit) {
+            try { await exit.call(document); } catch { if (!nativeGame()) setExpanded(null); }
+          } else setExpanded(null);
           return;
         }
         const enter = game.requestFullscreen || game.webkitRequestFullscreen;
         try {
-          if (enter) await enter.call(game);
+          if (enter) { await enter.call(game); setExpanded(game); }
           else setExpanded(game);
         } catch {
           setExpanded(game);
