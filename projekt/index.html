@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    try {
+      if (localStorage.getItem('jatekkozpont-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
   <style>
     :root {
       --bg: #0b0d12;
@@ -724,6 +729,62 @@
       transform: scale(0.96);
     }
 
+
+    :root[data-theme="light"] {
+      --bg:#f4f6fb; --text:#192339; --muted:#46536b;
+      --card:rgba(255,255,255,.82); --card-hover:#fff; --border:rgba(55,73,108,.22);
+      --accent:#315fc9; --accent-2:#7450c7;
+      color-scheme:light;
+    }
+    [data-theme="light"] .game-icon {color:#315ba6;}
+    [data-theme="light"] :is(#game-chess,#game-solitaire) {background:#f3f6ed;border-color:#c4cdbc;color:#26382d;}
+    [data-theme="light"] :is(#chess-status,.chess-tray,.chess-setting,.solitaire-status,#game-solitaire .stat-pill,#game-solitaire .controls-hint,#game-solitaire .stat-pill span) {color:#364e42;}
+    [data-theme="light"] :is(.reaction-stage,.board-overlay) {color:#fff;}
+    [data-theme="light"] .board-overlay .btn:not(.btn-primary,.btn-success) {color:#202c40;}
+    [data-theme="light"] .stat-pill {background:#ffffffa8;}
+    .topbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;}
+    .theme-toggle {grid-column:3;grid-row:1;width:42px;height:42px;padding:0;justify-content:center;position:relative;}
+    .theme-toggle span {position:absolute;font:24px/1 system-ui;transition:opacity .28s,transform .28s;}
+    .theme-toggle .moon,[data-theme="light"] .theme-toggle .sun {opacity:0;transform:rotate(-30deg) scale(.65);}
+    [data-theme="light"] .theme-toggle .moon {opacity:1;transform:none;}
+    @media(max-width:580px){
+      .topbar {grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+      .theme-toggle {grid-column:2;}
+      #back-to-menu {grid-row:2;justify-self:start;}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      :root, :is(body,.brand-sub,.hero p,.game-card,.game-desc,.game-view,.btn,.chess-setting,.chess-tray,#chess-status,.stat-pill,.solitaire-status,.controls-hint,.game-icon,.corner-btn) {
+        transition:background-color .34s ease,color .34s ease,border-color .34s ease,transform .16s ease;
+      }
+    }
+    @media(prefers-reduced-motion:reduce){.theme-toggle span {transition:none;}}
+
+    html {background-color:var(--bg);}
+    .game-screen-button {margin-left:auto;font-size:.81rem;}
+    .game-view.expanded-game {
+      position:fixed;inset:0;z-index:1000;width:100%;height:100%;max-width:none;
+      overflow:auto;overscroll-behavior:contain;border-radius:0;background-color:var(--bg);
+      padding:clamp(12px,3vw,32px);animation:none;
+    }
+    body:has(.expanded-game) {overflow:hidden;}
+    .expanded-game .game-header {max-width:1000px;margin-inline:auto;}
+    .expanded-game .chess-area {max-width:min(720px, max(320px, 72dvh));}
+    .expanded-game .solitaire-wrap {max-width:min(860px, 100%);}
+
+    @media (prefers-reduced-motion:no-preference) {
+      :root[data-theme="light"]:not(.light-reveal) body,
+      :root[data-theme="light"]:not(.light-reveal) .game-card {transition-duration:.75s;}
+      .light-reveal, .light-reveal * {transition-duration:0s !important;}
+      .light-reveal::view-transition-old(root) {animation:none;mix-blend-mode:normal;}
+      .light-reveal::view-transition-new(root) {
+        mix-blend-mode:normal;
+        animation:reveal-light .85s cubic-bezier(.4,0,.24,1) both;
+      }
+      @keyframes reveal-light {
+        from {clip-path:circle(0 at var(--reveal-origin));}
+        to {clip-path:circle(var(--reveal-radius) at var(--reveal-origin));}
+      }
+    }
 </style>
 </head>
 <body>
@@ -740,6 +801,7 @@
       <button class="btn" id="back-to-menu" style="display:none;" onclick="openMenu()">
         <i class="fa-solid fa-arrow-left"></i> Főmenü
       </button>
+      <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Sötét mód" aria-pressed="true" title="Világos mód bekapcsolása"><span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span></button>
     </div>
 
     <!-- FŐMENÜ -->
@@ -4071,5 +4133,97 @@ chessLevel.oninput=()=>{
 chessLevel.oninput();
 if(location.hash==='#sakk') openGame('chess');
 </script>
+<script>
+  (() => {
+    const root = document.documentElement;
+    const button = document.getElementById('theme-toggle');
+    function updateButton() {
+      const light = root.dataset.theme === 'light';
+      button.setAttribute('aria-pressed', String(!light));
+      button.title = light ? 'Sötét mód bekapcsolása' : 'Világos mód bekapcsolása';
+    }
+    button.addEventListener('keydown', e => e.stopPropagation());
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      try { localStorage.setItem('jatekkozpont-theme', theme); } catch {}
+      updateButton();
+    }
+    button.onclick = () => {
+      const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      if (theme === 'dark' || !document.startViewTransition ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setTheme(theme);
+        return;
+      }
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
+      root.style.setProperty('--reveal-origin', x+'px '+y+'px');
+      root.style.setProperty('--reveal-radius', Math.ceil(radius)+'px');
+      root.classList.add('light-reveal');
+      document.startViewTransition(() => setTheme(theme)).finished.finally(() => {
+        root.classList.remove('light-reveal');
+      });
+    };
+    updateButton();
+  })();
+  </script>
+<script>
+  (() => {
+    let expanded = null;
+    const nativeGame = () => document.fullscreenElement || document.webkitFullscreenElement;
+    function setExpanded(game) {
+      if (expanded) {
+        expanded.classList.remove('expanded-game');
+        const button = expanded.querySelector('.game-screen-button');
+        button.textContent = 'Teljes képernyő';
+        button.setAttribute('aria-pressed', 'false');
+      }
+      expanded = game;
+      if (game) {
+        game.classList.add('expanded-game');
+        const button = game.querySelector('.game-screen-button');
+        button.textContent = 'Kilépés a teljes képernyőből';
+        button.setAttribute('aria-pressed', 'true');
+      }
+    }
+    function syncNative() {
+      const current = nativeGame();
+      setExpanded(current?.matches('.game-view') ? current : null);
+    }
+    document.addEventListener('fullscreenchange', syncNative);
+    document.addEventListener('webkitfullscreenchange', syncNative);
+    document.addEventListener('keydown', e => {
+      if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
+    });
+    for (const game of document.querySelectorAll('.game-view')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn game-screen-button';
+      button.textContent = 'Teljes képernyő';
+      button.setAttribute('aria-pressed', 'false');
+      game.querySelector('.game-header').append(button);
+      button.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.key === 'Enter') e.stopPropagation();
+      });
+      button.onclick = async () => {
+        if (expanded === game) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (nativeGame() && exit) await exit.call(document);
+          else setExpanded(null);
+          return;
+        }
+        const enter = game.requestFullscreen || game.webkitRequestFullscreen;
+        try {
+          if (enter) await enter.call(game);
+          else setExpanded(game);
+        } catch {
+          setExpanded(game);
+        }
+      };
+    }
+  })();
+  </script>
 </body>
 </html>
