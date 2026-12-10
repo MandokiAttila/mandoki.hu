@@ -917,23 +917,16 @@
     .blast-color {background:linear-gradient(145deg,#ffffff38,transparent 58%),var(--block-color);border:1px solid #ffffff36;border-radius:4px;box-shadow:inset 0 2px 0 #ffffff35,inset 0 -3px 0 #0003;}
     .blast-cell.blast-preview {background:var(--preview-color);opacity:.65;outline:1px solid #fff9;outline-offset:-1px;}
     .blast-cell.blast-invalid {outline:2px solid #ff7b7b;outline-offset:-2px;}
-    .blast-burst-layer {
-      position:absolute; inset:0; pointer-events:none; z-index:12;
-      overflow:visible;
+    /* Effects are painted on a fixed-size canvas, never in the page layout. */
+    .blast-stage {position:relative; isolation:isolate; overflow-anchor:none;}
+    .blast-stage > canvas.blast-burst-layer {
+      position:absolute; inset:0; width:100%; height:100%; display:block;
+      margin:0; padding:0; border:0; border-radius:0; background:transparent;
+      box-shadow:none; pointer-events:none; z-index:12;
     }
-    .blast-fragment {
-      position:absolute; pointer-events:none; border-radius:2px;
-      background:linear-gradient(145deg,#ffffff55,transparent 58%),var(--fragment-color);
-      box-shadow:inset 0 1px 0 #ffffff60,inset 0 -2px 0 #0003;
-      animation:blastFragmentFall var(--duration) linear var(--delay) both;
-      will-change:transform,opacity;
-    }
-    @keyframes blastFragmentFall {
-      0% {transform:translate(0,0) rotate(0deg) scale(1);opacity:1;}
-      24% {transform:translate(var(--burst-x),var(--burst-y)) rotate(var(--angle-mid)) scale(.98);opacity:1;}
-      62% {transform:translate(var(--drift-x),var(--fall-mid)) rotate(var(--angle-late)) scale(.86);opacity:.85;}
-      100% {transform:translate(var(--end-x),var(--fall-end)) rotate(var(--angle-end)) scale(.4);opacity:0;}
-    }
+    #game-blast {overflow-anchor:none;}
+    #game-blast .game-title-group {font-variant-numeric:tabular-nums;}
+    #blast-score,#blast-best {display:inline-block;min-width:4ch;text-align:right;}
     .blast-tray {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:none;}
     .blast-piece {display:grid;place-items:center;min-width:0;aspect-ratio:1.3;container-type:size;border:1px solid var(--border);border-radius:12px;background:var(--card);cursor:grab;touch-action:none;padding:6px;}
     .blast-piece:active {cursor:grabbing;}
@@ -942,7 +935,7 @@
     .blast-piece-grid {display:grid;gap:2px;pointer-events:none;--mini:max(4px,min(22px,calc((100cqh - 8px)/5),calc((100cqw - 8px)/5)));grid-template-columns:repeat(var(--pw),var(--mini));grid-template-rows:repeat(var(--ph),var(--mini));}
     .blast-piece-grid > span {min-width:0;min-height:0;}
     .blast-ghost {position:fixed;z-index:9999;pointer-events:none;display:grid;opacity:.85;}
-    .blast-status {text-align:center;color:var(--muted);font-size:.84rem;min-height:1.3em;}
+    .blast-status {text-align:center;color:var(--muted);font-size:.84rem;line-height:1.35;height:2.7em;min-height:2.7em;flex-shrink:0;overflow-wrap:anywhere;overflow:hidden;}
     .blast-piece:focus-visible,.blast-cell:focus-visible {outline:2px solid #93c5fd;outline-offset:-2px;}
     .expanded-game .blast-stage {width:min(100cqw,75cqh,640px);margin:0;}
     #game-blast.expanded-game .play-space {min-height:240px;}
@@ -951,7 +944,77 @@
       .expanded-game .blast-tray {grid-template-columns:1fr;gap:5px;}
       .expanded-game .blast-piece {aspect-ratio:auto;min-height:0;height:29cqh;padding:3px;}
     }
-    @media(prefers-reduced-motion:reduce){.blast-fragment{display:none;}}
+
+
+
+    /* 21 – nyílt lapos számolós párbaj. */
+    .twentyone-stage {position:relative; isolation:isolate;}
+    .twentyone-end[hidden] {display:none;}
+    .twentyone-end {position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+      padding:12px;border-radius:inherit;background:rgba(7,28,20,.78);overflow:auto;}
+    .twentyone-result-panel {width:min(340px,100%);display:grid;justify-items:center;gap:12px;
+      padding:clamp(12px,3vmin,26px);border:1px solid #64947a;border-radius:18px;
+      background:#163b2b;color:#f5fff7;box-shadow:0 12px 36px #0005;text-align:center;
+      animation:twentyoneResultIn .24s ease-out both;}
+    .twentyone-result-symbol {width:48px;height:48px;display:grid;place-items:center;
+      border-radius:14px;background:#ffffff16;font-size:1.55rem;font-weight:800;}
+    .twentyone-end[data-result="win"] .twentyone-result-symbol {background:#146b43;color:#c7f7d8;}
+    .twentyone-end[data-result="loss"] .twentyone-result-symbol {background:#694139;color:#ffe0d7;}
+    .twentyone-end[data-result="draw"] .twentyone-result-symbol {background:#6a592b;color:#fef3c7;}
+    .twentyone-result-panel h3 {font-size:clamp(1.2rem,4vmin,1.8rem);}
+    .twentyone-result-scores {display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+    .twentyone-result-scores > div {padding:8px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:10px;font-size:.85rem;}
+    .twentyone-result-scores strong {display:block;font-size:1.35rem;margin-top:3px;}
+    .twentyone-result-panel .btn {min-height:44px;background:#d0f0d7;color:#123e2a;justify-content:center;width:100%;}
+    @keyframes twentyoneResultIn {from {opacity:0;transform:translateY(7px) scale(.97);}to {opacity:1;transform:none;}}
+    @media (max-height:550px) and (orientation:landscape) {
+      .twentyone-result-panel {gap:5px;padding:8px 14px;}
+      .twentyone-result-symbol {width:30px;height:30px;font-size:1.05rem;}
+      .twentyone-result-scores > div {padding:4px;}
+      .twentyone-result-panel .btn {min-height:34px;padding:6px;}
+    }
+    @media(prefers-reduced-motion:reduce){.twentyone-result-panel{animation:none;}}
+    .twentyone-stage { width:min(730px,100%); margin:0 auto; display:grid; gap:clamp(6px,1.3vmin,14px); padding:clamp(8px,1.8vmin,20px); border:1px solid #489361; border-radius:18px; background:radial-gradient(ellipse at 50% 30%,#24734c,#16432f); color:#f5fff7; --card-w:clamp(34px,10vw,66px); }
+    .twentyone-zone { display:grid; gap:5px; align-content:start; text-align:center; min-width:0; }
+    .twentyone-label { font-weight:700; font-size:.86rem; color:#d5eee0; }
+    .twentyone-cards { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:clamp(4px,1vmin,10px); min-height:calc(var(--card-w)*1.25 + 4px); }
+    .twentyone-card { position:relative; flex:none; width:var(--card-w); aspect-ratio:4/5; display:grid; place-items:center; border:1px solid #cbd6cf; background:#fffdf8; color:#20283d; border-radius:clamp(5px,1vmin,10px); box-shadow:0 3px 6px #0004; font-family:inherit; font-size:clamp(18px,calc(var(--card-w)*.48),38px); line-height:1; padding:0; }
+    .twentyone-card.red { color:#bf202d; }
+    .twentyone-card .twentyone-rank { position:absolute; top:5%; left:9%; font-weight:800; font-size:clamp(12px,calc(var(--card-w)*.23),20px); }
+    .twentyone-card .twentyone-suit { font-family:Georgia,serif; font-size:1.16em; }
+    .twentyone-card.twentyone-deal { animation:twentyoneDeal .24s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes twentyoneDeal { from {opacity:0;transform:translateY(-13px) rotate(-5deg) scale(.92);} to {opacity:1;transform:none;} }
+    button.twentyone-card { cursor:pointer; touch-action:manipulation; transition:transform .14s,outline .14s; }
+    button.twentyone-card[aria-pressed=true] { outline:3px solid #facc15; outline-offset:2px; transform:translateY(-3px); }
+    button.twentyone-card:disabled { opacity:.45;cursor:default; }
+    .twentyone-actions { display:flex;justify-content:center;flex-wrap:wrap;gap:8px; }
+    .twentyone-actions .btn { min-height:44px;justify-content:center;background:#f6faf5;color:#183d2d;border:1px solid #c7e1d0; }
+    .twentyone-actions .btn-primary { background:#d0f0d7;color:#123e2a; }
+    .twentyone-actions .btn:disabled { opacity:.45;cursor:default;transform:none; }
+    .twentyone-status { text-align:center;min-height:2.6em;line-height:1.3;color:#e3f5e8;font-size:.88rem; }
+    .twentyone-divider { border:0;border-top:1px solid #ffffff30; }
+    .twentyone-pool-zone {border-block:1px solid #ffffff30;padding-block:6px;}
+    .twentyone-status[data-result="win"] {color:#b8f7cf;font-weight:700;}
+    .twentyone-status[data-result="loss"] {color:#ffe0d7;font-weight:700;}
+    .twentyone-status[data-result="draw"] {color:#fef3c7;font-weight:700;}
+    #game-21.expanded-game .play-space {min-height:370px;align-items:stretch;justify-items:stretch;}
+    #game-21.expanded-game .twentyone-stage {width:100%;height:100%;max-width:none;align-content:center;--card-w:clamp(30px,min(12cqw,14cqh,86px),86px);}
+    @media (max-width:420px) {
+      .twentyone-stage {--card-w:clamp(30px,10vw,44px);}
+      .twentyone-cards {gap:3px;}
+      #game-21.expanded-game .twentyone-stage {--card-w:clamp(30px,min(12cqw,14cqh,60px),60px);}
+    }
+    @media (orientation:landscape) and (max-height:550px) {
+      #game-21.expanded-game .play-space {min-height:220px;}
+      #game-21.expanded-game .twentyone-stage {grid-template-columns:1fr 1fr;gap:5px;--card-w:clamp(29px,min(8cqw,18cqh),56px);padding:8px;}
+      #game-21.expanded-game .twentyone-robot-zone {grid-column:1;grid-row:1;}
+      #game-21.expanded-game .twentyone-player-zone {grid-column:2;grid-row:1;}
+      #game-21.expanded-game .twentyone-pool-zone {grid-column:1/-1;grid-row:2;}
+      #game-21.expanded-game .twentyone-actions,#game-21.expanded-game .twentyone-status {grid-column:1/-1;}
+      #game-21.expanded-game .twentyone-actions .btn {min-height:34px;padding:5px 10px;}
+      #game-21.expanded-game .twentyone-status {min-height:1.3em;}
+    }
+    @media(prefers-reduced-motion:reduce){.twentyone-card.twentyone-deal{animation:none;}}
 
 </style>
 </head>
@@ -1017,6 +1080,7 @@
           <div class="game-desc">Klasszikus Klondike pasziánsz, időmérővel</div>
         </button>
         <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
+        <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: az nyer, aki közelebb kerül a 21-hez!</div></button>
       </div>
     </section>
 
@@ -1208,6 +1272,35 @@
       <p class="blast-status" id="blast-status" role="status">Helyezd el a három alakzatot!</p>
     </section>
 
+    <section class="game-view" id="game-21">
+      <div class="game-header">
+        <div class="game-title-group"><h2>21 – Kártyapárbaj</h2><span class="stat-pill">Te: <span id="twentyone-total">0</span></span><span class="stat-pill">Gép: <span id="twentyone-machine-total">0</span></span></div>
+        <button class="btn btn-primary" type="button" onclick="nextTwentyone()">Új párbaj</button>
+      </div>
+      <p class="controls-hint">Felváltva válasszatok a közös, nyílt lapokból. Megállhatsz, amikor szeretnél. Az nyer, akinek az összege közelebb van a 21-hez, akár alatta, akár fölötte. Az ász értéke 1.</p>
+      <div class="twentyone-stage">
+        <div class="twentyone-zone twentyone-robot-zone"><div class="twentyone-label">Gép</div><div class="twentyone-cards" id="twentyone-machine" aria-label="A gép lapjai"></div></div>
+        <div class="twentyone-zone twentyone-pool-zone"><div class="twentyone-label">Közös, választható lapok</div><div class="twentyone-cards" id="twentyone-pool" aria-label="Választható lapok"></div></div>
+        <div class="twentyone-zone twentyone-player-zone"><div class="twentyone-label">A lapjaid</div><div class="twentyone-cards" id="twentyone-hand" aria-label="A lapjaid"></div></div>
+        <div class="twentyone-actions">
+          <button class="btn btn-primary" id="twentyone-draw" type="button" onclick="drawTwentyone()" disabled>Lap kiválasztása</button>
+          <button class="btn" id="twentyone-check" type="button" onclick="checkTwentyone()">Megállás</button>
+        </div>
+        <p class="twentyone-status" id="twentyone-status" role="status" aria-live="polite">Válassz egy lapot!</p>
+        <section class="twentyone-end" id="twentyone-end" aria-labelledby="twentyone-end-title" role="region" hidden>
+          <div class="twentyone-result-panel">
+            <div class="twentyone-result-symbol" id="twentyone-end-symbol" aria-hidden="true">21</div>
+            <h3 id="twentyone-end-title">Vége a párbajnak!</h3>
+            <div class="twentyone-result-scores">
+              <div>Te<strong id="twentyone-end-player">0</strong></div>
+              <div>Gép<strong id="twentyone-end-machine">0</strong></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="twentyone-end-new" onclick="nextTwentyone()">Új játék</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
       <a
     href="https://mandoki.hu"
     class="corner-btn"
@@ -1222,7 +1315,9 @@
 
     function openMenu() {
       activeGame = null;
+      stopTwentyoneTimer();
       blastCancelDrag();
+      blastResetEffects();
       stopChessRobot();
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
@@ -1249,6 +1344,7 @@
       if (name === "reaction") resetReaction();
       if (name === "solitaire") initSolitaire();
       if (name === "blast") initBlast();
+      if (name === "21") initTwentyone();
     }
 
     // ---------------- 1. 2048 ----------------
@@ -2162,7 +2258,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -4419,40 +4515,66 @@ function blastPaint(){
   if(blastScore>blastBest){blastBest=blastScore;try{localStorage.setItem('projekt_blast_best',String(blastBest));}catch{}}
   document.getElementById('blast-best').textContent=blastBest;
 }
+let blastEffectsCanvas=null, blastEffectsFrame=0, blastParticles=[];
+function blastResetEffects(){
+  if(blastEffectsFrame) cancelAnimationFrame(blastEffectsFrame);
+  blastEffectsFrame=0; blastParticles=[];
+  if(blastEffectsCanvas) blastEffectsCanvas.remove();
+  blastEffectsCanvas=null;
+}
+function blastDrawEffects(now){
+  blastEffectsFrame=0;
+  const canvas=blastEffectsCanvas;
+  if(!canvas || activeGame!=='blast') {blastResetEffects();return;}
+  const ctx=canvas.getContext('2d');
+  if(!ctx){blastResetEffects();return;}
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h){blastResetEffects();return;}
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  ctx.setTransform(pw/w,0,0,ph/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  blastParticles=blastParticles.filter(p=>now-p.start<p.duration);
+  for(const p of blastParticles){
+    const t=Math.max(0,(now-p.start)/p.duration);
+    const elapsed=t*p.duration/1000;
+    const x=p.x+(p.reduced?0:p.vx*elapsed);
+    const y=p.y+(p.reduced?0:p.vy*elapsed+p.gravity*elapsed*elapsed/2);
+    const size=p.size*(p.reduced?1:1-.38*t);
+    ctx.save();ctx.translate(x,y);ctx.rotate(p.reduced?0:p.spin*elapsed);
+    ctx.globalAlpha=Math.max(0,1-Math.pow(t,1.8));
+    ctx.fillStyle=p.color;ctx.fillRect(-size/2,-size/2,size,size);
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-size/2,-size/2,size,Math.max(1,size*.18));
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-size/2,size*.32,size,size*.18);
+    ctx.restore();
+  }
+  if(blastParticles.length) blastEffectsFrame=requestAnimationFrame(blastDrawEffects);
+  else blastResetEffects();
+}
 function blastBurst(cleared){
-  if(!cleared.size || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-  const wrap=blastBoard.parentElement, origin=wrap.getBoundingClientRect();
-  if(!origin.width)return;
-  const layer=document.createElement('div');
-  layer.className='blast-burst-layer';layer.setAttribute('aria-hidden','true');
-  const rand=(a,b)=>a+Math.random()*(b-a);
+  if(!cleared.size)return;
+  const stage=blastBoard.closest('.blast-stage'), origin=stage.getBoundingClientRect();
+  if(!origin.width||!origin.height)return;
+  const reduced=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!blastEffectsCanvas){
+    blastEffectsCanvas=document.createElement('canvas');
+    blastEffectsCanvas.className='blast-burst-layer';blastEffectsCanvas.setAttribute('aria-hidden','true');
+    stage.append(blastEffectsCanvas);
+  }
+  const rand=(a,b)=>a+Math.random()*(b-a),start=performance.now();
   for(const i of cleared){
-    const rect=blastCells[i].getBoundingClientRect();
-    const unit=Math.min(rect.width,rect.height);
+    const r=blastCells[i].getBoundingClientRect(),unit=Math.min(r.width,r.height);
     if(!unit)continue;
-    const size=unit*.46;
     for(let n=0;n<4;n++){
-      const dx=n%2?1:-1, dy=n<2?-1:1;
-      const f=document.createElement('span');f.className='blast-fragment';
-      f.style.left=(rect.left-origin.left+unit/2+dx*unit*.25-size/2)+'px';
-      f.style.top=(rect.top-origin.top+unit/2+dy*unit*.25-size/2)+'px';
-      f.style.width=f.style.height=size+'px';
-      const vx=dx*unit*rand(.32,.85), vy=-unit*rand(.24,.85)+(dy>0?unit*.35:0);
-      const spin=dx*rand(70,170);
-      const props={'--fragment-color':blastGrid[i], '--burst-x':vx+'px','--burst-y':vy+'px',
-        '--drift-x':vx*1.6+'px','--fall-mid':(vy+unit*.95)+'px','--end-x':vx*2.15+'px',
-        '--fall-end':(vy+unit*rand(2.3,3.8))+'px','--angle-mid':spin*.3+'deg',
-        '--angle-late':spin*.75+'deg','--angle-end':spin*1.5+'deg',
-        '--duration':rand(490,650)+'ms','--delay':rand(0,35)+'ms'};
-      for(const [key,val] of Object.entries(props))f.style.setProperty(key,val);
-      layer.append(f);
+      const dx=n%2?1:-1,dy=n<2?-1:1;
+      blastParticles.push({x:r.left-origin.left+r.width/2+dx*unit*.25,
+        y:r.top-origin.top+r.height/2+dy*unit*.25,size:unit*.46,
+        color:blastGrid[i],vx:dx*unit*rand(1.7,3.8),vy:-unit*rand(2,4.7)+(dy>0?unit:0),
+        gravity:unit*rand(18,24),spin:dx*rand(3,8),duration:reduced?260:rand(570,740),start,reduced});
     }
   }
-  wrap.append(layer);
-  setTimeout(()=>layer.remove(),710);
-}
-function blastResetEffects(){
-  blastBoard.parentElement.querySelectorAll('.blast-burst-layer').forEach(layer=>layer.remove());
+  if(!blastEffectsFrame) blastEffectsFrame=requestAnimationFrame(blastDrawEffects);
 }
 function blastPieceGrid(p){
   const node=document.createElement('span');node.className='blast-piece-grid';node.style.setProperty('--pw',p.w);node.style.setProperty('--ph',p.h);
@@ -4489,16 +4611,25 @@ function blastPlace(i,x,y){
 function blastCancelDrag(){if(blastDrag){blastDrag.ghost?.remove();blastDrag=null;}blastClearPreview();}
 function initBlast(){blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
 function blastDragPosition(e,d){
-  const first=blastCells[0].getBoundingClientRect(), second=blastCells[1].getBoundingClientRect();const step=second.left-first.left;
-  const left=e.clientX-(d.p.w*step)/2, top=e.clientY-(d.p.h*step)/2-(d.touch?step*.7:0);
-  const x=Math.round((left-first.left)/step),y=Math.round((top-first.top)/step);
+  const first=blastCells[0].getBoundingClientRect(), second=blastCells[1].getBoundingClientRect();
+  const below=blastCells[8].getBoundingClientRect(),step=second.left-first.left,stepY=below.top-first.top;
+  const width=(d.p.w-1)*step+first.width,height=(d.p.h-1)*stepY+first.height;
+  // Lift the whole piece above the fingertip, with room to see its lowest row.
+  // On short screens keep the bottom row reachable without dragging off-screen.
+  const desiredGap=Math.max(42,Math.min(60,first.height*1.25));
+  const viewportBottom=window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:window.innerHeight;
+  const bottomRoom=viewportBottom-blastCells[56].getBoundingClientRect().bottom;
+  const reachableGap=Math.max(8,bottomRoom+stepY*.4-8);
+  const gap=d.touch?Math.min(desiredGap,reachableGap):0;
+  const left=e.clientX-width/2,top=d.touch?e.clientY-height-gap:e.clientY-height/2;
+  const x=Math.round((left-first.left)/step),y=Math.round((top-first.top)/stepY);
   if(!d.ghost){d.ghost=blastPieceGrid(d.p);d.ghost.classList.add('blast-ghost');(document.fullscreenElement||document.webkitFullscreenElement||document.body).append(d.ghost);}
   d.ghost.style.left=left+'px';d.ghost.style.top=top+'px';d.ghost.style.setProperty('--mini',first.width+'px');d.ghost.style.gap=Math.max(0,step-first.width)+'px';
   blastPreview(d.p,x,y);return {x,y};
 }
 blastTray.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.blast-piece');if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
-  const i=Number(b.dataset.piece);blastCancelDrag();blastDrag={i,p:blastPieces[i],id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',moved:false,ghost:null};b.setPointerCapture(e.pointerId);
+  e.preventDefault();const i=Number(b.dataset.piece);blastCancelDrag();blastDrag={i,p:blastPieces[i],id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',moved:false,ghost:null};b.setPointerCapture(e.pointerId);
 });
 blastTray.addEventListener('pointermove',e=>{const d=blastDrag;if(!d||e.pointerId!==d.id)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;blastDragPosition(e,d);});
 blastTray.addEventListener('pointerup',e=>{
@@ -4552,7 +4683,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -4594,5 +4725,95 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     }
   })();
   </script>
+
+<script>
+  // Open-card arithmetic duel. No bets, hidden draws, or wagering mechanics.
+  const twentyonePuzzles=[
+    [[4,5],[3,6],[3,7,9,5,4,8]], [[6,3],[2,7],[2,4,8,7,6,9]],
+    [[8,2],[6,4],[4,6,5,9,3,7]], [[7,6],[8,5],[1,3,5,10,4,6]],
+    [[3,4],[2,5],[4,10,9,6,8,3]], [[5,5],[7,3],[1,6,5,8,4,9]],
+    [[9,6],[7,8],[2,3,4,8,5,7]], [[2,6],[3,5],[5,8,7,9,4,6]],
+    [[4,8],[5,7],[1,4,5,7,9,6]], [[6,7],[8,5],[2,6,9,5,3,4]],
+    [[3,8],[4,7],[1,4,6,7,8,9]], [[9,3],[7,5],[2,7,8,10,3,6]]
+  ];
+  const twentyoneSuits=['♠','♥','♦','♣'];
+  let twentyoneIndex=0,twentyoneHand=[],twentyoneMachine=[],twentyonePool=[],twentyoneSelected=-1;
+  let twentyonePlayerDone=false,twentyoneMachineDone=false,twentyoneFinished=false,twentyoneTurn='player',twentyoneTimer=null;
+  const twentyoneEl=id=>document.getElementById('twentyone-'+id);
+  function twentyoneCard(value,id){return {value,id,suit:twentyoneSuits[(id+twentyoneIndex)%4]};}
+  function twentyoneSum(hand){return hand.reduce((sum,c)=>sum+c.value,0);}
+  function twentyoneDistance(hand){return Math.abs(21-twentyoneSum(hand));}
+  function twentyoneCanChoose(){return !twentyoneFinished&&!twentyonePlayerDone&&twentyoneTurn==='player';}
+  function twentyoneNode(c,selectable=false,animate=false){
+    const el=document.createElement(selectable?'button':'div');
+    el.className='twentyone-card'+(['♥','♦'].includes(c.suit)?' red':'')+(animate?' twentyone-deal':'');
+    const rank=document.createElement('span');rank.className='twentyone-rank';rank.textContent=c.value===1?'A':c.value;
+    const suit=document.createElement('span');suit.className='twentyone-suit';suit.textContent=c.suit;
+    el.append(rank,suit);el.setAttribute('aria-label',(c.value===1?'Ász, 1':c.value)+' '+c.suit);
+    if(selectable){el.type='button';el.disabled=!twentyoneCanChoose();el.setAttribute('aria-pressed',String(twentyoneSelected===c.id));el.onclick=()=>{if(!twentyoneCanChoose())return;twentyoneSelected=c.id;for(const b of twentyoneEl('pool').children)b.setAttribute('aria-pressed',String(Number(b.dataset.card)===c.id));twentyoneEl('draw').disabled=false;};el.dataset.card=c.id;}
+    return el;
+  }
+  function twentyoneMessage(message,result=''){const el=twentyoneEl('status');el.textContent=message;el.dataset.result=result;}
+  function renderTwentyone(animateIds=[]){
+    twentyoneEl('hand').replaceChildren(...twentyoneHand.map(c=>twentyoneNode(c,false,animateIds.includes(c.id))));
+    twentyoneEl('machine').replaceChildren(...twentyoneMachine.map(c=>twentyoneNode(c,false,animateIds.includes(c.id))));
+    twentyoneEl('pool').replaceChildren(...twentyonePool.map(c=>twentyoneNode(c,true,animateIds.includes(c.id))));
+    twentyoneEl('total').textContent=twentyoneSum(twentyoneHand);twentyoneEl('machine-total').textContent=twentyoneSum(twentyoneMachine);
+    twentyoneEl('draw').disabled=!twentyoneCanChoose()||twentyoneSelected<0;
+    twentyoneEl('check').disabled=!twentyoneCanChoose();
+  }
+  function stopTwentyoneTimer(){if(twentyoneTimer!==null){clearTimeout(twentyoneTimer);twentyoneTimer=null;}}
+  function initTwentyone(){
+    stopTwentyoneTimer();
+    twentyoneEl('end').hidden=true;
+    delete twentyoneEl('end').dataset.result;
+    const [player,machine,pool]=twentyonePuzzles[twentyoneIndex];
+    twentyoneHand=player.map((v,i)=>twentyoneCard(v,i));twentyoneMachine=machine.map((v,i)=>twentyoneCard(v,i+2));twentyonePool=pool.map((v,i)=>twentyoneCard(v,i+4));
+    twentyoneSelected=-1;twentyonePlayerDone=false;twentyoneMachineDone=false;twentyoneFinished=false;twentyoneTurn='player';
+    twentyoneMessage('Te következel. Válassz egy lapot a közös sorból!');
+    renderTwentyone([...twentyoneHand,...twentyoneMachine,...twentyonePool].map(c=>c.id));
+  }
+  function nextTwentyone(){twentyoneIndex=(twentyoneIndex+1)%twentyonePuzzles.length;initTwentyone();}
+  function twentyoneEnd(){
+    stopTwentyoneTimer();twentyoneFinished=true;twentyoneSelected=-1;twentyoneTurn='end';
+    const a=twentyoneDistance(twentyoneHand),b=twentyoneDistance(twentyoneMachine);
+    const result=a<b?'win':a>b?'loss':'draw';
+    const title=result==='win'?'Te nyertél!':result==='loss'?'A gép nyert!':'Döntetlen!';
+    renderTwentyone();twentyoneMessage(`${title} Te: ${twentyoneSum(twentyoneHand)} · Gép: ${twentyoneSum(twentyoneMachine)}.`,result);
+    twentyoneEl('end-title').textContent=title;
+    twentyoneEl('end-symbol').textContent=result==='win'?'✓':result==='loss'?'×':'=';
+    twentyoneEl('end-player').textContent=twentyoneSum(twentyoneHand);
+    twentyoneEl('end-machine').textContent=twentyoneSum(twentyoneMachine);
+    twentyoneEl('end').dataset.result=result;
+    twentyoneEl('end').hidden=false;
+    if(activeGame==='21') twentyoneEl('end-new').focus({preventScroll:true});
+  }
+  function twentyoneAdvance(animateIds=[]){
+    if(!twentyonePool.length||(twentyonePlayerDone&&twentyoneMachineDone)){twentyoneEnd();return;}
+    if(twentyoneTurn==='machine'&&!twentyoneMachineDone){
+      twentyoneMessage('A gép választ a közös lapokból…');renderTwentyone(animateIds);
+      stopTwentyoneTimer();twentyoneTimer=setTimeout(twentyoneMachineMove,420);return;
+    }
+    if(!twentyonePlayerDone){twentyoneTurn='player';twentyoneMessage(twentyoneMachineDone?'A gép megállt. Te még választhatsz.':'Te következel. Válassz egy lapot vagy állj meg!');renderTwentyone(animateIds);return;}
+    twentyoneTurn='machine';twentyoneAdvance(animateIds);
+  }
+  function twentyoneMachineMove(){
+    twentyoneTimer=null;if(activeGame!=='21'||twentyoneFinished||twentyoneTurn!=='machine')return;
+    const total=twentyoneSum(twentyoneMachine),distance=Math.abs(21-total);
+    let best=-1,bestDist=distance;
+    twentyonePool.forEach((c,i)=>{const d=Math.abs(21-total-c.value);if(d<bestDist){bestDist=d;best=i;}});
+    let ids=[];
+    if(best<0){twentyoneMachineDone=true;}else{const c=twentyonePool.splice(best,1)[0];twentyoneMachine.push(c);ids=[c.id];if(twentyoneSum(twentyoneMachine)>=21)twentyoneMachineDone=true;}
+    twentyoneTurn=twentyonePlayerDone?'machine':'player';twentyoneAdvance(ids);
+  }
+  function drawTwentyone(){
+    if(!twentyoneCanChoose())return;const i=twentyonePool.findIndex(c=>c.id===twentyoneSelected);if(i<0)return;
+    const c=twentyonePool.splice(i,1)[0];twentyoneHand.push(c);twentyoneSelected=-1;
+    if(twentyoneSum(twentyoneHand)>=21)twentyonePlayerDone=true;
+    twentyoneTurn='machine';twentyoneAdvance([c.id]);
+  }
+  function checkTwentyone(){if(!twentyoneCanChoose())return;twentyonePlayerDone=true;twentyoneSelected=-1;twentyoneTurn='machine';twentyoneAdvance();}
+</script>
+
 </body>
 </html>
