@@ -382,22 +382,44 @@
     }
 
     .space-hint {
-      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      white-space: nowrap;
+      font-size: 0.82rem;
+      line-height: 1;
       color: #cbd5e1;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 10px 15px;
       border-radius: 999px;
       margin-top: 2px;
     }
 
     .space-hint kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
       font-family: inherit;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       color: #fff;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 1px 6px;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 9px;
+      border-radius: 7px;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 380px) {
+      .space-hint {
+        gap: 7px;
+        padding: 9px 11px;
+        font-size: 0.76rem;
+      }
     }
 
     .overlay-actions {
@@ -516,7 +538,7 @@
           <div class="overlay-title" id="g2048-overlay-title">Gratulálok!</div>
           <div class="overlay-desc" id="g2048-overlay-desc">Elérted a 2048-as lapkát!</div>
           <div class="space-hint" id="g2048-space-hint" style="display:none;">
-            Nyomd meg a <kbd>SPACE</kbd> billentyűt az újrakezdéshez
+            Újrakezdés: <kbd>SPACE</kbd>
           </div>
           <div class="overlay-actions" id="g2048-overlay-actions"></div>
         </div>
@@ -550,7 +572,7 @@
           <div class="overlay-title">Játék vége!</div>
           <div class="overlay-desc" id="snake-overlay-desc">Nekimentél a falnak vagy önmagadnak. Végső pontszám: 0.</div>
           <div class="space-hint">
-            Nyomd meg a <kbd>SPACE</kbd> billentyűt az újrakezdéshez
+            Újrakezdés: <kbd>SPACE</kbd>
           </div>
           <div class="overlay-actions">
             <button class="btn btn-primary" onclick="initSnake()"><i class="fa-solid fa-rotate-right"></i> Új játék indítása</button>
@@ -601,8 +623,13 @@
       overlayOpen: false
     };
     document.getElementById("g2048-best").textContent = g2048State.best;
+    let g2048OverlayTimer = null;
 
     function hide2048Overlay() {
+      if (g2048OverlayTimer) {
+        clearTimeout(g2048OverlayTimer);
+        g2048OverlayTimer = null;
+      }
       g2048State.overlayOpen = false;
       document.getElementById("g2048-overlay").classList.remove("active");
       document.getElementById("g2048-space-hint").style.display = "none";
@@ -773,13 +800,23 @@
         const maxTile = get2048MaxTile();
         if (maxTile >= 2048 && !g2048State.wonNotified) {
           g2048State.wonNotified = true;
-          setTimeout(() => show2048Overlay("win"), 220);
+          if (g2048OverlayTimer) clearTimeout(g2048OverlayTimer);
+          g2048OverlayTimer = setTimeout(() => {
+            if (activeGame === "g2048" && g2048State.wonNotified && !g2048State.gameOver) {
+              show2048Overlay("win");
+            }
+          }, 220);
           return;
         }
 
         if (!has2048Moves()) {
           g2048State.gameOver = true;
-          setTimeout(() => show2048Overlay("over"), 260);
+          if (g2048OverlayTimer) clearTimeout(g2048OverlayTimer);
+          g2048OverlayTimer = setTimeout(() => {
+            if (activeGame === "g2048" && g2048State.gameOver) {
+              show2048Overlay("over");
+            }
+          }, 260);
         }
       }
     }
@@ -836,32 +873,59 @@
       }
     }
 
-    // Érintőképernyős húzás a 2048-hoz
+    // Húzásos irányítás a 2048-hoz (mobilon és egérrel is).
     const board2048El = document.getElementById("board-2048");
-    let touchStartX = 0;
-    let touchStartY = 0;
-    board2048El.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
+    let board2048Pointer = null;
+    board2048El.addEventListener("pointerdown", (e) => {
+      if (e.isPrimary === false || e.button !== 0) return;
+      board2048Pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (board2048El.setPointerCapture) board2048El.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    board2048El.addEventListener("pointerup", (e) => {
+      if (!board2048Pointer || e.pointerId !== board2048Pointer.id) return;
+      const dx = e.clientX - board2048Pointer.x;
+      const dy = e.clientY - board2048Pointer.y;
+      board2048Pointer = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
+        else move2048(dy > 0 ? "down" : "up");
       }
-    }, { passive: true });
-    board2048El.addEventListener("touchend", (e) => {
-      if (e.changedTouches.length === 1) {
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) > 28) {
-          if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
-          else move2048(dy > 0 ? "down" : "up");
-        }
-      }
-    }, { passive: true });
+      e.preventDefault();
+    });
+    const cancel2048Pointer = () => { board2048Pointer = null; };
+    board2048El.addEventListener("pointercancel", cancel2048Pointer);
+    board2048El.addEventListener("lostpointercapture", cancel2048Pointer);
 
     // ---------------- 2. KÍGYÓ (EGYSÉGES GAME OVER OVERLAY + SPACE ÚJRAINDÍTÁS) ----------------
     const snakeCanvas = document.getElementById("snake-canvas");
     const snakeCtx = snakeCanvas.getContext("2d");
     const GRID_SIZE = 20;
     const CELL = snakeCanvas.width / GRID_SIZE;
+
+    // Mobilos húzás a Snake pályáján.
+    let snakePointerStart = null;
+    snakeCanvas.addEventListener("pointerdown", (e) => {
+      if (e.isPrimary === false || e.button !== 0 || snakeOver) return;
+      snakePointerStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (snakeCanvas.setPointerCapture) snakeCanvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    snakeCanvas.addEventListener("pointerup", (e) => {
+      if (!snakePointerStart || e.pointerId !== snakePointerStart.id) return;
+      const dx = e.clientX - snakePointerStart.x;
+      const dy = e.clientY - snakePointerStart.y;
+      snakePointerStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) {
+        if (Math.abs(dx) > Math.abs(dy)) setSnakeDir(dx > 0 ? 1 : -1, 0);
+        else setSnakeDir(0, dy > 0 ? 1 : -1);
+      }
+      e.preventDefault();
+    });
+    const cancelSnakePointer = () => { snakePointerStart = null; };
+    snakeCanvas.addEventListener("pointercancel", cancelSnakePointer);
+    snakeCanvas.addEventListener("lostpointercapture", cancelSnakePointer);
+
     let snakeTimer = null;
     let snake = [];
     let snakeDir = { x: 1, y: 0 };
@@ -884,14 +948,17 @@
     }
 
     function spawnFood() {
-      while (true) {
-        const fx = Math.floor(Math.random() * GRID_SIZE);
-        const fy = Math.floor(Math.random() * GRID_SIZE);
-        if (!snake.some(s => s.x === fx && s.y === fy)) {
-          food = { x: fx, y: fy };
-          return;
+      const emptyCells = [];
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (!snake.some(segment => segment.x === x && segment.y === y)) {
+            emptyCells.push({ x, y });
+          }
         }
       }
+      if (emptyCells.length === 0) return false;
+      food = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      return true;
     }
 
     function setSnakeDir(x, y) {
@@ -932,7 +999,9 @@
       const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
 
       const hitWall = head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE;
-      const hitSelf = snake.some(s => s.x === head.x && s.y === head.y);
+      const willEat = head.x === food.x && head.y === food.y;
+      const bodyToCheck = willEat ? snake : snake.slice(0, -1);
+      const hitSelf = bodyToCheck.some(s => s.x === head.x && s.y === head.y);
 
       if (hitWall || hitSelf) {
         snakeOver = true;
@@ -947,7 +1016,7 @@
       }
 
       snake.unshift(head);
-      if (head.x === food.x && head.y === food.y) {
+      if (willEat) {
         snakeScore += 10;
         document.getElementById("snake-score").textContent = snakeScore;
         const pill = document.getElementById("snake-score-pill");
@@ -957,7 +1026,17 @@
 
         snakeDelay = Math.max(68, 130 - Math.floor(snakeScore / 20) * 4);
         updateSnakeSpeedLabel();
-        spawnFood();
+        if (!spawnFood()) {
+          snakeOver = true;
+          if (snakeScore > snakeBest) {
+            snakeBest = snakeScore;
+            localStorage.setItem("projekt_snake_best", String(snakeBest));
+            document.getElementById("snake-best").textContent = snakeBest;
+          }
+          drawSnake();
+          showSnakeOverlay("Gratulálok, kitöltötted a teljes pályát!");
+          return;
+        }
       } else {
         snake.pop();
       }
@@ -998,34 +1077,52 @@
       });
     }
 
-    // Billentyűzetkezelés
+    // Billentyűzetkezelés – a SPACE-t egyetlen központi kezelő fogja meg.
+    // Capture fázisban kezeljük, hogy a fókuszban lévő gomb ne kapjon mellé natív kattintást.
     window.addEventListener("keydown", (e) => {
       if (!activeGame) return;
 
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(e.key) || e.code === "Space") {
+      const key = e.key.toLowerCase();
+      const isSpace = e.code === "Space";
+
+      if (isSpace) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (e.repeat) return;
+
+        if (
+          activeGame === "g2048" &&
+          g2048State.gameOver &&
+          document.getElementById("g2048-overlay").classList.contains("active")
+        ) {
+          init2048();
+        } else if (
+          activeGame === "snake" &&
+          snakeOver &&
+          document.getElementById("snake-overlay").classList.contains("active")
+        ) {
+          initSnake();
+        }
+        return;
+      }
+
+      if (["arrowleft", "arrowright", "arrowup", "arrowdown"].includes(key)) {
         e.preventDefault();
       }
 
       if (activeGame === "g2048") {
-        if (g2048State.gameOver && (e.code === "Space" || e.key === " ")) {
-          init2048();
-          return;
-        }
-        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move2048("left");
-        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move2048("right");
-        if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") move2048("up");
-        if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") move2048("down");
-      } else if (activeGame === "snake") {
-        if (snakeOver && (e.code === "Space" || e.key === " ")) {
-          initSnake();
-          return;
-        }
-        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") setSnakeDir(-1, 0);
-        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") setSnakeDir(1, 0);
-        if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") setSnakeDir(0, -1);
-        if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") setSnakeDir(0, 1);
+        if (key === "arrowleft" || key === "a") move2048("left");
+        else if (key === "arrowright" || key === "d") move2048("right");
+        else if (key === "arrowup" || key === "w") move2048("up");
+        else if (key === "arrowdown" || key === "s") move2048("down");
+      } else if (activeGame === "snake" && !snakeOver) {
+        if (key === "arrowleft" || key === "a") setSnakeDir(-1, 0);
+        else if (key === "arrowright" || key === "d") setSnakeDir(1, 0);
+        else if (key === "arrowup" || key === "w") setSnakeDir(0, -1);
+        else if (key === "arrowdown" || key === "s") setSnakeDir(0, 1);
       }
-    });
-  </script>
+    }, true);
+    </script>
 </body>
 </html>
