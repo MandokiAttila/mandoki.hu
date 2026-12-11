@@ -1132,6 +1132,21 @@
     @media(max-width:640px) {.runner-stage {width:min(100%,390px);} .runner-controls .btn {padding:8px 12px;} #game-runner .game-header {gap:6px;}}
 
   </style>
+  <script>
+    // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
+    (() => {
+      const counterUrl = "https://abacus.jasoncameron.dev/hit/mandoki.hu/home-page-views";
+      fetch(counterUrl, {
+        cache: "no-store",
+        credentials: "omit",
+        keepalive: true
+      }).then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      }).catch(error => {
+        console.warn("A közös megtekintésszámláló nem érhető el:", error);
+      });
+    })();
+  </script>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
