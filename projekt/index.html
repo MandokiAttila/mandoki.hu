@@ -1195,6 +1195,62 @@
     }
     @media(max-width:480px){#ac-profile-hint{font-size:.68rem;}}
 
+
+    /* Mobil V4: egysoros számlálók, a rendelkezésre álló helyhez igazodó játékok. */
+    .arena-mobile-note { display:none; }
+    #arena-menu-card:disabled { opacity:.58; cursor:not-allowed; transform:none; box-shadow:none; }
+    #arena-menu-card:disabled:hover { background:var(--card); border-color:var(--border); transform:none; }
+    #arena-menu-card:disabled .arena-mobile-note { display:block; font-size:.84rem; font-weight:700; color:var(--text); }
+    #arena-menu-card:disabled .arena-desktop-desc { display:none; }
+    @media (max-width:760px), (hover:none) and (pointer:coarse) {
+      body:has(.game-view.active) { padding:8px 8px 8px; }
+      .app:has(.game-view.active) .topbar { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px; margin-bottom:8px; }
+      .app:has(.game-view.active) .topbar .brand { display:none; }
+      .app:has(.game-view.active) #back-to-menu { min-height:36px; padding:7px 12px; }
+      .app:has(.game-view.active) .theme-toggle { width:36px; height:36px; }
+      .app:has(.game-view.active) .corner-btn { display:none; }
+      .game-view.active:not(.expanded-game) { padding:10px; }
+      .game-view .game-header { gap:6px; margin-bottom:7px; }
+      .game-view .game-title-group { flex:1 0 100%; min-width:0; max-width:100%; gap:5px; }
+      .game-view .game-title-group h2 { font-size:clamp(1.05rem,4.4vw,1.3rem); flex:0 0 100%; line-height:1.2; margin:0; }
+      .game-view .stat-pill { display:inline-flex; align-items:center; flex:0 0 auto; gap:3px; white-space:nowrap; font-size:.75rem; line-height:1.2; padding:5px 8px; font-variant-numeric:tabular-nums; }
+      .game-view .stat-pill span { white-space:nowrap; }
+      #game-blast #blast-score,#game-blast #blast-best { min-width:0; }
+      .game-view .game-header .btn { padding:7px 10px; font-size:.78rem; min-height:34px; }
+      .game-view .controls-hint { font-size:.74rem; margin-bottom:7px; line-height:1.3; }
+      .game-view .mobile-pad,.game-view .game-subcontrols,.game-view .runner-controls { margin-top:7px; gap:5px; }
+      .game-view .mobile-pad .btn,.game-view .game-subcontrols .btn,.game-view .runner-controls .btn { padding:8px 11px; }
+      #game-blast .blast-stage { gap:6px; }
+      #game-blast .blast-tray { gap:6px; }
+      #game-blast .blast-piece { padding:4px; }
+      #game-blast .blast-status { height:auto; min-height:2.6em; margin:0; font-size:.73rem; }
+      /* Csak a méretezhető pályák töltik ki a nézetet. A túl kis kijelzőn a görgetés megmarad. */
+      :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-reaction,#game-blast,#game-runner).active:not(.expanded-game) {
+        display:flex; flex-direction:column; gap:6px;
+        min-height:min-content; height:calc(100vh - 60px); height:calc(100dvh - 60px);
+      }
+      :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-reaction,#game-blast,#game-runner).active:not(.expanded-game) > * { flex-shrink:0; margin-top:0; margin-bottom:0; }
+      :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-reaction,#game-blast,#game-runner).active:not(.expanded-game) .play-space {
+        display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); align-items:center; justify-items:center;
+        container-type:size; flex:1 0 0; min-height:220px; min-width:0; width:100%;
+      }
+      .game-view.active:not(.expanded-game) .play-space > .stage-wrap { width:min(100cqw,100cqh,360px); height:auto; min-height:0; }
+      #game-tetris.active:not(.expanded-game) .play-space { min-height:260px; }
+      #game-tetris.active:not(.expanded-game) .tetris-stage { width:min(100cqw,50cqh,300px); height:auto; min-height:0; }
+      #game-tetris.active:not(.expanded-game) .tetris-stage canvas { width:100%; height:100%; }
+      #game-dino.active:not(.expanded-game) .play-space { min-height:120px; }
+      #game-dino.active:not(.expanded-game) .dino-stage { width:min(100cqw,300cqh,720px); }
+      #game-reaction.active:not(.expanded-game) .reaction-stage { height:100%; width:100%; min-height:0; padding:12px; }
+      #game-blast.active:not(.expanded-game) .play-space { min-height:325px; }
+      #game-blast.active:not(.expanded-game) .blast-stage { width:min(100cqw,calc((100cqh - 12px) * .75),440px); margin:0; }
+      #game-runner.active:not(.expanded-game) .play-space { min-height:240px; }
+      #game-runner.active:not(.expanded-game) .runner-stage { width:min(100cqw,80cqh,390px); }
+      #game-wpm:not(.expanded-game) .wpm-stage { gap:8px; padding:10px; }
+      #game-wpm:not(.expanded-game) .wpm-options { gap:6px; }
+      #game-wpm:not(.expanded-game) .wpm-word-window { height:calc(3 * 1.65em + 2 * 4px + 22px); }
+      .game-view.expanded-game .game-title-group { flex-basis:100%; }
+    }
+
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
@@ -1288,7 +1344,7 @@
         <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
         <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
         <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">Neon Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
-        <button class="game-card" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div></button>
+        <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
       </div>
     </section>
 
@@ -1593,6 +1649,19 @@
     window.gameRecordSet = (k,v) => {try{localStorage.setItem(k,String(v));}catch{}};
     window.gameAccountResult = () => {};
     let activeGame = null;
+    const mobileGameView = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+    function updateArenaAvailability() {
+      const disabled = mobileGameView.matches;
+      const card = document.getElementById('arena-menu-card');
+      card.disabled = disabled;
+      if (disabled) {
+        card.setAttribute('title', 'Telefonon nem elérhető');
+        if (activeGame === 'arena') openMenu();
+      } else card.removeAttribute('title');
+    }
+    if (mobileGameView.addEventListener) mobileGameView.addEventListener('change', updateArenaAvailability);
+    else mobileGameView.addListener(updateArenaAvailability);
+    updateArenaAvailability();
 
     function openMenu() {
       activeGame = null;
@@ -1617,6 +1686,8 @@
     }
 
     function openGame(name) {
+      if (name === 'arena' && mobileGameView.matches) return;
+      if (mobileGameView.matches) window.scrollTo(0, 0);
       if (activeGame === "wpm") stopWpm();
       if (activeGame === "runner") stopRunner();
       if (activeGame === "arena") stopArena();
