@@ -1050,6 +1050,41 @@
     #game-blast .blast-tray, #game-blast .blast-piece {touch-action:none;}
     #game-blast ::selection {background:transparent;}
 
+  
+    /* WPM gépelési teszt */
+    .wpm-stage {width:min(100%,760px); margin:0 auto; padding:clamp(12px,3vw,26px); border:1px solid var(--border); border-radius:18px; background:var(--card); display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; max-width:100%;}
+    .wpm-stage > * {min-width:0;max-width:100%;}
+    .wpm-options {display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;}
+    .wpm-option {display:flex; flex-wrap:wrap; gap:6px; align-items:center; color:var(--muted); font-size:.8rem;}
+    .wpm-option .btn {padding:7px 10px; min-height:36px;}
+    .wpm-option .btn[aria-pressed=true] {background:var(--accent); color:#fff; border-color:transparent;}
+    .wpm-progress {height:5px; background:var(--border); border-radius:10px; overflow:hidden;}
+    #wpm-progress {display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width .15s linear;}
+    .wpm-word-window {display:flex; flex-wrap:wrap; gap:8px 12px; align-content:start; height:calc(3 * 1.65em + 2 * 8px + 34px); min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:16px; border-radius:12px; border:1px solid var(--border); background:var(--bg); font:600 clamp(17px,3.8vw,25px)/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--muted);}
+    .wpm-word {white-space:normal; overflow-wrap:anywhere; min-width:0; max-width:100%; border-radius:4px; padding:0 2px;}
+    .wpm-word.current {background:rgba(59,130,246,.13); color:var(--text); box-shadow:inset 0 -2px 0 var(--accent);}
+    .wpm-letter.right,.wpm-word.done-right {color:var(--green);}
+    .wpm-letter.wrong,.wpm-word.done-wrong {color:var(--red); text-decoration:underline; text-decoration-thickness:2px;}
+    .wpm-letter.next {box-shadow:inset 2px 0 0 var(--accent);}
+    .wpm-letter.extra {color:var(--red);}
+    #game-wpm {min-width:0;max-width:100%;}
+    #game-wpm .game-title-group {min-width:0;}
+    #game-wpm .stat-pill {font-variant-numeric:tabular-nums;}
+    [data-theme=light] .wpm-letter.right,[data-theme=light] .wpm-word.done-right {color:#087b49;}
+    [data-theme=light] .wpm-letter.wrong,[data-theme=light] .wpm-word.done-wrong {color:#b91c1c;}
+    #wpm-input {display:block; width:100%; min-width:0; max-width:100%; padding:13px 15px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:600 19px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; border-radius:11px; user-select:text; -webkit-user-select:text; touch-action:manipulation; outline:none;}
+    #wpm-input:focus {border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.16);}
+    #wpm-input:disabled {opacity:.55;}
+    .wpm-status {color:var(--muted); font-size:.84rem; min-height:1.4em; text-align:center;}
+    .wpm-results {display:grid; gap:14px; padding:16px; border-radius:12px; border:1px solid var(--border); background:var(--bg); text-align:center;}
+    .wpm-results[hidden] {display:none;}
+    .wpm-result-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+    .wpm-result-grid div {padding:10px 4px; border:1px solid var(--border); border-radius:10px; color:var(--muted); font-size:.8rem;}
+    .wpm-result-grid strong {display:block; margin-bottom:4px; color:var(--text); font-size:clamp(1.3rem,5vw,2.1rem); font-variant-numeric:tabular-nums;}
+    .wpm-results .btn {justify-self:center;}
+    #game-wpm.expanded-game .play-space {display:flex; align-items:flex-start; justify-content:center; min-height:0; flex:1 0 auto; container-type:normal;}
+    #game-wpm.expanded-game .wpm-stage {width:min(100%,920px);}
+    @media(max-width:640px) {.wpm-stage{gap:10px;padding:12px;} .wpm-word-window{height:calc(4 * 1.65em + 3 * 4px + 22px);min-height:0;padding:10px;gap:4px 8px;} .wpm-option{gap:4px;} .wpm-option .btn{padding:7px 8px;} }
   </style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
@@ -1121,6 +1156,7 @@
         </button>
         <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
         <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
+        <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
       </div>
     </section>
 
@@ -1341,6 +1377,31 @@
       </div>
     </section>
 
+    <section class="game-view" id="game-wpm">
+      <div class="game-header">
+        <div class="game-title-group"><h2>WPM – Gépelési teszt</h2><span class="stat-pill">Idő: <span id="wpm-time">60</span> mp</span><span class="stat-pill">WPM: <span id="wpm-speed">0</span></span><span class="stat-pill">Pontosság: <span id="wpm-accuracy">100</span>%</span><span class="stat-pill">Rekord: <span id="wpm-best">0</span></span></div>
+        <button class="btn btn-primary" type="button" onclick="initWpm(true)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Új teszt</button>
+      </div>
+      <p class="controls-hint">Írd le a kijelölt szót, majd nyomj szóközt a következőhöz. Az idő az első betűnél indul. A hibákat visszatörléssel javíthatod.</p>
+      <div class="wpm-stage">
+        <div class="wpm-options">
+          <div class="wpm-option" role="group" aria-label="Teszt hossza">Időtartam: <button type="button" class="btn" data-wpm-time="15">15 mp</button><button type="button" class="btn" data-wpm-time="30">30 mp</button><button type="button" class="btn" data-wpm-time="60">60 mp</button></div>
+          <div class="wpm-option" role="group" aria-label="Szavak nyelve"><button type="button" class="btn" data-wpm-lang="hu">Magyar</button><button type="button" class="btn" data-wpm-lang="en">English</button></div>
+        </div>
+        <div class="wpm-progress" aria-hidden="true"><span id="wpm-progress"></span></div>
+        <div class="wpm-word-window" id="wpm-words" aria-label="Gépelendő szavak"></div>
+        <input id="wpm-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="Kezdj el gépelni…" aria-label="Gépeld le az aktuális szót" maxlength="100">
+        <p id="wpm-status" class="wpm-status" role="status">Kezdj el gépelni az időmérő indításához!</p>
+        <div class="wpm-results" id="wpm-results" hidden>
+          <h3 id="wpm-result-title">Teszt vége!</h3>
+          <div class="wpm-result-grid"><div><strong id="wpm-final-speed">0</strong>WPM</div><div><strong id="wpm-final-accuracy">100%</strong>Pontosság</div><div><strong id="wpm-final-words">0</strong>Helyes szó</div></div>
+          <p class="wpm-status" id="wpm-final-detail"></p>
+          <button type="button" class="btn btn-primary" onclick="initWpm(true)">Új teszt</button>
+        </div>
+        <p class="wpm-status">WPM = helyesen rögzített karakterek / 5 / perc. A pontosság az összes beírt karakter helyességét méri, a javított elütéseket is beleszámítva. Külön rekord minden nyelvhez és időtartamhoz.</p>
+      </div>
+    </section>
+
       <a
     href="https://mandoki.hu"
     class="corner-btn"
@@ -1355,6 +1416,7 @@
 
     function openMenu() {
       activeGame = null;
+      stopWpm();
       cancel2048Motion();
       stopTwentyoneTimer();
       blastCancelDrag();
@@ -1372,6 +1434,7 @@
     }
 
     function openGame(name) {
+      if (activeGame === "wpm") stopWpm();
       activeGame = name;
       document.getElementById("menu-view").style.display = "none";
       document.getElementById("back-to-menu").style.display = "inline-flex";
@@ -1387,6 +1450,7 @@
       if (name === "solitaire") initSolitaire();
       if (name === "blast") initBlast();
       if (name === "21") initTwentyone();
+      if (name === "wpm") initWpm(false);
     }
 
     // ---------------- 1. 2048 ----------------
@@ -2382,7 +2446,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -4817,7 +4881,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -4958,6 +5022,119 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     twentyoneTurn='machine';twentyoneAdvance([c.id]);
   }
   function checkTwentyone(){if(!twentyoneCanChoose())return;twentyonePlayerDone=true;twentyoneSelected=-1;twentyoneTurn='machine';twentyoneAdvance();}
+</script>
+
+
+<script>
+  // WPM: valódi szövegbevitel, így fizikai és mobilos billentyűzeten is működik.
+  const wpmLists={
+    hu:`ablak asztal alma állat autó árnyék álom áram barát béke betű bicikli bolt boríték busz cipő csend csillag csapat család dal darab dél dió dob erdő eső este évszak fa fal falu felhő fény film folyó föld fű füzet gép gyerek gyümölcs hang hajnal hal hegy hely híd hó hold homok hosszú idő játék jelen jel kép kérdés kert kéz könyv kör körte közös kő kutya lámpa lap levél ló madár mag malom meleg mező méz mondat mozi munka nap narancs név nyár nyelv nyitott óra ország oldal otthon ősz ötlet pad papír park patak part perc piros polc pont posta pihenő rádió reggel rét ruha sárga sebesség séta sík sor szó szél sziget szoba szőlő tábla táj táska tea telefon tél tenger tér tinta tó toll torony út utca üveg város virág víz vonal vonat zene zöld zászló zaj zebra zsák könnyű gyors lassú magas alacsony tiszta erős kerek szabad kedves vidám világos sötét messze közel tegnap holnap ma mindig néha gyakran előre hátra jobbra balra mellett alatt felett együtt egyedül kész új régi szép nagy kicsi vastag vékony kezdés vég válasz ablakok feladat iskola tanulás világ erő öröm álmodik olvas ír rajzol figyel hallgat játszik keres talál fut lép épít mosolyog`.split(/\s+/),
+    en:`apple river house chair light cloud music water green happy little world time friend table book paper street garden morning night window flower animal road bridge station train letter school yellow blue silver stone forest mountain ocean island summer winter spring autumn quiet sunny bright dark sound picture story word answer question pencil keyboard screen phone travel city village family people person room floor wall door glass fruit orange bread field grass rain snow wind star moon earth sky tree leaf bird fish horse dog cat rabbit turtle boat ship plane car bus bicycle wheel clock minute hour day week month year today tomorrow yesterday again always often never sometimes easy simple clear quick slow small large short long high low open close left right down up near far early late begin finish read write learn think play work walk run stand sit sleep smile listen speak watch draw build make find bring carry hold move change follow start stop number point space line page color shape circle square triangle round soft hard clean warm cold fresh sweet strong kind calm brave ready new old first last next other same every some many more most less best good great true help home light place path map game score test`.split(/\s+/)
+  };
+  const wpmEl=id=>document.getElementById('wpm-'+id);
+  let wpmDuration=60,wpmLanguage='hu',wpmState=null,wpmTimer=null,wpmComposing=false;
+  const wpmInput=wpmEl('input');
+  function wpmKey(){return `projekt_wpm_best_${wpmLanguage}_${wpmDuration}`;}
+  function wpmBest(){try{return Math.max(0,Number(localStorage.getItem(wpmKey()))||0);}catch{return 0;}}
+  function stopWpm(){if(wpmTimer!==null){clearInterval(wpmTimer);wpmTimer=null;} if(wpmState&&!wpmState.finished)wpmState.cancelled=true; wpmComposing=false;}
+  function wpmGenerate(){const words=wpmLists[wpmLanguage];let word;do{word=words[Math.floor(Math.random()*words.length)];}while(word===wpmState.words[wpmState.words.length-1]);wpmState.words.push(word);}
+  function wpmEnsure(){while(wpmState.words.length<wpmState.index+18)wpmGenerate();}
+  function wpmRender(){
+    const st=wpmState;wpmEnsure();const frag=document.createDocumentFragment();
+    const start=Math.max(0,st.index-2),end=st.index+12;
+    for(let i=start;i<end;i++){
+      const el=document.createElement('span');el.className='wpm-word';const word=st.words[i];
+      if(i<st.index){el.classList.add(st.completed[i]?'done-right':'done-wrong');el.textContent=word;}
+      else if(i===st.index){el.classList.add('current');const chars=[...word],typed=[...st.current];
+        for(let j=0;j<Math.max(chars.length,Math.min(typed.length,chars.length+8));j++){const c=document.createElement('span');c.className='wpm-letter'+(j<typed.length?(typed[j]===chars[j]?' right':' wrong'):j===typed.length?' next':'');c.textContent=chars[j]??typed[j];el.append(c);}
+        if(typed.length>chars.length+8){const extra=document.createElement('span');extra.className='wpm-letter extra';extra.textContent='… (+'+(typed.length-chars.length-8)+')';el.append(extra);}}
+      else el.textContent=word;
+      frag.append(el);
+    }
+    const windowEl=wpmEl('words');
+    const oldScroll=windowEl.scrollTop;
+    windowEl.replaceChildren(frag);
+    windowEl.scrollTop=oldScroll;
+    const current=windowEl.querySelector('.current');
+    if(current){const a=current.getBoundingClientRect(),b=windowEl.getBoundingClientRect();
+      if(a.top<b.top+4)windowEl.scrollTop+=a.top-b.top-8;
+      else if(a.bottom>b.bottom-4)windowEl.scrollTop+=a.bottom-b.bottom+8;
+    }
+  }
+  function wpmStats(now=performance.now()){
+    const st=wpmState;const elapsed=st.started===null?0:Math.min(wpmDuration,Math.max(0,(now-st.started)/1000));
+    const speed=elapsed>=1?Math.round(st.goodChars/5/(elapsed/60)):0;
+    const accuracy=st.attempts?Math.round(st.correct/st.attempts*100):100;
+    return {elapsed,speed,accuracy};
+  }
+  function wpmUpdate(now=performance.now()){
+    const m=wpmStats(now);wpmEl('time').textContent=Math.max(0,Math.ceil(wpmDuration-m.elapsed));wpmEl('speed').textContent=m.speed;wpmEl('accuracy').textContent=m.accuracy;wpmEl('progress').style.width=`${Math.max(0,100*(1-m.elapsed/wpmDuration))}%`;
+  }
+  function initWpm(focus=false){
+    stopWpm();wpmState={words:[],index:0,current:'',completed:[],goodChars:0,correctWords:0,attempts:0,correct:0,started:null,finished:false,cancelled:false};
+    wpmInput.disabled=false;wpmInput.value='';wpmInput.lang=wpmLanguage;wpmEl('words').scrollTop=0;wpmEl('results').hidden=true;wpmEl('best').textContent=wpmBest();wpmEl('status').textContent='Kezdj el gépelni az időmérő indításához!';
+    for(const b of document.querySelectorAll('[data-wpm-time]'))b.setAttribute('aria-pressed',String(Number(b.dataset.wpmTime)===wpmDuration));
+    for(const b of document.querySelectorAll('[data-wpm-lang]'))b.setAttribute('aria-pressed',String(b.dataset.wpmLang===wpmLanguage));
+    wpmRender();wpmUpdate();if(focus)wpmInput.focus({preventScroll:true});
+  }
+  function wpmFinish(){
+    const st=wpmState;if(!st||st.finished||st.cancelled)return;st.finished=true;clearInterval(wpmTimer);wpmTimer=null;
+    // A határidő pillanatában pontosan beírt utolsó szó szóköz nélkül is beszámít.
+    if(st.current===st.words[st.index]){st.goodChars+=[...st.current].length;st.correctWords++;st.completed[st.index]=true;st.index++;st.current='';}
+    const now=st.started+wpmDuration*1000;const m=wpmStats(now),previous=wpmBest(),record=m.speed>previous;
+    if(record){try{localStorage.setItem(wpmKey(),String(m.speed));}catch{}}
+    wpmEl('best').textContent=Math.max(previous,m.speed);wpmEl('final-speed').textContent=m.speed;wpmEl('final-accuracy').textContent=m.accuracy+'%';wpmEl('final-words').textContent=st.correctWords;wpmEl('final-detail').textContent=`Helyes karakterek: ${st.correct} / ${st.attempts} · ${wpmDuration} mp · ${wpmLanguage==='hu'?'Magyar':'English'}`;
+    wpmEl('result-title').textContent=record?'Új rekord!':'Teszt vége!';wpmEl('status').textContent='Lejárt az idő.';wpmInput.disabled=true;wpmInput.blur();wpmEl('results').hidden=false;wpmRender();wpmUpdate(now);
+  }
+  function wpmTick(){if(!wpmState||wpmState.cancelled||wpmState.finished||activeGame!=='wpm'){stopWpm();return;}const now=performance.now();if(now-wpmState.started>=wpmDuration*1000)wpmFinish();else wpmUpdate(now);}
+  function wpmProcess(raw){
+    const st=wpmState;if(!st||st.finished||st.cancelled||activeGame!=='wpm')return;
+    const now=performance.now();if(st.started!==null&&now-st.started>=wpmDuration*1000){wpmFinish();return;}
+    const original=raw;
+    const caret=wpmInput.selectionStart??original.length;
+    raw=raw.normalize('NFC').replace(/\s/g,' ');
+    if(st.started===null){if(!raw.trim()){if(wpmInput.value)wpmInput.value='';return;}st.started=now;wpmEl('status').textContent='Az idő fut – gépelj tovább!';wpmTimer=setInterval(wpmTick,100);}
+    // A változatlan elő- és utótag ne számítson új leütésnek középen történő szerkesztésnél sem.
+    const previous=[...st.current],incoming=[...raw];let prefix=0,suffix=0;
+    while(prefix<previous.length&&prefix<incoming.length&&previous[prefix]===incoming[prefix])prefix++;
+    while(suffix<previous.length-prefix&&suffix<incoming.length-prefix&&previous[previous.length-1-suffix]===incoming[incoming.length-1-suffix])suffix++;
+    let targetIndex=st.index,token='';
+    for(let j=0;j<incoming.length;j++){
+      const ch=incoming[j],target=st.words[targetIndex];
+      const inserted=j>=prefix&&j<incoming.length-suffix;
+      if(ch===' '){
+        if(!token)continue;
+        const exact=token===target;
+        if(inserted){st.attempts++;if(exact)st.correct++;}
+        if(exact){st.goodChars+=[...target].length+1;st.correctWords++;}
+        st.completed[targetIndex]=exact;targetIndex++;st.index=targetIndex;token='';wpmEnsure();
+      }else{
+        if(inserted){st.attempts++;if(ch===[...target][[...token].length])st.correct++;}
+        token+=ch;
+      }
+    }
+    st.current=token;
+    // Ne írjuk újra a DOM mezőt minden leütésnél: megmarad a kurzor és a mobil billentyűzet állapota.
+    if(wpmInput.value!==token){
+      wpmInput.value=token;
+      const lastSpace=raw.lastIndexOf(' ');
+      const pos=Math.max(0,Math.min(token.length,caret-(lastSpace+1)));
+      wpmInput.setSelectionRange(pos,pos);
+    }
+    wpmRender();wpmUpdate(now);
+  }
+  wpmInput.addEventListener('compositionstart',()=>{wpmComposing=true;});
+  wpmInput.addEventListener('compositionend',()=>{wpmComposing=false;wpmProcess(wpmInput.value);});
+  wpmInput.addEventListener('input',e=>{
+    if(wpmComposing||e.isComposing)return;
+    if(['insertFromPaste','insertFromDrop'].includes(e.inputType)){wpmInput.value=wpmState?.current||'';return;}
+    wpmProcess(wpmInput.value);
+  });
+  wpmInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!wpmComposing){e.preventDefault();wpmProcess(wpmInput.value+' ');}});
+  for(const name of ['paste','drop'])wpmInput.addEventListener(name,e=>{e.preventDefault();wpmEl('status').textContent='A tesztben a szavakat kézzel kell begépelni.';});
+  wpmInput.addEventListener('beforeinput',e=>{if(['insertFromPaste','insertFromDrop'].includes(e.inputType)&&!e.isComposing&&e.cancelable)e.preventDefault();});
+  document.querySelectorAll('[data-wpm-time]').forEach(b=>b.addEventListener('click',()=>{wpmDuration=Number(b.dataset.wpmTime);initWpm(false);}));
+  document.querySelectorAll('[data-wpm-lang]').forEach(b=>b.addEventListener('click',()=>{wpmLanguage=b.dataset.wpmLang;initWpm(false);}));
 </script>
 
 </body>
