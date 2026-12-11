@@ -1165,6 +1165,19 @@
     .arena-stage:focus-within {outline:1px solid var(--accent);outline-offset:2px;}
     @media(pointer:coarse),(max-width:640px) {.arena-touch{display:flex}.arena-stage{aspect-ratio:4/3}.expanded-game .arena-stage{width:min(100cqw,133cqh,1280px)}.arena-panel-inner{gap:7px}.arena-panel .btn{padding:7px 9px}.arena-hud{inset:6px 6px auto;gap:4px;font-size:.7rem}.arena-hud span{padding:5px 6px}}
     @media (pointer:coarse) and (orientation:landscape) {.arena-stage{aspect-ratio:16/9}.expanded-game .arena-stage{width:min(100cqw,177cqh,1280px)}.arena-touch{margin:0;position:relative;justify-content:center;gap:20px}.arena-stick{width:72px;height:72px}.arena-stick-knob{width:32px;height:32px}.arena-touch .btn{min-height:42px}}
+
+    /* Felhőalapú profil és XP — a meglévő témához igazítva. */
+    .account-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 24px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+    .account-xp{min-width:0;max-width:290px;flex:1;display:grid;gap:5px}.account-xp strong{font-size:.92rem}.account-xp small,.account-sync{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;}
+    .account-track{height:7px;background:var(--border);border-radius:99px;overflow:hidden}.account-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .35s ease;border-radius:99px}
+    .account-side{display:grid;justify-items:end;gap:5px;max-width:48%}.account-side button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+    #ac-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border:1px solid var(--border);border-radius:20px;background:#141a26;color:var(--text);box-shadow:0 24px 80px #0007;user-select:text;z-index:10000;}
+    [data-theme=light] #ac-dialog{background:#fff;} #ac-dialog::backdrop{background:#090c17b8;backdrop-filter:blur(5px)}
+    #ac-dialog [hidden]{display:none!important} #ac-dialog form,#ac-profile-panel{display:grid;gap:12px;margin-top:16px} #ac-dialog label{display:grid;gap:6px;font-size:.84rem;font-weight:600;}
+    #ac-dialog input:not([type=checkbox]){width:100%;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card);color:var(--text);font:inherit;user-select:text;outline-offset:3px;}
+    #ac-dialog .account-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center} #ac-dialog .account-links button{font-size:.78rem;padding:8px 10px;} #ac-dialog .account-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #ac-dialog #ac-status,#ac-dialog #ac-hint{font-size:.83rem;color:var(--muted);overflow-wrap:anywhere;line-height:1.45} #ac-status:not(:empty){margin-top:12px} #ac-records,#ac-rank-list{font-size:.82rem;display:grid;gap:5px;overflow-wrap:anywhere} #ac-rank-list{list-style:none} #ac-dialog .account-check{display:flex;align-items:center;gap:8px}
+    @media(max-width:480px){.account-strip{padding:10px;gap:8px}.account-side .btn{font-size:.76rem;padding:9px}.account-xp small{font-size:.68rem}}
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
@@ -1207,6 +1220,11 @@
 
     <!-- FŐMENÜ -->
     <section id="menu-view">
+      <div class="account-strip" aria-label="Játékos profil">
+        <div class="account-xp"><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small></div>
+        <div class="account-side"><button type="button" class="btn btn-primary" id="ac-profile-btn">Bejelentkezés</button><span class="account-sync" id="ac-sync" aria-live="polite">Helyi rekordok</span></div>
+      </div>
+
       <div class="hero">
         <h1>Válassz egy játékot</h1>
         <p>Kattints bármelyik gombra az oldalon belüli indításhoz.</p>
@@ -1554,6 +1572,9 @@
   </div>
 
   <script>
+    window.gameRecordGet = k => {try{return Number(localStorage.getItem(k))||0;}catch{return 0;}};
+    window.gameRecordSet = (k,v) => {try{localStorage.setItem(k,String(v));}catch{}};
+    window.gameAccountResult = () => {};
     let activeGame = null;
 
     function openMenu() {
@@ -1606,7 +1627,7 @@
     let g2048State = {
       grid: Array.from({ length: 4 }, () => Array(4).fill(0)),
       score: 0,
-      best: Number(localStorage.getItem("projekt_2048_best") || "0"),
+      best: Number(gameRecordGet("projekt_2048_best") || "0"),
       newSet: new Set(),
       mergedSet: new Set(),
       wonNotified: false,
@@ -1703,6 +1724,7 @@
     }
 
     function init2048() {
+      g2048State.best=gameRecordGet("projekt_2048_best");
       cancel2048Motion();
       g2048State.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
       g2048State.score = 0;
@@ -1795,13 +1817,15 @@
       g2048State.grid=plan.next;g2048State.score+=plan.gain;
       g2048State.newSet.clear();g2048State.mergedSet=plan.merged;
       addTile2048();
-      if(g2048State.score>g2048State.best){g2048State.best=g2048State.score;try{localStorage.setItem("projekt_2048_best",String(g2048State.best));}catch{}}
+      if(g2048State.score>g2048State.best){g2048State.best=g2048State.score;try{gameRecordSet("projekt_2048_best",String(g2048State.best));}catch{}}
       animate2048(plan.moves,()=>{
         if(activeGame!=="g2048")return;
         render2048(plan.gain>0);
         const won=get2048MaxTile()>=2048&&!g2048State.wonNotified;
         const over=!has2048Moves();
         if(won||over){
+          if(won) gameAccountResult('projekt_2048_best',g2048State.score,true);
+          else if(over) gameAccountResult('projekt_2048_best',g2048State.score,false,!g2048State.wonNotified);
           if(won)g2048State.wonNotified=true;
           g2048State.gameOver=over;
           g2048QueuedDir=null;
@@ -1927,7 +1951,7 @@
     let dirQueue = [];
     let food = { x: 10, y: 10 };
     let snakeScore = 0;
-    let snakeBest = Number(localStorage.getItem("projekt_snake_best") || "0");
+    let snakeBest = Number(gameRecordGet("projekt_snake_best") || "0");
     let snakeOver = false;
     let snakeDelay = 130;
     document.getElementById("snake-best").textContent = snakeBest;
@@ -1971,6 +1995,7 @@
     }
 
     function initSnake() {
+      snakeBest=gameRecordGet("projekt_snake_best");document.getElementById("snake-best").textContent=snakeBest;
       if (snakeTimer) clearTimeout(snakeTimer);
       hideSnakeOverlay();
       snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
@@ -2002,10 +2027,11 @@
         snakeOver = true;
         if (snakeScore > snakeBest) {
           snakeBest = snakeScore;
-          localStorage.setItem("projekt_snake_best", String(snakeBest));
+          gameRecordSet("projekt_snake_best", String(snakeBest));
           document.getElementById("snake-best").textContent = snakeBest;
         }
         drawSnake();
+        gameAccountResult("projekt_snake_best",snakeScore);
         showSnakeOverlay(hitWall ? "Nekimentél a falnak." : "Nekimentél a saját farkadnak.");
         return;
       }
@@ -2025,10 +2051,11 @@
           snakeOver = true;
           if (snakeScore > snakeBest) {
             snakeBest = snakeScore;
-            localStorage.setItem("projekt_snake_best", String(snakeBest));
+            gameRecordSet("projekt_snake_best", String(snakeBest));
             document.getElementById("snake-best").textContent = snakeBest;
           }
           drawSnake();
+          gameAccountResult("projekt_snake_best",snakeScore,true);
           showSnakeOverlay("Gratulálok, kitöltötted a teljes pályát!");
           return;
         }
@@ -2094,6 +2121,7 @@
       tetrisPiece={shape,x:Math.floor((TW-shape[0].length)/2),y:0,color:TCOLORS[type]};
       if(tetrisCollides(tetrisPiece.x,tetrisPiece.y,shape)) {
         tetrisOver=true; clearInterval(tetrisTimer);
+        gameAccountResult("tetris",tetrisScore);
         document.getElementById("tetris-overlay").classList.add("active");
       }
     }
@@ -2266,7 +2294,7 @@
       if(--dinoNextObstacle<=0)dinoSpawn();
       dinoObstacles.forEach(o=>o.x-=dinoSpeed);dinoObstacles=dinoObstacles.filter(o=>o.x>-35);
       const hit=dinoObstacles.some(o=>DINO_X+51>o.x+3&&DINO_X+10<o.x+o.w-2&&dinoY+39>DINO_GROUND-o.h+3);
-      if(hit){dinoOver=true;document.getElementById("dino-overlay").classList.add("active");dinoDraw();return;}
+      if(hit){dinoOver=true;gameAccountResult("dino",Math.floor(dinoScore));document.getElementById("dino-overlay").classList.add("active");dinoDraw();return;}
       dinoScore+=.18;dinoSpeed=Math.min(14,dinoSpeed+.0035);
       document.getElementById("dino-score").textContent=Math.floor(dinoScore);
       dinoDraw();dinoTimer=setTimeout(dinoTick,16);
@@ -2286,6 +2314,7 @@
       reactionState = "idle";
     }
     function resetReaction() {
+      reactionBest=gameRecordGet("reaction")||null;
       stopReaction();
       const stage=document.getElementById("reaction-stage");
       stage.className="reaction-stage result";
@@ -2322,6 +2351,7 @@
       } else if(reactionState==="ready") {
         const ms=Math.round(performance.now()-reactionStartedAt);
         reactionState="result";
+        gameAccountResult("reaction",ms);
         const stage=document.getElementById("reaction-stage");stage.className="reaction-stage result";
         document.getElementById("reaction-title").textContent="A reakcióidőd";
         document.getElementById("reaction-time").textContent=ms+" ms";
@@ -2351,6 +2381,7 @@
     function solStopClock(){
       if(solFinished)return;
       solUpdateClock();solFinished=true;
+      if(activeGame==="solitaire")gameAccountResult("solitaire",0,true);
       if(solClock){clearInterval(solClock);solClock=null;}
       document.getElementById("sol-finish-time").textContent=solFormatTime(solElapsed);
     }
@@ -4648,7 +4679,7 @@ function stopChessRobot(){
   if(chessWorker) chessWorker.terminate();
   chessWorker=null;
 }
-let chessMoving=false, playerColor=null;
+let chessMoving=false, playerColor=null, accountChessFinished=false;
 const sidePicker=document.getElementById('chess-choose');
 const matchArea=document.getElementById('chess-match');
 sidePicker.onclick=e=>{
@@ -4671,6 +4702,7 @@ function beginChess(color){
   renderChess();
 }
 function resetChess(){
+  accountChessFinished=false;
   chessOnlineStop();
   chessLobbyShow('mode');
   document.getElementById('chess-opponent-name').textContent='Gép';
@@ -4693,6 +4725,7 @@ function renderChess(){
   const status=document.getElementById('chess-status');
   const outcome=chessOnline.state ? chessOnlineOutcome() : (chessGame.in_checkmate()?(myTurn?'Sakk-matt. A gép nyert.':'Sakk-matt. Nyertél!'):
     chessGame.in_stalemate()?'Patt. Döntetlen.':chessGame.in_draw()?'Döntetlen.':'');
+  if(activeGame==='chess' && playerColor && outcome && !accountChessFinished){accountChessFinished=true;const win=outcome.includes('Nyertél!');gameAccountResult('chess',0,win);}
   const panel=document.getElementById('chess-end');
   panel.hidden=!outcome;
   document.getElementById('chess-result').textContent=outcome;
@@ -5076,7 +5109,7 @@ const blastShapes = [
   ['111','010'],['010','111'],['10','11','10'],['01','11','01'],['011','110'],['110','011'],['10','11','01'],['01','11','10']
 ];
 let blastGrid=[],blastPieces=[],blastScore=0,blastBest=0,blastSelected=-1,blastFinished=false,blastDrag=null;
-try {blastBest=Math.max(0,Number(localStorage.getItem('projekt_blast_best'))||0);} catch {}
+try {blastBest=Math.max(0,Number(gameRecordGet('projekt_blast_best'))||0);} catch {}
 const blastCells=Array.from({length:64},(_,i)=>{
   const b=document.createElement('button');b.type='button';b.className='blast-cell';b.dataset.cell=i;b.setAttribute('aria-label',`${Math.floor(i/8)+1}. sor, ${i%8+1}. oszlop`);blastBoard.append(b);return b;
 });
@@ -5104,7 +5137,7 @@ function blastPaint(){
     }
   });
   document.getElementById('blast-score').textContent=blastScore;
-  if(blastScore>blastBest){blastBest=blastScore;try{localStorage.setItem('projekt_blast_best',String(blastBest));}catch{}}
+  if(blastScore>blastBest){blastBest=blastScore;try{gameRecordSet('projekt_blast_best',String(blastBest));}catch{}}
   document.getElementById('blast-best').textContent=blastBest;
 }
 let blastEffectsCanvas=null, blastEffectsFrame=0, blastParticles=[];
@@ -5197,11 +5230,11 @@ function blastPlace(i,x,y){
   if(blastPieces.every(p=>!p))blastRefill();
   blastFinished=!blastHasMove();
   blastPaint();blastRenderTray();
-  if(blastFinished){document.getElementById('blast-result').textContent=`Nincs több lehetséges lépés. Pontszámod: ${blastScore}.`;document.getElementById('blast-over').classList.add('active');blastStatus.textContent='Nincs több lehetséges lépés.';}
+  if(blastFinished){gameAccountResult("projekt_blast_best",blastScore);document.getElementById('blast-result').textContent=`Nincs több lehetséges lépés. Pontszámod: ${blastScore}.`;document.getElementById('blast-over').classList.add('active');blastStatus.textContent='Nincs több lehetséges lépés.';}
   return true;
 }
 function blastCancelDrag(){if(blastDrag){blastDrag.ghost?.remove();blastDrag=null;}blastClearPreview();}
-function initBlast(){blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
+function initBlast(){blastBest=gameRecordGet("projekt_blast_best");blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
 function blastDragPosition(e,d){
   const first=blastCells[0].getBoundingClientRect(), second=blastCells[1].getBoundingClientRect();
   const below=blastCells[8].getBoundingClientRect(),step=second.left-first.left,stepY=below.top-first.top;
@@ -5391,6 +5424,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     stopTwentyoneTimer();twentyoneFinished=true;twentyoneSelected=-1;twentyoneTurn='end';
     const a=twentyoneDistance(twentyoneHand),b=twentyoneDistance(twentyoneMachine);
     const result=a<b?'win':a>b?'loss':'draw';
+    gameAccountResult('cards21',0,result==='win');
     const title=result==='win'?'Te nyertél!':result==='loss'?'A gép nyert!':'Döntetlen!';
     renderTwentyone();twentyoneMessage(`${title} Te: ${twentyoneSum(twentyoneHand)} · Gép: ${twentyoneSum(twentyoneMachine)}.`,result);
     twentyoneEl('end-title').textContent=title;
@@ -5439,7 +5473,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   let wpmDuration=60,wpmLanguage='hu',wpmState=null,wpmTimer=null,wpmComposing=false;
   const wpmInput=wpmEl('input');
   function wpmKey(){return `projekt_wpm_best_${wpmLanguage}_${wpmDuration}`;}
-  function wpmBest(){try{return Math.max(0,Number(localStorage.getItem(wpmKey()))||0);}catch{return 0;}}
+  function wpmBest(){try{return Math.max(0,Number(gameRecordGet(wpmKey()))||0);}catch{return 0;}}
   function stopWpm(){if(wpmTimer!==null){clearInterval(wpmTimer);wpmTimer=null;} if(wpmState&&!wpmState.finished)wpmState.cancelled=true; wpmComposing=false;}
   function wpmGenerate(){const words=wpmLists[wpmLanguage];let word;do{word=words[Math.floor(Math.random()*words.length)];}while(word===wpmState.words[wpmState.words.length-1]);wpmState.words.push(word);}
   function wpmEnsure(){while(wpmState.words.length<wpmState.index+18)wpmGenerate();}
@@ -5486,7 +5520,8 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     // A határidő pillanatában pontosan beírt utolsó szó szóköz nélkül is beszámít.
     if(st.current===st.words[st.index]){st.goodChars+=[...st.current].length;st.correctWords++;st.completed[st.index]=true;st.index++;st.current='';}
     const now=st.started+wpmDuration*1000;const m=wpmStats(now),previous=wpmBest(),record=m.speed>previous;
-    if(record){try{localStorage.setItem(wpmKey(),String(m.speed));}catch{}}
+    if(record){try{gameRecordSet(wpmKey(),String(m.speed));}catch{}}
+    gameAccountResult(wpmKey(),m.speed);
     wpmEl('best').textContent=Math.max(previous,m.speed);wpmEl('final-speed').textContent=m.speed;wpmEl('final-accuracy').textContent=m.accuracy+'%';wpmEl('final-words').textContent=st.correctWords;wpmEl('final-detail').textContent=`Helyes karakterek: ${st.correct} / ${st.attempts} · ${wpmDuration} mp · ${wpmLanguage==='hu'?'Magyar':'English'}`;
     wpmEl('result-title').textContent=record?'Új rekord!':'Teszt vége!';wpmEl('status').textContent='Lejárt az idő.';wpmInput.disabled=true;wpmInput.blur();wpmEl('results').hidden=false;wpmRender();wpmUpdate(now);
   }
@@ -5546,7 +5581,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   const canvas=document.getElementById('runner-canvas'), ctx=canvas.getContext('2d');
   const el=id=>document.getElementById('runner-'+id), W=480,H=600,FAR=150, SLIDE_TIME=.65, SLIDE_RECOVERY=.85, GRAVITY=800, JUMP_VELOCITY=380, DIVE_VELOCITY=560;
   let raf=0,last=0, running=false, lane=0, pos=0, air=0, verticalVelocity=0, dive=false, crouchBlend=0, slide=0, slideCooldown=0, distance=0, coins=0, score=0, best=0, speed=24, next=0, objects=[], gesture=null, nextLane=0, cameraLane=0, runPhase=0, lastPattern="", patternRun=0;
-  try {best=Math.max(0,Number(localStorage.getItem('projekt_runner_best'))||0);}catch{}
+  try {best=Math.max(0,Number(gameRecordGet('projekt_runner_best'))||0);}catch{}
   const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   // Pinhole camera: all props, road markings and the player use the same world coordinates.
   const CAMERA_Z=24, FOCAL=330, LANE_WIDTH=9.2, CAMERA_HEIGHT=26.4;
@@ -5689,13 +5724,13 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     crouchBlend+=(target-crouchBlend)*(1-Math.exp(-dt*20));
   }
   function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;gesture=null;}
-  function finish(){stop();const record=score>best;if(record){best=score;try{localStorage.setItem('projekt_runner_best',String(best));}catch{}}hud();el('title').textContent=record?'Új rekord!':'Játék vége!';el('description').textContent=`Pontszám: ${score} · Érmék: ${coins}.`;el('badge').className='overlay-badge '+(record?'win':'over');el('badge').innerHTML=record?'<i class="fa-solid fa-trophy"></i>':'<i class="fa-solid fa-person-running"></i>';el('start').textContent='Új játék';el('overlay').classList.add('active');}
+  function finish(){stop();gameAccountResult("projekt_runner_best",score);const record=score>best;if(record){best=score;try{gameRecordSet('projekt_runner_best',String(best));}catch{}}hud();el('title').textContent=record?'Új rekord!':'Játék vége!';el('description').textContent=`Pontszám: ${score} · Érmék: ${coins}.`;el('badge').className='overlay-badge '+(record?'win':'over');el('badge').innerHTML=record?'<i class="fa-solid fa-trophy"></i>':'<i class="fa-solid fa-person-running"></i>';el('start').textContent='Új játék';el('overlay').classList.add('active');}
   function frame(now){if(!running||activeGame!=='runner'){stop();return;}const dt=last?Math.min(.045,(now-last)/1000):0;last=now;speed=Math.min(53,24+distance*.013);const step=dt*speed;distance+=step;next-=step;pos+=(lane-pos)*(1-Math.exp(-dt*13));cameraLane+=(pos*.18-cameraLane)*(1-Math.exp(-dt*5));runPhase+=dt*(8+speed*.10);updateMotion(dt);for(const o of objects)o.z-=step;
     if(next<=0){spawn(FAR-6+next);next+=spawnGap();}
     for(const o of objects){if(o.checked||o.z>3)continue;o.checked=true;if(Math.abs(o.l-pos)>.48)continue;if(o.kind==='coin'){coins++;o.z=-100;continue;}const airborne=air>31.5;if((o.kind==='jump'&&airborne)||(o.kind==='slide'&&slide>0))continue;score=Math.floor(distance)+coins*10;render();finish();return;}
     objects=objects.filter(o=>o.z>-9);score=Math.floor(distance)+coins*10;hud();render();raf=requestAnimationFrame(frame);
   }
-  function init(){stop();lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=slideCooldown=distance=coins=score=0;dive=false;speed=24;objects=[];nextLane=0;lastPattern="";patternRun=0;const first=rand(53,76),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();el('title').textContent='Neon Runner';el('description').textContent='Három sáv, végtelen pálya. Kerüld ki az akadályokat és gyűjts érméket!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');}
+  function init(){stop();best=gameRecordGet("projekt_runner_best");lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=slideCooldown=distance=coins=score=0;dive=false;speed=24;objects=[];nextLane=0;lastPattern="";patternRun=0;const first=rand(53,76),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();el('title').textContent='Neon Runner';el('description').textContent='Három sáv, végtelen pálya. Kerüld ki az akadályokat és gyűjts érméket!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');}
   function start(){init();el('overlay').classList.remove('active');running=true;hud();raf=requestAnimationFrame(frame);}
   function action(dir){if(!running)return;if(dir==='left')lane=Math.max(-1,lane-1);if(dir==='right')lane=Math.min(1,lane+1);if(dir==='up'&&air===0&&verticalVelocity===0){slide=0;dive=false;verticalVelocity=JUMP_VELOCITY;}if(dir==='down'&&slide===0&&slideCooldown===0&&!dive){if(air>0||verticalVelocity>0){if(air<=0){beginSlide();}else{dive=true;verticalVelocity=-Math.max(DIVE_VELOCITY,Math.abs(verticalVelocity));}}else beginSlide();}}
   window.initRunner=init;window.stopRunner=stop;el('start').addEventListener('click',start);
@@ -5749,14 +5784,14 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   function visible(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);return cast(a.x,a.y,Math.atan2(dy,dx)).d>d-.08;}
   function spawn(minDist=4){const candidates=[];for(let y=1;y<map.length-1;y++)for(let x=1;x<map[0].length-1;x++){const q={x:x+.5,y:y+.5};if(free(q.x,q.y,.22)&&Math.hypot(q.x-player.x,q.y-player.y)>=minDist&&!bots.some(b=>Math.hypot(b.x-q.x,b.y-q.y)<1.1))candidates.push(q);}const p=candidates[Math.floor(Math.random()*candidates.length)]||{x:13.5,y:10.5};return {...p,wait:1+Math.random()*1.8,goal:null,phase:Math.random()*TAU,age:0,shield:level===2?3:2,hit:0};}
   function nextCell(b){const sx=Math.floor(b.x),sy=Math.floor(b.y),gx=Math.floor(player.x),gy=Math.floor(player.y);const q=[[sx,sy,null]],seen=new Set([sx+','+sy]);for(let i=0;i<q.length;i++){const [x,y,first]=q[i];if(x===gx&&y===gy)return first||{x:player.x,y:player.y};for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,c=y+dy,k=a+','+c;if(cell(a,c)||seen.has(k))continue;seen.add(k);q.push([a,c,first||{x:a+.5,y:c+.5}]);}}return null;}
-  function loadBest(){try{best=Number(localStorage.getItem('arena_best_'+mapId+'_'+level))||0;}catch{best=0;}}
+  function loadBest(){try{best=Number(gameRecordGet('arena_best_'+mapId+'_'+level))||0;}catch{best=0;}}
   function hud(){ $('score').textContent=score;$('time').textContent=Math.ceil(remaining);$('energy').textContent=Math.ceil(energy);$('health-fill').style.width=Math.max(0,energy)+'%';$('health-fill').style.backgroundColor=energy>55?'#50c888':energy>25?'#e4ad55':'#ed7478';$('health-track').setAttribute('aria-valuenow',String(Math.ceil(energy)));$('best').textContent=best;$('mode').textContent=mapNames[mapId];$('wave').textContent=wave;$('target').textContent=target; }
-  function saveBest(){if(score>best){best=score;try{localStorage.setItem('arena_best_'+mapId+'_'+level,String(best));}catch{}}}
+  function saveBest(){if(score>best){best=score;try{gameRecordSet('arena_best_'+mapId+'_'+level,String(best));}catch{}}}
   function release(){lockWanted=false;lockPending=false;lockEpoch++;keys.clear();joystick={x:0,y:0};stickId=null;look=null;mouseLook=null;heldFire=false;$('stick').firstElementChild.style.transform='translate(-50%,-50%)';if(lockElement()===canvas){try{(document.exitPointerLock||document.webkitExitPointerLock)?.call(document);}catch{}}}
   function stop(){cancelAnimationFrame(raf);raf=0;last=0;lockWanted=false;if(phase==='playing')phase='paused';release();lockUI();}
   function setup(){stop();phase='setup';wave=1;target=levels[level].count*3+3;waveDelay=0;damageFlash=0;noticeTime=0;lockFailed=false;lockUI();map=layouts[mapId];player={x:1.5,y:1.5,a:0,pitch:0};bots=[];score=0;remaining=210;energy=100;cooldown=flash=hit=walk=0;particles=[];botShots=[];loadBest();$('title').textContent='Neon Arena';$('description').textContent='Három robothullám, egyre több ellenfél. A robotok pajzzsal rendelkeznek, és visszavágnak. Válassz pályát és nehézséget.';$('map-desc').textContent=mapDescriptions[mapId];$('settings').hidden=false;$('start').textContent='Indítás';$('menu').hidden=true;$('panel').hidden=false;hud();render();}
   function start(){stop();map=layouts[mapId];player={x:1.5,y:1.5,a:0,pitch:0};wave=1;target=levels[level].count*3+3;waveDelay=0;damageFlash=0;noticeTime=0;lockFailed=false;spawnWave();score=0;remaining=210;energy=100;cooldown=flash=hit=walk=0;particles=[];botShots=[];loadBest();phase='playing';$('panel').hidden=true;hud();canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(frame);}
-  function end(won){phase='ended';stop();lockUI();saveBest();hud();$('title').textContent=won?'Sikeres küldetés!':'Vége a körnek';$('description').textContent=`${score}/${target} robot kikapcsolva · ${Math.ceil(remaining)} mp maradt · ${Math.ceil(energy)} életerő.`;$('settings').hidden=true;$('start').textContent='Új kör';$('menu').hidden=false;$('panel').hidden=false;render();}
+  function end(won){phase='ended';stop();lockUI();gameAccountResult('arena_best_'+mapId+'_'+level,score,won);saveBest();hud();$('title').textContent=won?'Sikeres küldetés!':'Vége a körnek';$('description').textContent=`${score}/${target} robot kikapcsolva · ${Math.ceil(remaining)} mp maradt · ${Math.ceil(energy)} életerő.`;$('settings').hidden=true;$('start').textContent='Új kör';$('menu').hidden=false;$('panel').hidden=false;render();}
   function pause(){if(phase==='playing'){phase='paused';stop();$('title').textContent='Szünet';$('description').textContent='A kör ideje megállt. A folytatás újra bekapcsolja az egérzárat.';$('settings').hidden=true;$('start').textContent='Folytatás';$('menu').hidden=false;$('panel').hidden=false;lockUI();}else if(phase==='paused'){phase='playing';$('panel').hidden=true;last=0;canvas.focus({preventScroll:true});raf=requestAnimationFrame(frame);}}
   function spawnWave(){bots=[];for(let i=0;i<levels[level].count+wave-1;i++)bots.push(spawn());notice=`${wave}. hullám / ${WAVE_COUNT}`;noticeTime=2;}
   function impulse(){
@@ -5839,5 +5874,28 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   window.initArena=setup;window.stopArena=stop; if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);setup();
 })();
 </script>
+
+<dialog id="ac-dialog" aria-labelledby="ac-title">
+  <div class="account-dialog-head"><h2 id="ac-title">Bejelentkezés</h2><button type="button" class="btn" id="ac-close" aria-label="Bezárás">✕</button></div>
+  <form id="ac-auth-form">
+    <label id="ac-name-wrap" hidden>Becenév<input id="ac-name" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Játékosneved"></label>
+    <label id="ac-email-wrap">E-mail cím<input id="ac-email" type="email" autocomplete="email" required maxlength="254" placeholder="nev@pelda.hu"></label>
+    <label id="ac-password-wrap">Jelszó<input id="ac-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Legalább 8 karakter"></label>
+    <label id="ac-code-wrap" hidden>Megerősítőkód<input id="ac-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="E-mailben kapott kód"></label>
+    <p id="ac-hint"></p><button class="btn btn-primary" type="submit" id="ac-submit">Bejelentkezés</button>
+    <div class="account-links"><button class="btn" id="ac-switch" type="button">Új fiók létrehozása</button><button class="btn" id="ac-forgot" type="button">Elfelejtett jelszó</button><button class="btn" id="ac-resume" type="button">Már van megerősítőkódom</button><button class="btn" id="ac-back" type="button" hidden>Vissza</button><button class="btn" id="ac-resend" type="button" hidden>Új kód küldése</button></div>
+  </form>
+  <div id="ac-profile-panel" hidden>
+    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><h4>Felhőben mentett rekordok</h4><div id="ac-records"></div>
+    <label class="account-check"><input type="checkbox" id="ac-rank-opt"> Becenevem és XP-m megjelenhet a ranglistán</label>
+    <button class="btn" type="button" id="ac-leaderboard">XP-ranglista megnyitása</button><ol id="ac-rank-list"></ol>
+    <button class="btn" type="button" id="ac-logout">Kijelentkezés</button>
+  </div>
+  <p id="ac-status" role="status" aria-live="polite"></p>
+</dialog>
+<script src="./account-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./account.js"></script>
+
 </body>
 </html>
