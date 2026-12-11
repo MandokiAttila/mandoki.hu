@@ -1,0 +1,138 @@
+/* Mandoki account module: no server secrets, no email addresses in leaderboard. */
+(() => {
+  const $ = id => document.getElementById('ac-'+id);
+  let db, user=null, profile=null, records={}, mode='login', pendingEmail='', busy=false, loading=false, flushing=false, epoch=0;
+  let recovery=false;
+  const store = window.localStorage;
+  const guestGet = k => {try{return Number(store.getItem(k))||0;}catch{return 0;}};
+  const guestSet = (k,v) => {try{store.setItem(k,String(v));}catch{}};
+  const queueKey = id => 'mandoki-pending-v1:'+id;
+  function readQueue(id){try{return JSON.parse(store.getItem(queueKey(id))||'[]');}catch{return [];}}
+  function writeQueue(id,q){try{store.setItem(queueKey(id),JSON.stringify(q));return true;}catch{return false;}}
+  function showStatus(s){$('status').textContent=s;}
+  function updateHeader(){
+    const xp=Number(profile?.xp)||0;
+    // Each level costs 100 + 50*(level-1). Closed form + exact adjustment.
+    let n=Math.max(0,Math.floor((-75+Math.sqrt(5625+100*xp))/50));
+    const threshold=k=>25*k*k+75*k;
+    while(threshold(n+1)<=xp)n++; while(threshold(n)>xp)n--;
+    const current=xp-threshold(n), need=100+50*n;
+    $('level').textContent=user?`${n+1}. szint`:'Vendég mód';
+    $('xp').textContent=user?`${current} / ${need} XP · ${xp} összesen`:'Jelentkezz be az XP-hez';
+    $('bar').style.width=(user?100*current/need:0)+'%';
+    $('profile-btn').textContent=user?(profile?.nickname||'Profil'):'Bejelentkezés';
+    $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':'Felhőmentés'):'Helyi rekordok';
+    if(profile){$('nickname').textContent=profile.nickname;$('stats').textContent=`${xp} XP · ${profile.games_played} játék · ${profile.wins} győzelem`;$('rank-opt').checked=profile.public_rank;}
+  }
+  function renderRecords(){
+    const root=$('records'); root.replaceChildren();
+    const names={projekt_2048_best:'2048',projekt_snake_best:'Snake',projekt_blast_best:'Block Blast',projekt_runner_best:'Neon Runner',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
+    for(const [k,v] of Object.entries(records).sort()){
+      const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('projekt_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${v}`;root.append(p);
+    }
+    if(!root.childElementCount)root.textContent='Még nincs elmentett rekord.';
+  }
+  function setMode(next){
+    mode=next; showStatus('');
+    const profileMode=next==='profile', code=['confirm','recover-code'].includes(next), pass=['login','register','new-password'].includes(next);
+    $('auth-form').hidden=profileMode;$('profile-panel').hidden=!profileMode;
+    $('title').textContent=({login:'Bejelentkezés',register:'Regisztráció',confirm:'E-mail megerősítése',forgot:'Elfelejtett jelszó', 'recover-code':'Visszaállítási kód','new-password':'Új jelszó',profile:'Saját profil'})[next];
+    $('email-wrap').hidden=next==='new-password';$('name-wrap').hidden=next!=='register';$('password-wrap').hidden=!pass;$('code-wrap').hidden=!code;
+    $('email').required=next!=='new-password';$('name').required=next==='register';$('password').required=pass;$('code').required=code;
+    $('email').readOnly=code; if(code)$('email').value=pendingEmail;
+    $('password').value='';$('code').value='';$('password').autocomplete=next==='login'?'current-password':'new-password';
+    $('submit').textContent=({login:'Bejelentkezés',register:'Megerősítőkód küldése',confirm:'Fiók megerősítése',forgot:'Kód küldése','recover-code':'Kód ellenőrzése','new-password':'Jelszó mentése'})[next]||'';
+    $('switch').hidden=!['login','register'].includes(next);$('switch').textContent=next==='login'?'Új fiók létrehozása':'Már van fiókom';
+    $('forgot').hidden=next!=='login';$('resume').hidden=next!=='login';$('back').hidden=!['confirm','forgot','recover-code'].includes(next);$('resend').hidden=!code;
+    $('hint').textContent=code?'Írd be az e-mailben kapott egyszer használható kódot.':next==='register'?'A felhasználónév legyen becenév, ne személyes adat.':next==='forgot'?'A megadott e-mail címre küldünk kódot.':'';
+    if(profileMode){updateHeader();renderRecords();}
+  }
+  async function refresh(id, generation=epoch){
+    if(!db||!user||user.id!==id)return;
+    const [a,b]=await Promise.all([db.from('game_profiles').select('nickname,xp,games_played,wins,public_rank').eq('user_id',id).single(),db.from('game_records').select('game_key,best').eq('user_id',id)]);
+    if(generation!==epoch||user?.id!==id)return;
+    if(a.error)throw a.error;if(b.error)throw b.error;
+    profile=a.data;records=Object.fromEntries(b.data.map(r=>[r.game_key,r.best]));
+    updateHeader();renderRecords();
+  }
+  async function setUser(next){
+    if(user?.id===next?.id && (profile||loading))return;
+    const generation=++epoch;
+    if(typeof activeGame!=='undefined'&&activeGame&&user?.id!==next?.id)openMenu();
+    user=next||null;profile=null;records={};$('rank-list').replaceChildren();$('nickname').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
+    if(!user){$('rank-list').replaceChildren();if(mode==='profile')setMode('login');return;}
+    try{const id=user.id; const {error}=await db.rpc('ensure_game_profile');if(error)throw error;await refresh(id,generation);}
+    catch(e){if(epoch===generation){showStatus('A profil nem tölthető be: '+e.message);$('sync').textContent='Szinkronhiba';}}
+    finally{if(epoch===generation){loading=false;updateHeader();if(user&&profile)void flush();}}
+  }
+  function pendingBest(key){
+    let best=records[key]||0;
+    if(user)for(const e of readQueue(user.id))if(e.p_key===key&&e.p_score>0)best=key==='reaction'?(best?Math.min(best,e.p_score):e.p_score):Math.max(best,e.p_score);
+    return best;
+  }
+  window.gameRecordGet=k=>user?pendingBest(k):guestGet(k);
+  window.gameRecordSet=(k,v)=>{if(!user)guestSet(k,v);};
+  // Only game completion hooks call this. Client-side results are not authoritative.
+  window.gameAccountResult=(key,score,win=false,complete=true)=>{
+    const val=Math.max(0,Math.min(10000000,Math.floor(Number(score)||0)));
+    if(!user){if(val){const old=guestGet(key);guestSet(key,key==='reaction'?(old?Math.min(old,val):val):Math.max(old,val));}return;}
+    const id=user.id;
+    const item={p_event:crypto.randomUUID(),p_key:key,p_score:val,p_win:!!win,p_complete:!!complete};
+    const q=readQueue(id);q.push(item);
+    if(!writeQueue(id,q)){showStatus('A böngésző nem tudja menteni a várólistát.');$('sync').textContent='Mentési hiba';return;}
+    updateHeader();void flush();
+  };
+  async function flush(){
+    if(flushing||!db||!user||loading||!profile||!navigator.onLine)return;
+    flushing=true;const id=user.id,generation=epoch;
+    try{
+      while(user?.id===id&&epoch===generation){
+        const item=readQueue(id)[0];if(!item)break;
+        const {error}=await db.rpc('submit_game_result',item);if(error)throw error;
+        if(!writeQueue(id,readQueue(id).filter(e=>e.p_event!==item.p_event)))throw Error('A helyi mentési várólista nem frissíthető.');
+      }
+      if(user?.id===id)await refresh(id,generation);
+    }catch(e){if(user?.id===id){showStatus('A mentés még várakozik: '+e.message);$('sync').textContent='Mentésre vár';}}
+    finally{flushing=false;if(user?.id===id)updateHeader();}
+  }
+  function check(result){if(result.error)throw result.error;return result.data;}
+  async function run(fn){if(busy)return;busy=true;$('dialog').querySelectorAll('button').forEach(b=>b.disabled=true);showStatus('');try{await fn();}catch(e){showStatus(e.message||'Ismeretlen hiba.');}finally{busy=false;$('dialog').querySelectorAll('button').forEach(b=>b.disabled=false);}}
+  $('profile-btn').onclick=()=>{
+    setMode(recovery?'new-password':user?'profile':'login');$('dialog').showModal();
+    if(!db)showStatus('A Supabase még nincs beállítva. A játékok vendégként működnek.');else if(user&&!recovery){if(!profile)void setUser(user);else void flush();}
+  };
+  $('close').onclick=()=>$('dialog').close();
+  $('switch').onclick=()=>setMode(mode==='login'?'register':'login');
+  $('forgot').onclick=()=>setMode('forgot');$('back').onclick=()=>setMode('login');
+  $('resume').onclick=()=>{const email=$('email').value.trim();if(!$('email').checkValidity()||!email){$('email').reportValidity();return;}pendingEmail=email;setMode('confirm');};
+  $('resend').onclick=()=>run(async()=>{if(!db)throw Error('A Supabase nincs beállítva.');if(mode==='recover-code')check(await db.auth.resetPasswordForEmail(pendingEmail));else check(await db.auth.resend({type:'signup',email:pendingEmail}));showStatus('Ha küldhető, új kód érkezik az e-mail címedre.');});
+  $('auth-form').onsubmit=e=>{e.preventDefault();void run(async()=>{
+    if(!db)throw Error('A Supabase még nincs beállítva.');
+    const email=$('email').value.trim(),password=$('password').value,token=$('code').value.trim(),nickname=$('name').value.trim();
+    if(mode==='register'){
+      if(nickname.length<2||nickname.length>24||password.length<8)throw Error('A becenév 2–24 karakter, a jelszó legalább 8 karakter legyen.');
+      const data=check(await db.auth.signUp({email,password,options:{data:{nickname}}}));
+      if(data.session){await db.auth.signOut({scope:'local'});throw Error('A Supabase-ben kapcsold be a Confirm email beállítást!');}
+      pendingEmail=email;setMode('confirm');showStatus('Ellenőrizd a postaládádat és a spam mappát.');
+    }else if(mode==='confirm'){
+      const data=check(await db.auth.verifyOtp({email:pendingEmail,token,type:'email'}));await setUser(data.user);setMode('profile');
+    }else if(mode==='login'){
+      const data=check(await db.auth.signInWithPassword({email,password}));await setUser(data.user);setMode('profile');
+    }else if(mode==='forgot'){
+      check(await db.auth.resetPasswordForEmail(email));pendingEmail=email;setMode('recover-code');showStatus('Ha a fiók létezik, megérkezik a visszaállítási kód.');
+    }else if(mode==='recover-code'){
+      recovery=true;try{check(await db.auth.verifyOtp({email:pendingEmail,token,type:'recovery'}));}catch(e){recovery=false;throw e;}setMode('new-password');
+    }else if(mode==='new-password'){
+      if(password.length<8)throw Error('Legalább 8 karakter szükséges.');
+      const data=check(await db.auth.updateUser({password}));recovery=false;await setUser(data.user);setMode('profile');showStatus('Jelszó sikeresen módosítva.');
+    }
+  });};
+  $('logout').onclick=()=>run(async()=>{if(!db)return;check(await db.auth.signOut({scope:'local'}));recovery=false;await setUser(null);setMode('login');});
+  $('rank-opt').onchange=()=>run(async()=>{if(!user||!profile)return;check(await db.rpc('set_game_rank',{p_visible:$('rank-opt').checked}));await refresh(user.id);});
+  $('leaderboard').onclick=()=>run(async()=>{const rows=check(await db.rpc('game_leaderboard'));const root=$('rank-list');root.replaceChildren();rows.forEach((r,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${r.nickname} — ${r.xp} XP`;root.append(li);});if(!rows.length)root.textContent='Még nincs nyilvános résztvevő.';});
+  window.addEventListener('online',()=>void flush());window.addEventListener('focus',()=>void flush());setInterval(()=>{if(user&&!document.hidden)void flush();},30000);
+  updateHeader();
+  const config=window.GAME_ACCOUNT_CONFIG||{};
+  if(!window.supabase||!config.url||!config.key||config.url.includes('PROJECT-REF')||config.key.includes('REPLACE_ME'))return;
+  try{db=window.supabase.createClient(config.url,config.key);db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>{if(event==='SIGNED_OUT')recovery=false;void setUser(session?.user||null);},0);});db.auth.getSession().then(({data,error})=>{if(error)showStatus(error.message);else void setUser(data.session?.user||null);});}catch(e){showStatus(e.message);}
+})();
