@@ -1131,6 +1131,40 @@
     @media(pointer:fine) and (min-width:641px) {.runner-controls {display:none;}}
     @media(max-width:640px) {.runner-stage {width:min(100%,390px);} .runner-controls .btn {padding:8px 12px;} #game-runner .game-header {gap:6px;}}
 
+    /* Neon Arena – önálló, 2.5D-s robotpárbaj */
+    .arena-stage {position:relative;width:min(100%,760px);aspect-ratio:16/10;margin:0 auto;overflow:hidden;border-radius:16px;background:#111b26;isolation:isolate;}
+    #arena-canvas {width:100%;height:100%;border:0;border-radius:inherit;touch-action:none;display:block;cursor:crosshair;}
+    .arena-hud {position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;color:#edf6ff;font-size:.8rem;font-weight:700;}
+    .arena-hud span {background:#0b1523cf;border:1px solid #b5d8ff30;border-radius:9px;padding:7px 10px;}
+    .arena-hud strong {font-variant-numeric:tabular-nums;}
+    .arena-health {width:clamp(112px,28%,230px);padding:7px 10px 9px;background:#0b1523df;border:1px solid #b5d8ff30;border-radius:10px;display:grid;gap:6px;}
+    .arena-health-label {display:flex;align-items:center;gap:5px;font-size:clamp(.65rem,1.4vw,.8rem);white-space:nowrap;}
+    .arena-health-label i {color:#81d6a5;} .arena-health-label strong {margin-left:auto;} .arena-health-label small {opacity:.65;font-size:.7em;}
+    .arena-health-track {height:9px;background:#ffffff20;border-radius:6px;overflow:hidden;}
+    #arena-health-fill {height:100%;width:100%;background:#50c888;border-radius:6px;transition:width .18s ease,background-color .18s ease;}
+    .arena-map-desc {min-height:2.4em;margin-top:6px;}
+    .arena-stage.arena-locked #arena-canvas {cursor:none;}
+    @media(pointer:coarse),(max-width:640px){.arena-health{padding:5px 7px;gap:4px}.arena-health-track{height:7px}.arena-map-desc{min-height:0}}
+    .arena-panel {position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#0b1425de;color:#f1f5ff;padding:12px;z-index:5;}
+    .arena-panel[hidden] {display:none!important;}
+    .arena-panel-inner {width:min(100%,490px);text-align:center;display:grid;gap:12px;}
+    .arena-panel h3 {font-size:clamp(1.05rem,3vw,1.8rem);letter-spacing:-.03em;}
+    .arena-panel p {font-size:.82rem;color:#c0ccde;line-height:1.45;}
+    .arena-options {display:flex;justify-content:center;flex-wrap:wrap;gap:6px;}
+    .arena-options .btn,.arena-panel .btn {color:#eef5ff;background:#26344b;border-color:#587291;font-size:.8rem;padding:8px 12px;justify-content:center;}
+    .arena-options .btn[aria-pressed=true] {background:#2563a6;border-color:#8ec8ff;box-shadow:0 0 0 1px #8ec8ff;}
+    .arena-panel .btn-primary {background:linear-gradient(135deg,#2373b6,#6152b3);border-color:#9bbaff50;}
+    .arena-touch {display:none;align-items:center;justify-content:space-between;gap:12px;margin:10px auto 0;width:min(100%,760px);touch-action:none;}
+    .arena-stick {width:110px;height:110px;border:1px solid var(--border);background:var(--card);border-radius:50%;position:relative;touch-action:none;flex:none;}
+    .arena-stick-knob {position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:#6094d0;border:2px solid #b8d7ff;pointer-events:none;}
+    .arena-touch .btn {min-height:54px;min-width:76px;justify-content:center;touch-action:none;}
+    .arena-touch p {font-size:.72rem;color:var(--muted);text-align:center;}
+    #game-arena.expanded-game .play-space {min-height:220px;}
+    .expanded-game .arena-stage {width:min(100cqw,160cqh,1280px);margin:0;}
+    #arena-lock[hidden] {display:none!important;}
+    .arena-stage:focus-within {outline:1px solid var(--accent);outline-offset:2px;}
+    @media(pointer:coarse),(max-width:640px) {.arena-touch{display:flex}.arena-stage{aspect-ratio:4/3}.expanded-game .arena-stage{width:min(100cqw,133cqh,1280px)}.arena-panel-inner{gap:7px}.arena-panel .btn{padding:7px 9px}.arena-hud{inset:6px 6px auto;gap:4px;font-size:.7rem}.arena-hud span{padding:5px 6px}}
+    @media (pointer:coarse) and (orientation:landscape) {.arena-stage{aspect-ratio:16/9}.expanded-game .arena-stage{width:min(100cqw,177cqh,1280px)}.arena-touch{margin:0;position:relative;justify-content:center;gap:20px}.arena-stick{width:72px;height:72px}.arena-stick-knob{width:32px;height:32px}.arena-touch .btn{min-height:42px}}
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
@@ -1219,6 +1253,7 @@
         <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
         <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
         <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">Neon Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
+        <button class="game-card" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div></button>
       </div>
     </section>
 
@@ -1493,6 +1528,22 @@
       <div class="runner-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-runner="left" aria-label="Balra">←</button><button class="btn" type="button" data-runner="up" aria-label="Ugrás">↑ Ugrás</button><button class="btn" type="button" data-runner="down" aria-label="Csúszás">↓</button><button class="btn" type="button" data-runner="right" aria-label="Jobbra">→</button></div>
     </section>
 
+    <section class="game-view" id="game-arena">
+      <div class="game-header"><div class="game-title-group"><h2>Neon Arena – FPS</h2><span class="stat-pill">Robot: <span id="arena-score">0</span>/<span id="arena-target">12</span></span><span class="stat-pill">Hullám: <span id="arena-wave">1</span>/3</span><span class="stat-pill">Idő: <span id="arena-time">210</span> mp</span><span class="stat-pill">Rekord: <span id="arena-best">0</span></span></div><button class="btn btn-primary" type="button" onclick="initArena()">Új játék</button></div>
+      <p class="controls-hint">WASD: mozgás · Egér: nézelődés minden irányba · Kattintás / Space: fényimpulzus · Szenzor: dupla találati érték · Esc / P: szünet. Mobilon joystick és húzás.</p>
+      <div class="arena-stage">
+        <canvas id="arena-canvas" width="720" height="450" tabindex="0" aria-label="Első személyű robot-aréna"></canvas>
+        <div class="arena-hud"><div class="arena-health"><div class="arena-health-label"><i class="fa-solid fa-heart" aria-hidden="true"></i> ÉLETERŐ <strong id="arena-energy">100</strong><small>/100</small></div><div class="arena-health-track" role="progressbar" aria-label="Életerő" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="arena-health-track"><div id="arena-health-fill"></div></div></div><span id="arena-mode">HANGÁR</span></div>
+        <div id="arena-panel" class="arena-panel"><div class="arena-panel-inner">
+          <h3 id="arena-title">Neon Arena</h3><p id="arena-description">Teljesíts három robothullámot! Válassz arénát és nehézséget.</p>
+          <div id="arena-settings"><p>Pálya</p><div class="arena-options"><button class="btn" data-arena-map="0" aria-pressed="true">Hangár</button><button class="btn" data-arena-map="1" aria-pressed="false">Labor</button><button class="btn" data-arena-map="2" aria-pressed="false">Raktár</button><button class="btn" data-arena-map="3" aria-pressed="false">Átrium</button></div><p id="arena-map-desc" class="arena-map-desc"></p><p style="margin-top:8px">Nehézség</p><div class="arena-options"><button class="btn" data-arena-level="0" aria-pressed="false">Könnyű</button><button class="btn" data-arena-level="1" aria-pressed="true">Normál</button><button class="btn" data-arena-level="2" aria-pressed="false">Nehéz</button></div></div>
+          <button class="btn btn-primary" id="arena-start" type="button">Indítás</button><button class="btn" id="arena-menu" type="button" hidden>Beállítások</button>
+        </div></div>
+      </div>
+      <div class="arena-touch"><div id="arena-stick" class="arena-stick" aria-label="Mozgás joystick"><span class="arena-stick-knob"></span></div><p>Húzd a pályát<br>a nézelődéshez</p><button class="btn btn-primary" id="arena-fire" type="button">Impulzus</button></div>
+      <div class="game-subcontrols"><button class="btn" id="arena-pause" type="button">Szünet / folytatás</button><button class="btn" id="arena-lock" type="button" hidden>Egérzár bekapcsolása</button><span id="arena-lock-status" role="status" style="font-size:.77rem;color:var(--muted);align-self:center"></span></div>
+    </section>
+
       <a
     href="https://mandoki.hu"
     class="corner-btn"
@@ -1509,6 +1560,7 @@
       activeGame = null;
       stopWpm();
       stopRunner();
+      stopArena();
       cancel2048Motion();
       stopTwentyoneTimer();
       blastCancelDrag();
@@ -1529,6 +1581,7 @@
     function openGame(name) {
       if (activeGame === "wpm") stopWpm();
       if (activeGame === "runner") stopRunner();
+      if (activeGame === "arena") stopArena();
       activeGame = name;
       document.getElementById("menu-view").style.display = "none";
       document.getElementById("back-to-menu").style.display = "inline-flex";
@@ -1546,6 +1599,7 @@
       if (name === "21") initTwentyone();
       if (name === "wpm") initWpm(false);
       if (name === "runner") initRunner();
+      if (name === "arena") initArena();
     }
 
     // ---------------- 1. 2048 ----------------
@@ -2541,7 +2595,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -5231,7 +5285,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.arena-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -5655,6 +5709,135 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   hud();render();
 })();
 
+</script>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById('arena-'+id), canvas=$('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+  const layouts=[["11111111111111111111111", "10000000000000000000001", "10000000000000000000001", "10000000000000000000001", "10000222000000222000001", "10000222000000222000001", "10000222000000222000001", "10000000000000000001001", "10010000003330000001001", "10010000003330000001001", "10010000003330000001001", "10000000000000000001001", "10000222000000222000001", "10000222000000222000001", "10000222000000222000001", "10000000000000000000001", "10000000000000000000001", "10000000000000000000001", "11111111111111111111111"], ["1111111111111111111111111", "1000000000000000000000001", "1000000000000000000000001", "1000022222200003333300001", "1000020000000000000300001", "1000020000001000000300001", "1000020000201000000300001", "1000020000200000000300001", "1000020000200000000300001", "1000000000000000000022001", "1000000000000000000022001", "1000000000000030000000001", "1000000000000030000000001", "1000222222000030000000001", "1000000002000030000000001", "1000000002000030000000001", "1000000002000033333330001", "1000000000000000000000001", "1000000000000000000000001", "1000000000000000000000001", "1111111111111111111111111"], ["111111111111111111111111111", "100000000000000000000000001", "100000000000000000000000001", "100000000000000000000000001", "100033300033300033300333001", "100033300033300033300333001", "100033300033300033300333001", "100033300033300033300333001", "100000000000000000000000001", "100000000000000000000000001", "100000000000111000000000001", "100000000000000000000000001", "100000000000000000000000001", "100022200022200022200222001", "100022200022200022200222001", "100022200022200022200222001", "100022200022200022200222001", "100000000000000000000000001", "100000000000000000000000001", "100000000000000000000000001", "111111111111111111111111111"], ["1111111111111111111111111", "1000000000000000000000001", "1000000000000000000000001", "1000000000000000000000001", "1000000000011100000000001", "1000022222000002222200001", "1000022222000002222200001", "1000000000000000000000001", "1000000000000000000000001", "1000000000000000000000001", "1000011000033300001100001", "1000011000033300001100001", "1000011000033300001100001", "1000011000033300001100001", "1000011000033300001100001", "1000000000000000000000001", "1000000000000000000000001", "1000000000000000000000001", "1000022222000002222200001", "1000022222000002222200001", "1000000000011100000000001", "1000000000000000000000001", "1000000000000000000000001", "1000000000000000000000001", "1111111111111111111111111"]];
+  const mapNames=['HANGÁR','LABOR','RAKTÁR','ATRIUM'], levels=[{count:3,pace:.85,rate:2.6,width:1},{count:4,pace:1.25,rate:1.9,width:.82},{count:5,pace:1.65,rate:1.25,width:.64}];
+  const mapDescriptions=['Tágas, ipari csarnok, különböző méretű geometrikus elemekkel.','Hűvös színek, elágazó folyosók és több összekötött terem.','Meleg tónusok, rendezett, szimmetrikus raktári blokkok.','Új, tágas, négyzetes aréna, világos központi térrel.'];
+  const palettes=[['#899da9','#547f98','#a58b73'],['#b0bfc5','#729c9b','#677c97'],['#a3988a','#8e7561','#727d88'],['#a5a9ae','#879b83','#7d83a4']];
+  const skies=[['#263948','#718897','#72828b','#303d49'],['#233840','#65888c','#617c81','#293f48'],['#3a3431','#877a67','#85786c','#393330'],['#303a4d','#8796b0','#798594','#30394a']];
+  const TAU=Math.PI*2,FOV=Math.PI/3, tanF=Math.tan(FOV/2), keys=new Set(), WAVE_COUNT=3;
+  let mapId=0,level=1,map=layouts[0],player={x:1.5,y:1.5,a:0,pitch:0}, bots=[], score=0,energy=100,remaining=90,best=0,phase='setup', raf=0,last=0, cooldown=0,flash=0,hit=0,walk=0, joystick={x:0,y:0}, stickId=null,look=null,mouseLook=null,heldFire=false,lockWanted=false,locked=false, particles=[], botShots=[], wave=1, target=15, waveDelay=0, damageFlash=0, notice='', noticeTime=0, lockPending=false, lockFailed=false, lockEpoch=0;
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function lookVertical(dy,sensitivity){player.pitch=clamp(player.pitch-dy*sensitivity,-.36,.36);}
+  function horizon(H){return H*(.49+player.pitch+Math.sin(walk)*.005);}
+  function botProjection(b,W,H){
+    const q=project(b.x,b.y,W,H),focal=W/2/tanF;
+    if(q.depth<=.12)return null;
+    const h=focal*.85/q.depth,w=h*2/3*levels[level].width;
+    const base=horizon(H)+focal*.5/q.depth-h;
+    return {depth:q.depth,x:q.x,h,w,left:q.x-w/2,y:base+Math.sin(b.age*9+b.phase)*Math.min(3,h*.02)};
+  }
+  // Match the visible, fictional robot sprite; its upper sensor has a bonus value.
+  function robotZone(u,v){
+    if(u>=25&&u<=71&&v>=10&&v<=48)return 'sensor';
+    if(u>=43&&u<=53&&v>=3&&v<10)return 'sensor';
+    if(u>=24&&u<=72&&v>=49&&v<=106)return 'shell';
+    if(v>=55&&v<=101&&((u>=10&&u<=27)||(u>=69&&u<=86)))return 'shell';
+    if(v>=100&&v<=130&&((u>=23&&u<=43)||(u>=53&&u<=73)))return 'shell';
+    if(v>=122&&v<=132&&((u>=18&&u<=46)||(u>=50&&u<=78)))return 'shell';
+    return null;
+  }
+  const cell=(x,y)=>Number(map[Math.floor(y)]?.[Math.floor(x)]||1);
+  function free(x,y,r=.19){return !cell(x-r,y-r)&&!cell(x+r,y-r)&&!cell(x-r,y+r)&&!cell(x+r,y+r);}
+  function move(o,dx,dy,r=.19){if(free(o.x+dx,o.y,r))o.x+=dx;if(free(o.x,o.y+dy,r))o.y+=dy;}
+  function cast(x,y,a){const dx=Math.cos(a),dy=Math.sin(a),sx=dx<0?-1:1,sy=dy<0?-1:1;let ix=Math.floor(x),iy=Math.floor(y),tx=(dx<0?x-ix:ix+1-x)/Math.max(Math.abs(dx),1e-8),ty=(dy<0?y-iy:iy+1-y)/Math.max(Math.abs(dy),1e-8),stepX=1/Math.max(Math.abs(dx),1e-8),stepY=1/Math.max(Math.abs(dy),1e-8),d=0,side=0,v=0;for(let i=0;i<80;i++){if(tx<ty){d=tx;tx+=stepX;ix+=sx;side=0;}else{d=ty;ty+=stepY;iy+=sy;side=1;}v=cell(ix,iy);if(v)break;}const u=side?x+dx*d:y+dy*d;return {d:Math.max(.001,d),side,v,u:u-Math.floor(u)};}
+  function visible(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);return cast(a.x,a.y,Math.atan2(dy,dx)).d>d-.08;}
+  function spawn(minDist=4){const candidates=[];for(let y=1;y<map.length-1;y++)for(let x=1;x<map[0].length-1;x++){const q={x:x+.5,y:y+.5};if(free(q.x,q.y,.22)&&Math.hypot(q.x-player.x,q.y-player.y)>=minDist&&!bots.some(b=>Math.hypot(b.x-q.x,b.y-q.y)<1.1))candidates.push(q);}const p=candidates[Math.floor(Math.random()*candidates.length)]||{x:13.5,y:10.5};return {...p,wait:1+Math.random()*1.8,goal:null,phase:Math.random()*TAU,age:0,shield:level===2?3:2,hit:0};}
+  function nextCell(b){const sx=Math.floor(b.x),sy=Math.floor(b.y),gx=Math.floor(player.x),gy=Math.floor(player.y);const q=[[sx,sy,null]],seen=new Set([sx+','+sy]);for(let i=0;i<q.length;i++){const [x,y,first]=q[i];if(x===gx&&y===gy)return first||{x:player.x,y:player.y};for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,c=y+dy,k=a+','+c;if(cell(a,c)||seen.has(k))continue;seen.add(k);q.push([a,c,first||{x:a+.5,y:c+.5}]);}}return null;}
+  function loadBest(){try{best=Number(localStorage.getItem('arena_best_'+mapId+'_'+level))||0;}catch{best=0;}}
+  function hud(){ $('score').textContent=score;$('time').textContent=Math.ceil(remaining);$('energy').textContent=Math.ceil(energy);$('health-fill').style.width=Math.max(0,energy)+'%';$('health-fill').style.backgroundColor=energy>55?'#50c888':energy>25?'#e4ad55':'#ed7478';$('health-track').setAttribute('aria-valuenow',String(Math.ceil(energy)));$('best').textContent=best;$('mode').textContent=mapNames[mapId];$('wave').textContent=wave;$('target').textContent=target; }
+  function saveBest(){if(score>best){best=score;try{localStorage.setItem('arena_best_'+mapId+'_'+level,String(best));}catch{}}}
+  function release(){lockWanted=false;lockPending=false;lockEpoch++;keys.clear();joystick={x:0,y:0};stickId=null;look=null;mouseLook=null;heldFire=false;$('stick').firstElementChild.style.transform='translate(-50%,-50%)';if(lockElement()===canvas){try{(document.exitPointerLock||document.webkitExitPointerLock)?.call(document);}catch{}}}
+  function stop(){cancelAnimationFrame(raf);raf=0;last=0;lockWanted=false;if(phase==='playing')phase='paused';release();lockUI();}
+  function setup(){stop();phase='setup';wave=1;target=levels[level].count*3+3;waveDelay=0;damageFlash=0;noticeTime=0;lockFailed=false;lockUI();map=layouts[mapId];player={x:1.5,y:1.5,a:0,pitch:0};bots=[];score=0;remaining=210;energy=100;cooldown=flash=hit=walk=0;particles=[];botShots=[];loadBest();$('title').textContent='Neon Arena';$('description').textContent='Három robothullám, egyre több ellenfél. A robotok pajzzsal rendelkeznek, és visszavágnak. Válassz pályát és nehézséget.';$('map-desc').textContent=mapDescriptions[mapId];$('settings').hidden=false;$('start').textContent='Indítás';$('menu').hidden=true;$('panel').hidden=false;hud();render();}
+  function start(){stop();map=layouts[mapId];player={x:1.5,y:1.5,a:0,pitch:0};wave=1;target=levels[level].count*3+3;waveDelay=0;damageFlash=0;noticeTime=0;lockFailed=false;spawnWave();score=0;remaining=210;energy=100;cooldown=flash=hit=walk=0;particles=[];botShots=[];loadBest();phase='playing';$('panel').hidden=true;hud();canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(frame);}
+  function end(won){phase='ended';stop();lockUI();saveBest();hud();$('title').textContent=won?'Sikeres küldetés!':'Vége a körnek';$('description').textContent=`${score}/${target} robot kikapcsolva · ${Math.ceil(remaining)} mp maradt · ${Math.ceil(energy)} életerő.`;$('settings').hidden=true;$('start').textContent='Új kör';$('menu').hidden=false;$('panel').hidden=false;render();}
+  function pause(){if(phase==='playing'){phase='paused';stop();$('title').textContent='Szünet';$('description').textContent='A kör ideje megállt. A folytatás újra bekapcsolja az egérzárat.';$('settings').hidden=true;$('start').textContent='Folytatás';$('menu').hidden=false;$('panel').hidden=false;lockUI();}else if(phase==='paused'){phase='playing';$('panel').hidden=true;last=0;canvas.focus({preventScroll:true});raf=requestAnimationFrame(frame);}}
+  function spawnWave(){bots=[];for(let i=0;i<levels[level].count+wave-1;i++)bots.push(spawn());notice=`${wave}. hullám / ${WAVE_COUNT}`;noticeTime=2;}
+  function impulse(){
+    if(phase!=='playing'||cooldown>0||(finePointer()&&lockElement()!==canvas))return;
+    cooldown=.34;flash=.12;
+    const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2;
+    const wallDepth=cast(player.x,player.y,player.a).d;
+    let found=-1,nearest=Infinity,zone=null;
+    for(let i=0;i<bots.length;i++){
+      const p=botProjection(bots[i],W,H);
+      if(!p||p.depth>=wallDepth||p.depth>=nearest)continue;
+      const u=(cx-p.left)/p.w*96,v=(cy-p.y)/p.h*144;
+      const part=robotZone(u,v);
+      if(part){found=i;nearest=p.depth;zone=part;}
+    }
+    if(found<0)return;
+    const b=bots[found],amount=zone==='sensor'?2:1;
+    b.shield=Math.max(0,b.shield-amount);b.hit=.20;hit=.23;
+    // Record a world-height offset so the effect follows the same projection as the robot.
+    particles.push({x:b.x,y:b.y,life:.42,elevation:(horizon(H)-cy)*nearest/(W/2/tanF),sensor:zone==='sensor'});
+    if(zone==='sensor'){notice='Szenzortalálat ×2';noticeTime=.7;}
+    if(b.shield<=0){
+      bots.splice(found,1);score++;saveBest();
+      if(!bots.length){
+        if(wave===WAVE_COUNT){end(true);return;}
+        waveDelay=2;notice='Hullám teljesítve! +20 életerő';noticeTime=2;energy=Math.min(100,energy+20);
+      }
+    }
+    hud();
+  }
+  function update(dt){remaining=Math.max(0,remaining-dt);damageFlash=Math.max(0,damageFlash-dt);noticeTime=Math.max(0,noticeTime-dt);if(waveDelay>0){waveDelay=Math.max(0,waveDelay-dt);if(waveDelay===0){wave++;spawnWave();}}cooldown=Math.max(0,cooldown-dt);flash=Math.max(0,flash-dt);hit=Math.max(0,hit-dt);if(heldFire||keys.has(' '))impulse();if(phase!=='playing')return;let forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-joystick.y,strafe=(keys.has('d')?1:0)-(keys.has('a')?1:0)+joystick.x;const mag=Math.max(1,Math.hypot(forward,strafe));forward/=mag;strafe/=mag;player.a+=((keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0))*dt*2.15;player.a=norm(player.a);const dx=(Math.cos(player.a)*forward-Math.sin(player.a)*strafe)*3.2*dt,dy=(Math.sin(player.a)*forward+Math.cos(player.a)*strafe)*3.2*dt;move(player,dx,dy);if(Math.abs(forward)+Math.abs(strafe)>.05)walk+=dt*9;const difficulty=levels[level];for(const b of bots){b.age+=dt;b.wait-=dt;b.hit=Math.max(0,b.hit-dt);const d=Math.hypot(player.x-b.x,player.y-b.y),see=visible(b,player);if(d>1.3){if(see)b.goal={x:player.x,y:player.y};else if(!b.goal||Math.hypot(b.goal.x-b.x,b.goal.y-b.y)<.13||Math.floor(b.age*2)!==Math.floor((b.age-dt)*2))b.goal=nextCell(b);if(b.goal){const a=Math.atan2(b.goal.y-b.y,b.goal.x-b.x);move(b,Math.cos(a)*difficulty.pace*dt,Math.sin(a)*difficulty.pace*dt,.21);}}if(see&&d<7&&b.wait<=0){b.wait=difficulty.rate+Math.random()*.8;energy=Math.max(0,energy-(level===0?4:level===1?6:8));damageFlash=.22;botShots.push({x:b.x,y:b.y,life:.15});}}particles=particles.filter(p=>(p.life-=dt)>0);botShots=botShots.filter(p=>(p.life-=dt)>0);if(energy<=0||remaining<=0){end(false);return;}hud();}
+  function frame(now){if(phase!=='playing'||activeGame!=='arena'){stop();return;}const dt=last?Math.min(.045,(now-last)/1000):0;last=now;if(!finePointer()||lockElement()===canvas)update(dt);render();if(phase==='playing')raf=requestAnimationFrame(frame);}
+  function makeBot(){const c=document.createElement('canvas');c.width=96;c.height=144;const g=c.getContext('2d');g.fillStyle='#06152288';g.beginPath();g.ellipse(48,133,37,8,0,0,TAU);g.fill();g.fillStyle='#354a64';g.fillRect(23,100,20,30);g.fillRect(53,100,20,30);g.fillStyle='#9fb7cf';g.fillRect(18,122,28,10);g.fillRect(50,122,28,10);g.fillStyle='#577891';g.fillRect(10,55,17,46);g.fillRect(69,55,17,46);const grad=g.createLinearGradient(23,40,74,108);grad.addColorStop(0,'#e1ebf3');grad.addColorStop(1,'#57758f');g.fillStyle=grad;g.fillRect(24,49,48,57);g.fillStyle='#243a51';g.fillRect(29,65,38,26);g.fillStyle='#f7bb67';g.fillRect(39,73,18,8);g.fillStyle='#9bb4cc';g.fillRect(25,10,46,38);g.fillStyle='#152a3a';g.fillRect(30,18,36,19);g.fillStyle='#ffcc78';g.fillRect(34,24,10,6);g.fillRect(52,24,10,6);g.fillStyle='#c9d8e6';g.fillRect(43,3,10,7);return c;}
+  const botSprite=makeBot();
+  function project(x,y,W,H){const dx=x-player.x,dy=y-player.y,depth=dx*Math.cos(player.a)+dy*Math.sin(player.a),side=-dx*Math.sin(player.a)+dy*Math.cos(player.a);return {depth,x:W/2+side/depth*(W/2/tanF)};}
+  function render(){const W=canvas.width,H=canvas.height;if(!W||!H)return;const mid=horizon(H), focal=W/2/tanF;let g=ctx.createLinearGradient(0,0,0,mid);g.addColorStop(0,skies[mapId][0]);g.addColorStop(1,skies[mapId][1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,mid);g=ctx.createLinearGradient(0,mid,0,H);g.addColorStop(0,skies[mapId][2]);g.addColorStop(1,skies[mapId][3]);ctx.fillStyle=g;ctx.fillRect(0,mid,W,H-mid);
+    // Floor tiles are projected in the same world coordinates as walls.
+    ctx.fillStyle='#a5bac31b';const ca=Math.cos(player.a),sa=Math.sin(player.a);for(let sy=Math.ceil(mid)+5;sy<H;sy+=2){const depth=focal*.5/(sy-mid);if(depth>14)continue;for(let sx=0;sx<W;sx+=4){const lateral=(sx-W/2)*depth/focal,wx=player.x+ca*depth-sa*lateral,wy=player.y+sa*depth+ca*lateral;const edge=Math.min(Math.abs(wx-Math.round(wx)),Math.abs(wy-Math.round(wy)));if(edge<Math.min(.10,depth*.013))ctx.fillRect(sx,sy,4,2);}}
+    const n=Math.min(480,W),step=W/n,z=new Float32Array(n);for(let i=0;i<n;i++){const a=player.a+Math.atan(((i+.5)/n*2-1)*tanF),r=cast(player.x,player.y,a),depth=r.d*Math.cos(a-player.a);z[i]=depth;const h=Math.min(H*12,focal/Math.max(.015,depth)),top=mid-h*.5;const colors=palettes[mapId],base=colors[(r.v-1)%colors.length]||colors[0];ctx.fillStyle=base;ctx.fillRect(i*step,top,step+1,h);const shade=Math.min(.83,.1+depth*.046+(r.side?.14:0)+((r.u<.035||r.u>.965)?.17:0));ctx.fillStyle=`rgba(6,15,28,${shade})`;ctx.fillRect(i*step,top,step+1,h);ctx.fillStyle='#c1d9e844';ctx.fillRect(i*step,top+h*.17,step+1,Math.max(1,h*.023));ctx.fillStyle='#10223670';ctx.fillRect(i*step,top+h*.86,step+1,Math.max(1,h*.025));if(r.u>.14&&r.u<.86){ctx.fillStyle='#223d4e80';ctx.fillRect(i*step,top+h*.31,step+1,h*.35);ctx.fillStyle='#a1bedb30';ctx.fillRect(i*step,top+h*.32,step+1,Math.max(1,h*.018));}}
+    const sprites=bots.map(b=>({bot:b,p:botProjection(b,W,H)})).filter(b=>b.p).sort((a,b)=>b.p.depth-a.p.depth);for(const entry of sprites){const b={...entry.bot,...entry.p}, {h,w,y,left}=entry.p;for(let i=Math.max(0,Math.floor(left/step));i<Math.min(n,Math.ceil((left+w)/step));i++){if(z[i]<=b.depth)continue;const lx=Math.max(i*step,left),rx=Math.min((i+1)*step,left+w);if(rx<=lx)continue;ctx.save();if(b.hit>0)ctx.filter="brightness(1.7)";ctx.drawImage(botSprite,(lx-left)/w*96,0,(rx-lx)/w*96,144,lx,y,rx-lx+0.2,h);ctx.restore();}const bi=Math.floor(b.x/step);if(bi>=0&&bi<n&&z[bi]>b.depth){const bw=Math.min(54,w*.85);ctx.fillStyle="#142032";ctx.fillRect(b.x-bw/2,y-9,bw,5);ctx.fillStyle="#f3bb76";ctx.fillRect(b.x-bw/2,y-9,bw*b.shield/(level===2?3:2),5);}}
+    for(const p of particles){const q=project(p.x,p.y,W,H);if(q.depth<.15||q.x<0||q.x>W||z[Math.min(n-1,Math.floor(q.x/step))]<q.depth-.1)continue;const t=1-p.life/.42,py=mid-focal*(p.elevation||0)/q.depth;ctx.globalAlpha=1-t;ctx.strokeStyle=p.sensor?'#f7cf82':'#78d9fa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,py,8+30*t,0,TAU);ctx.stroke();for(let j=0;j<8;j++){const a=j*TAU/8;ctx.fillStyle=p.sensor?'#ffe5af':'#c5efff';ctx.fillRect(q.x+Math.cos(a)*t*38,py+Math.sin(a)*t*38,3,3);}ctx.globalAlpha=1;}
+    if(botShots.length){ctx.strokeStyle='#ffbc78';ctx.lineWidth=2;ctx.globalAlpha=.35;for(const b of botShots){const q=project(b.x,b.y,W,H);if(q.depth>.2&&q.x>0&&q.x<W){ctx.beginPath();ctx.moveTo(q.x,mid);ctx.lineTo(W/2,H*.82);ctx.stroke();}}ctx.globalAlpha=1;}
+    const scale=H/450;ctx.save();ctx.translate(W*.65+Math.sin(walk*.5)*3*scale,H+Math.cos(walk)*3*scale);ctx.scale(scale,scale);ctx.fillStyle='#22394e';ctx.beginPath();ctx.moveTo(-44,0);ctx.lineTo(-34,-65);ctx.lineTo(-18,-87);ctx.lineTo(22,-87);ctx.lineTo(46,-58);ctx.lineTo(58,0);ctx.closePath();ctx.fill();ctx.fillStyle='#7794aa';ctx.fillRect(-24,-71,48,40);ctx.fillStyle='#263c56';ctx.fillRect(-18,-65,36,23);ctx.fillStyle=flash?'#d8fbff':'#54c3e3';ctx.fillRect(-12,-60,24,13);ctx.restore();
+    const c=hit?'#8efad0':'#e9f4ff';ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,scale*1.6);ctx.beginPath();for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(W/2+x*5*scale,H/2+y*5*scale);ctx.lineTo(W/2+x*12*scale,H/2+y*12*scale);}ctx.stroke();if(flash){ctx.strokeStyle='#9de8ff';ctx.lineWidth=3*scale;ctx.globalAlpha=flash/.12;ctx.beginPath();ctx.moveTo(W*.65,H-72*scale);ctx.lineTo(W/2,H/2);ctx.stroke();ctx.globalAlpha=1;}
+    // Compact overview map.
+    const ms=Math.max(1.4,Math.min(4.5,W*.17/map[0].length,H*.25/map.length)),mx=10,my=Math.max(62*scale,48*scale);ctx.fillStyle='#061522ac';ctx.fillRect(mx-3,my-3,map[0].length*ms+6,map.length*ms+6);for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++)if(cell(x,y)){ctx.fillStyle='#7491a5';ctx.fillRect(mx+x*ms,my+y*ms,ms-0.4,ms-0.4);}ctx.fillStyle='#9ee9ff';ctx.beginPath();ctx.arc(mx+player.x*ms,my+player.y*ms,ms*.55,0,TAU);ctx.fill();ctx.strokeStyle='#9ee9ff';ctx.beginPath();ctx.moveTo(mx+player.x*ms,my+player.y*ms);ctx.lineTo(mx+(player.x+Math.cos(player.a)*1.4)*ms,my+(player.y+Math.sin(player.a)*1.4)*ms);ctx.stroke();
+    if(damageFlash>0){const vignette=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.62);vignette.addColorStop(0,'#ef974000');vignette.addColorStop(1,'#ef9740aa');ctx.globalAlpha=damageFlash/.22;ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+    if(noticeTime>0&&phase==='playing'){ctx.font=`700 ${Math.max(14,H*.045)}px Inter, sans-serif`;ctx.textAlign='center';ctx.fillStyle='#132436dd';const tw=ctx.measureText(notice).width+30;ctx.fillRect((W-tw)/2,H*.19,tw,H*.085);ctx.fillStyle='#e2f5ff';ctx.textBaseline='middle';ctx.fillText(notice,W/2,H*.232);ctx.textAlign='start';ctx.textBaseline='alphabetic';}
+  }
+  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(1.6,window.devicePixelRatio||1);canvas.width=Math.max(320,Math.min(1000,Math.round(r.width*d)));canvas.height=Math.round(canvas.width*r.height/r.width);render();}
+  document.querySelectorAll('[data-arena-map],[data-arena-level]').forEach(b=>b.addEventListener('click',()=>{if(phase!=='setup')return;const isMap=b.hasAttribute('data-arena-map');if(isMap)mapId=Number(b.dataset.arenaMap);else level=Number(b.dataset.arenaLevel);document.querySelectorAll(isMap?'[data-arena-map]':'[data-arena-level]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));setup();}));
+  const finePointer=()=>window.matchMedia('(pointer: fine)').matches;
+  const lockElement=()=>document.pointerLockElement||document.webkitPointerLockElement||null;
+  function lockUI(){const available=finePointer()&&phase==='playing';$('lock').hidden=!available;$('lock').disabled=lockPending;$('lock').textContent=locked?'Egérzár feloldása':lockPending?'Egérzár…':'Egérzár bekapcsolása';canvas.parentElement.classList.toggle('arena-locked',lockElement()===canvas);$('lock-status').textContent=available&&locked?'Esc: szünet és egér feloldása':available&&lockPending?'Egérzár engedélyezése…':'';}
+  function lockBlocked(){if(phase!=='playing')return;pause();lockFailed=true;$('title').textContent='Egérzár szükséges';$('description').textContent='A böngésző nem engedte az egér rögzítését. Nyisd meg az oldalt közvetlenül a mandoki.hu-n, majd kattints a Folytatás gombra. A játék addig szünetel.';lockUI();}
+  function requestLock(fromMouse=false){if(phase!=='playing'||(!fromMouse&&!finePointer())||lockElement()===canvas||lockPending)return;const fn=canvas.requestPointerLock||canvas.webkitRequestPointerLock;if(!fn){lockBlocked();return;}lockWanted=true;lockPending=true;lockFailed=false;const epoch=++lockEpoch;lockUI();const fail=()=>{if(epoch!==lockEpoch||!lockPending)return;lockPending=false;lockWanted=false;lockBlocked();};try{const result=fn.call(canvas);if(result&&typeof result.catch==='function')result.catch(fail);setTimeout(()=>{if(epoch===lockEpoch&&lockPending&&lockElement()!==canvas)fail();},2500);}catch{fail();}}
+  function lockChanged(){const was=locked;locked=lockElement()===canvas;lockPending=false;if(locked){lockFailed=false;if(phase!=='playing'){release();return;}lockWanted=true;look=null;mouseLook=null;last=0;}else if(was&&phase==='playing'){lockWanted=false;pause();}lockUI();}
+  function lockError(){if(!lockPending)return;lockPending=false;lockWanted=false;lockBlocked();}
+  $('start').onclick=()=>{if(phase==='paused')pause();else start();requestLock();lockUI();};$('menu').onclick=setup;$('pause').onclick=()=>{pause();if(phase==='playing')requestLock();lockUI();};$('lock').onclick=()=>{if(locked)pause();else requestLock();};
+  window.addEventListener('keydown',e=>{if(activeGame!=='arena'||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();if((k==='p'||k==='escape')&&!e.repeat){if(k==='escape'&&phase!=='playing')return;e.preventDefault();pause();if(phase==='playing')requestLock();lockUI();return;}if(phase!=='playing'||!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))return;e.preventDefault();keys.add(k);if(k===' '&&!e.repeat)impulse();});
+  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{if(activeGame==='arena'&&phase==='playing')pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&activeGame==='arena'&&phase==='playing')pause();});
+  document.addEventListener('pointerlockchange',lockChanged);document.addEventListener('webkitpointerlockchange',lockChanged);document.addEventListener('pointerlockerror',lockError);document.addEventListener('webkitpointerlockerror',lockError);
+  document.addEventListener('mousemove',e=>{if(phase==='playing'&&lockElement()===canvas){player.a=norm(player.a+(e.movementX||0)*.0026);lookVertical(e.movementY||0,.0022);}});
+  canvas.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')mouseLook={x:e.clientX,y:e.clientY};});
+  canvas.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')mouseLook=null;});
+  canvas.addEventListener('pointerdown',e=>{if(phase!=='playing'||e.button!==0)return;e.preventDefault();canvas.focus({preventScroll:true});if(e.pointerType==='mouse'){if(lockElement()!==canvas){requestLock(true);return;}heldFire=true;impulse();return;}look={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,touch:true};try{canvas.setPointerCapture(e.pointerId);}catch{}});
+  canvas.addEventListener('pointermove',e=>{
+    if(phase!=='playing'||lockElement()===canvas)return;
+    if(e.pointerType==='mouse'){
+      return;
+    }
+    if(!look||look.id!==e.pointerId)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;player.a=norm(player.a+dx*.008);lookVertical(dy,.004);if(Math.abs(dx)>2||Math.abs(dy)>2)look.moved=true;look.x=e.clientX;look.y=e.clientY;
+  });
+  function endLook(e){if(look?.id===e.pointerId){if(e.type==='pointerup'&&look.touch&&!look.moved)impulse();look=null;}heldFire=false;}
+  canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);canvas.addEventListener('lostpointercapture',endLook);
+  window.addEventListener('pointerup',()=>heldFire=false);
+  const stick=$('stick');function stickMove(e){const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34),n=Math.max(1,Math.hypot(dx,dy));joystick={x:dx/n,y:dy/n};stick.firstElementChild.style.transform=`translate(calc(-50% + ${joystick.x*r.width*.29}px),calc(-50% + ${joystick.y*r.height*.29}px))`;}
+  stick.addEventListener('pointerdown',e=>{if(phase!=='playing'||stickId!==null)return;e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e);});for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,e=>{if(e.pointerId===stickId){stickId=null;joystick={x:0,y:0};stick.firstElementChild.style.transform='translate(-50%,-50%)';}});
+  $('fire').addEventListener('pointerdown',e=>{if(phase!=='playing')return;e.preventDefault();heldFire=true;impulse();try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}});for(const type of ['pointerup','pointercancel','lostpointercapture'])$('fire').addEventListener(type,()=>heldFire=false);
+  window.initArena=setup;window.stopArena=stop; if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);setup();
+})();
 </script>
 </body>
 </html>
