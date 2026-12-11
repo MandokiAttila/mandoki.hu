@@ -706,6 +706,37 @@
     #chess-result {margin:6px 0 14px;}
     #chess-status {margin:14px 0 8px;text-align:center;color:#eceddf;font-weight:600;}
     #chess-promotion {text-align:center;margin:8px 0;}
+    .chess-lobby {width:min(100%,510px);margin:14px auto;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);text-align:center;}
+    .chess-lobby h3 {margin-bottom:16px;}
+    .chess-mode-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .chess-mode-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;min-width:0;padding:14px 8px;background:var(--card);border:1px solid var(--border);border-radius:13px;font:inherit;color:var(--text);cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s;}
+    .chess-mode-card i {font-size:1.55rem;color:var(--muted);}
+    .chess-mode-card strong {font-size:.95rem;}
+    .chess-mode-card small {font-size:.74rem;line-height:1.3;color:var(--muted);}
+    .chess-mode-card[aria-pressed="true"] {background:rgba(59,130,246,.13);border-color:#60a5fa;box-shadow:inset 0 0 0 1px #60a5fa;}
+    .chess-mode-card[aria-pressed="true"] i {color:#60a5fa;}
+    .chess-mode-card:focus-visible {outline:2px solid #60a5fa;outline-offset:3px;}
+    .chess-mode-description {min-height:76px;margin:14px 0;padding:12px;border-radius:10px;background:var(--card);color:var(--muted);font-size:.85rem;line-height:1.55;text-align:left;overflow-wrap:anywhere;}
+    .chess-mode-next {width:100%;justify-content:center;}
+    #chess-online-error:empty {display:none;}
+    #chess-online-error {margin-top:10px;}
+    #chess-online-error[data-state="progress"] {color:var(--muted);}
+    @media(max-width:360px){.chess-mode-grid{gap:6px;}.chess-mode-card{padding:10px 4px;}.chess-mode-card strong{font-size:.83rem;}}
+    .chess-lobby p {line-height:1.5;font-size:.88rem;}
+    .chess-lobby-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;}
+    .chess-lobby .btn {justify-content:center;}
+    #chess-room-input {width:min(100%,220px);padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;font:700 1.15rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.15em;text-align:center;user-select:text;-webkit-user-select:text;}
+    #chess-room-code {font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800;letter-spacing:.16em;margin:12px 0;user-select:text;-webkit-user-select:text;}
+    #chess-online-error {color:#ef4444;min-height:1.3em;overflow-wrap:anywhere;}
+    .chess-clock {margin-left:auto;font:700 .95rem/1.1 system-ui;font-variant-numeric:tabular-nums;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--card);flex:none;}
+    .chess-clock.running {background:#3b82f62b;border-color:#60a5fa;}
+    .chess-clock.low {color:#ef4444;}
+    .chess-tray .chess-clock {display:inline-block;}
+    .chess-tray .chess-clock[hidden] {display:none;}
+    .chess-lobby .btn[disabled] {opacity:.55;cursor:default;}
+    .expanded-game .chess-lobby {margin:auto;flex:none;}
+    @media(max-width:480px){.chess-lobby {padding:12px;}.chess-clock{padding:5px 7px;}.chess-lobby-actions .btn {padding:9px 11px;}}
+
 
     .corner-btn {
       position: fixed;
@@ -1086,7 +1117,7 @@
     #game-wpm.expanded-game .wpm-stage {width:min(100%,920px);}
     @media(max-width:640px) {.wpm-stage{gap:10px;padding:12px;} .wpm-word-window{height:calc(4 * 1.65em + 3 * 4px + 22px);min-height:0;padding:10px;gap:4px 8px;} .wpm-option{gap:4px;} .wpm-option .btn{padding:7px 8px;} }
   
-    /* City Runner – önálló, perspektivikus arcade pálya */
+    /* Neon Runner – önálló, perspektivikus arcade pálya */
     .runner-stage {position:relative;width:min(100%,520px);aspect-ratio:4/5;max-width:100%;margin:auto;isolation:isolate;border-radius:16px;overflow:hidden;background:#506a83;touch-action:none;}
     .runner-stage canvas {width:100%;height:100%;border:0;border-radius:inherit;touch-action:none;}
     .runner-stage .board-overlay {background:rgba(30,43,51,.84);padding:12px;gap:8px;}
@@ -1172,7 +1203,7 @@
         <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
         <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
         <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
-        <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">City Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
+        <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">Neon Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
       </div>
     </section>
 
@@ -1305,15 +1336,31 @@
 
     <!-- 6. PASZIÁNSZ -->
     <section class="game-view" id="game-chess">
-      <div class="game-header"><div class="game-title-group"><h2>Sakk</h2></div><button class="btn btn-primary" id="chess-restart" onclick="resetChess()">Új parti</button></div>
-      <p class="controls-hint">Válassz egy figurát, majd kattints a jelölt célmezőre.</p>
-      <div class="chess-area"><div class="chess-setting"><label for="chess-level">Nehézség</label><input id="chess-level" type="range" min="1" max="5" value="3"><output id="chess-difficulty" for="chess-level"></output></div>
-      <div id="chess-choose" role="group" aria-labelledby="color-question"><h3 id="color-question">Melyik színnel játszol?</h3>
+      <div class="game-header"><div class="game-title-group"><h2>Sakk</h2></div><button class="btn btn-primary" id="chess-restart" onclick="chessRestartOrResign()">Új parti</button></div>
+      <div class="chess-area">
+      <div id="chess-lobby" class="chess-lobby">
+        <div id="chess-mode"><h3>Válassz játékmódot</h3>
+          <div class="chess-mode-grid" role="group" aria-label="Játékmód">
+            <button type="button" class="chess-mode-card" data-chess-mode="ai" aria-pressed="true"><i class="fa-solid fa-robot" aria-hidden="true"></i><strong>Gép ellen</strong><small>Játék egyedül</small></button>
+            <button type="button" class="chess-mode-card" data-chess-mode="online" aria-pressed="false"><i class="fa-solid fa-user-group" aria-hidden="true"></i><strong>Játékos ellen</strong><small>Online, szobakóddal</small></button>
+          </div>
+          <div class="chess-mode-description" id="chess-mode-description" aria-live="polite">Játssz a gép ellen, válassz az öt nehézségi fokozat és a két szín közül. Nem szükséges internetkapcsolat a partihoz.</div>
+          <button class="btn btn-primary chess-mode-next" type="button" onclick="chessModeNext()">Tovább <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <div id="chess-online-choice" hidden><h3>Online sakk</h3><div class="chess-lobby-actions"><button class="btn btn-primary" type="button" onclick="chessLobbyShow('create')">Parti készítése</button><button class="btn" type="button" onclick="chessLobbyShow('join')">Belépés partiba</button></div><button class="btn" type="button" onclick="chessLobbyShow('mode')">Vissza</button></div>
+        <div id="chess-online-create" hidden><h3>Időkeret játékosonként</h3><p>Válaszd ki a parti hosszát. Nincs lépésenkénti időjóváírás.</p><div class="chess-lobby-actions" id="chess-time-options"><button class="btn" type="button" data-minutes="1">1 perc</button><button class="btn" type="button" data-minutes="3">3 perc</button><button class="btn" type="button" data-minutes="5">5 perc</button><button class="btn" type="button" data-minutes="10">10 perc</button><button class="btn" type="button" data-minutes="0">∞ Végtelen</button></div><button class="btn" type="button" data-chess-cancel onclick="chessCancelConnect()">Vissza</button></div>
+        <div id="chess-online-wait" hidden><h3>Szobád elkészült</h3><p id="chess-room-settings"></p><div id="chess-room-code"></div><div class="chess-lobby-actions"><button class="btn btn-primary" type="button" onclick="chessCopyCode()">Kód másolása</button><button class="btn" type="button" onclick="resetChess()">Mégse</button></div><p>Várakozás a másik játékosra…</p></div>
+        <div id="chess-online-join" hidden><h3>Belépés partiba</h3><input id="chess-room-input" maxlength="6" placeholder="AB12CD" aria-label="Hatkarakteres szobakód" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="chess-lobby-actions"><button class="btn btn-primary" type="button" onclick="chessPreviewRoom()">Szoba keresése</button><button class="btn" type="button" data-chess-cancel onclick="chessCancelConnect()">Vissza</button></div></div>
+        <div id="chess-online-preview" hidden><h3>Parti beállításai</h3><p id="chess-preview-details"></p><div class="chess-lobby-actions"><button class="btn btn-primary" type="button" onclick="chessJoinRoom()">Elfogadás és belépés</button><button class="btn" type="button" onclick="chessLobbyShow('join')">Mégse</button></div></div>
+        <p id="chess-online-error" role="status" aria-live="polite"></p>
+      </div>
+      <div class="chess-setting" id="chess-ai-setting" hidden><label for="chess-level">Nehézség</label><input id="chess-level" type="range" min="1" max="5" value="3"><output id="chess-difficulty" for="chess-level"></output></div>
+      <div id="chess-choose" hidden role="group" aria-labelledby="color-question"><h3 id="color-question">Melyik színnel játszol?</h3>
         <button class="btn" data-side="w">Fehér</button><button class="btn" data-side="b">Fekete</button><button class="btn" data-side="random">Véletlen</button></div>
-      <div id="chess-match" hidden><div class="chess-tray">Gép<span id="chess-taken-robot" aria-label="A gép által leütött figurák"></span></div><div class="chess-frame"><div id="chess-board" aria-label="Sakktábla"></div><section id="chess-end" aria-labelledby="chess-end-title" hidden>
+      <div id="chess-match" hidden><div class="chess-tray"><span id="chess-opponent-name">Gép</span><span id="chess-taken-robot" aria-label="Az ellenfél által leütött figurák"></span><span class="chess-clock" id="chess-clock-opponent" hidden>∞</span></div><div class="chess-frame"><div id="chess-board" aria-label="Sakktábla"></div><section id="chess-end" aria-labelledby="chess-end-title" hidden>
         <div role="status"><h3 id="chess-end-title">Vége a partinak</h3><p id="chess-result"></p></div>
         <button type="button" class="btn btn-primary" onclick="resetChess()">Új játék</button>
-      </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span></div><p id="chess-status" role="status"></p><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
+      </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span><span class="chess-clock" id="chess-clock-player" hidden>∞</span></div><p id="chess-status" role="status"></p><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
       </div></div>
     </section>
 
@@ -1421,12 +1468,12 @@
 
     <section class="game-view" id="game-runner">
       <div class="game-header">
-        <div class="game-title-group"><h2>City Runner</h2><span class="stat-pill">Pont: <span id="runner-score">0</span></span><span class="stat-pill">Érmék: <span id="runner-coins">0</span></span><span class="stat-pill">Rekord: <span id="runner-best">0</span></span></div>
+        <div class="game-title-group"><h2>Neon Runner</h2><span class="stat-pill">Pont: <span id="runner-score">0</span></span><span class="stat-pill">Érmék: <span id="runner-coins">0</span></span><span class="stat-pill">Rekord: <span id="runner-best">0</span></span></div>
         <button class="btn btn-primary" type="button" onclick="initRunner()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
       </div>
       <p class="controls-hint">Nyilak / WASD: sávváltás, ugrás és csúszás. Mobilon húzd az ujjad a megfelelő irányba, vagy használd a gombokat. A csúszás után rövid újratöltés szükséges.</p>
-      <div class="runner-stage"><canvas id="runner-canvas" width="480" height="600" aria-label="City Runner játéktér"></canvas>
-        <div class="board-overlay active" id="runner-overlay"><div class="overlay-badge" id="runner-badge"><i class="fa-solid fa-person-running"></i></div><h3 class="overlay-title" id="runner-title">City Runner</h3><p class="overlay-desc" id="runner-description">Három sáv, végtelen pálya. Gyűjts érméket és kerüld ki az akadályokat!</p><button class="btn btn-primary" type="button" id="runner-start">Indítás</button></div>
+      <div class="runner-stage"><canvas id="runner-canvas" width="480" height="600" aria-label="Neon Runner játéktér"></canvas>
+        <div class="board-overlay active" id="runner-overlay"><div class="overlay-badge" id="runner-badge"><i class="fa-solid fa-person-running"></i></div><h3 class="overlay-title" id="runner-title">Neon Runner</h3><p class="overlay-desc" id="runner-description">Három sáv, végtelen pálya. Gyűjts érméket és kerüld ki az akadályokat!</p><button class="btn btn-primary" type="button" id="runner-start">Indítás</button></div>
       </div>
       <div class="runner-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-runner="left" aria-label="Balra">←</button><button class="btn" type="button" data-runner="up" aria-label="Ugrás">↑ Ugrás</button><button class="btn" type="button" data-runner="down" aria-label="Csúszás">↓</button><button class="btn" type="button" data-runner="right" aria-label="Jobbra">→</button></div>
     </section>
@@ -1452,6 +1499,7 @@
       blastCancelDrag();
       blastResetEffects();
       stopChessRobot();
+      chessOnlineStop();
       if (snakeTimer) clearTimeout(snakeTimer);
       if (tetrisTimer) clearInterval(tetrisTimer);
       cancelTetrisClear();
@@ -4537,7 +4585,11 @@ const matchArea=document.getElementById('chess-match');
 sidePicker.onclick=e=>{
   const side=e.target.dataset.side;
   if(!side || playerColor) return;
-  playerColor=side==='random'?(Math.random()<0.5?'w':'b'):side;
+  beginChess(side==='random'?(Math.random()<0.5?'w':'b'):side);
+  if(playerColor==='b') startChessRobot();
+};
+function beginChess(color){
+  playerColor=color;
   const black=playerColor==='b';
   for(const [selector,labels] of [['.chess-files',black?'hgfedcba':'abcdefgh'],['.chess-ranks',black?'12345678':'87654321']]){
     document.querySelectorAll(selector+' span').forEach((el,i)=>el.textContent=labels[i]);
@@ -4546,12 +4598,18 @@ sidePicker.onclick=e=>{
   document.getElementById('chess-taken-robot').classList.toggle('dark-captures',black);
   sidePicker.hidden=true; matchArea.hidden=false;
   document.getElementById('chess-restart').hidden=false;
+  document.getElementById('chess-lobby').hidden=true;
   renderChess();
-  if(black) startChessRobot();
-};
+}
 function resetChess(){
+  chessOnlineStop();
+  chessLobbyShow('mode');
+  document.getElementById('chess-opponent-name').textContent='Gép';
+  document.getElementById('chess-restart').textContent='Új parti';
+  document.getElementById('chess-clock-opponent').hidden=true;
+  document.getElementById('chess-clock-player').hidden=true;
   chessMoving=false;
-  playerColor=null; sidePicker.hidden=false; matchArea.hidden=true;
+  playerColor=null; sidePicker.hidden=true; matchArea.hidden=true;
   document.getElementById("chess-restart").hidden=true;
   for(const side of ["robot","player"]) document.getElementById("chess-taken-"+side).replaceChildren();
   stopChessRobot();
@@ -4564,14 +4622,14 @@ function renderChess(){
   const check=chessGame.in_check();
   const myTurn=chessGame.turn()===playerColor;
   const status=document.getElementById('chess-status');
-  const outcome=chessGame.in_checkmate()?(myTurn?'Sakk-matt. A gép nyert.':'Sakk-matt. Nyertél!'):
-    chessGame.in_stalemate()?'Patt. Döntetlen.':chessGame.in_draw()?'Döntetlen.':'';
+  const outcome=chessOnline.state ? chessOnlineOutcome() : (chessGame.in_checkmate()?(myTurn?'Sakk-matt. A gép nyert.':'Sakk-matt. Nyertél!'):
+    chessGame.in_stalemate()?'Patt. Döntetlen.':chessGame.in_draw()?'Döntetlen.':'');
   const panel=document.getElementById('chess-end');
   panel.hidden=!outcome;
   document.getElementById('chess-result').textContent=outcome;
   document.getElementById('chess-restart').hidden=!playerColor || !!outcome;
   status.hidden=!!outcome;
-  status.textContent=outcome || (!promotionBox.hidden?'Válassz figurát a gyalog helyére.':myTurn?(check?'Sakk! Te következel.':playerColor==='w'?'Te következel világossal.':'Te következel sötéttel.'):'A gép gondolkodik…');
+  status.textContent=outcome || (!promotionBox.hidden?'Válassz figurát a gyalog helyére.':myTurn?(check?'Sakk! Te következel.':playerColor==='w'?'Te következel világossal.':'Te következel sötéttel.'):(chessOnline.state?'Az ellenfél következik…':'A gép gondolkodik…'));
   chessBoard.replaceChildren();
   const squares=playerColor==='b'?[...chessGame.SQUARES].reverse():chessGame.SQUARES;
   for(const [i,square] of squares.entries()){
@@ -4595,6 +4653,7 @@ function renderChess(){
   }
 }
 async function playChessMove(move){
+  if(chessOnline.state){await chessOnlineMove(move);return;}
   const cell=square=>chessBoard.querySelector('[data-square="'+square+'"]');
   const moved=chessGame.move(move);
   if(!moved) return;
@@ -4650,7 +4709,7 @@ function startChessRobot(){
 }
 chessBoard.onclick=e=>{
   const square=e.target.closest('button')?.dataset.square;
-  if(chessMoving || !square || chessGame.turn()!==playerColor || chessGame.game_over() || !promotionBox.hidden) return;
+  if(chessMoving || !square || chessGame.turn()!==playerColor || chessGame.game_over() || !promotionBox.hidden || (chessOnline.state&&chessOnline.state.phase!=='playing')) return;
   const move=destinations.find(m=>m.to===square);
   if(move?.promotion){
     promotionBox.dataset.to=square; promotionBox.hidden=false; renderChess(); return;
@@ -4668,6 +4727,250 @@ chessLevel.oninput=()=>{
   document.getElementById('chess-difficulty').textContent=chessLevel.value+' / 5 · '+names[chessLevel.value-1];
 };
 chessLevel.oninput();
+// Online lobby: direct PeerJS connection, host-validated moves and host clock.
+const chessOnline={epoch:0,token:null,state:null,preview:null,poll:0,clockTimer:0,busy:false,received:0,ply:-1,page:'mode'};
+const chessEl=id=>document.getElementById(id);
+const chessDuration=m=>m===0?'Végtelen idő':m+' perc játékosonként';
+function chessLobbyShow(page){
+  if(chessOnline.page==='preview'&&page==='join'&&!chessOnline.state){chessNetClose();chessOnline.preview=null;}
+  chessOnline.page=page;
+  chessEl('chess-lobby').hidden=false;
+  for(const name of ['mode','choice','create','wait','join','preview'])chessEl(name==='mode'?'chess-mode':'chess-online-'+name).hidden=name!==page;
+  chessEl('chess-ai-setting').hidden=true; sidePicker.hidden=true;
+  chessEl('chess-online-error').textContent='';
+}
+let chessSelectedMode='ai';
+function chessSelectMode(mode){
+  if(mode!=='ai'&&mode!=='online')return;
+  chessSelectedMode=mode;
+  chessEl('chess-mode').querySelectorAll('[data-chess-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chessMode===mode)));
+  chessEl('chess-mode-description').textContent=mode==='ai'?'Játssz a gép ellen, válassz az öt nehézségi fokozat és a két szín közül. Nem szükséges internetkapcsolat a partihoz.':'Játssz egy ismerősöddel privát szobakóddal. Válassz időkeretet, majd oszd meg a kódot. Internetkapcsolat szükséges; a szoba létrehozója maradjon az oldalon.';
+}
+chessEl('chess-mode').querySelectorAll('[data-chess-mode]').forEach(b=>b.addEventListener('click',()=>chessSelectMode(b.dataset.chessMode)));
+function chessModeNext(){if(chessSelectedMode==='ai')chessModeAI();else chessLobbyShow('choice');}
+function chessModeAI(){chessEl('chess-lobby').hidden=true;chessEl('chess-ai-setting').hidden=false;sidePicker.hidden=false;}
+function chessConnectionProgress(message){const el=chessEl('chess-online-error');el.dataset.state='progress';el.textContent=message;}
+function chessOnlineError(message){
+  if(chessOnline.state?.phase==='finished')return;
+  if(chessEl('chess-lobby').hidden) chessEl('chess-status').textContent=message;
+  else {const el=chessEl('chess-online-error');el.dataset.state='error';el.textContent=message;}
+}
+// PeerJS transport. The room creator's browser owns the game and clocks.
+const chessNet={peer:null,conn:null,room:null,pending:new Map(),serial:0,connections:new Set()};
+let chessPeerLoad=null;
+function chessNetFail(status,message){throw Object.assign(new Error(message),{status});}
+const chessOther=c=>c==='w'?'b':'w';
+const chessNetNow=()=>performance.now();
+function chessRandom(n,alphabet){return Array.from(crypto.getRandomValues(new Uint32Array(n)),v=>alphabet[v%alphabet.length]).join('');}
+const chessKey=()=>chessRandom(32,'0123456789abcdef');
+const chessPeerId=code=>'mandoki-hu-chess-v1-'+code;
+function chessLoadPeer(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  if(!chessPeerLoad)chessPeerLoad=(async()=>{
+    const sources=['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+    for(const src of sources){
+      try{return await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');script.src=src;script.async=true;
+        let settled=false;const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=null;script.onerror=null;if(error){script.remove();reject(error);}else resolve(window.Peer);};
+        const timer=setTimeout(()=>finish(new Error('Betöltési időtúllépés.')),8000);
+        script.onload=()=>finish(window.Peer?null:new Error('A PeerJS nem töltődött be.'));
+        script.onerror=()=>finish(new Error('A PeerJS nem érhető el.'));document.head.append(script);
+      });}catch(e){if(window.Peer)return window.Peer;}
+    }
+    throw new Error('A PeerJS könyvtár nem tölthető be. Nyisd meg az éles weboldalt, és ellenőrizd az internetkapcsolatot.');
+  })().catch(e=>{chessPeerLoad=null;throw e;});
+  return chessPeerLoad;
+}
+function chessWaitOpen(obj,ms=20000){return new Promise((resolve,reject)=>{
+  let done=false;const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(obj);};
+  const timer=setTimeout(()=>finish(Object.assign(new Error('A kapcsolódás időtúllépés miatt sikertelen.'),{type:'connection-timeout'})),ms);
+  obj.on('open',()=>finish());obj.on('error',e=>finish(e));obj.on('close',()=>finish(new Error('A kapcsolat bezárult.')));if(obj.open)finish();
+});}
+function chessSignalError(e){
+  if(e?.type==='unavailable-id')return e;
+  const framed=window.self!==window.top;
+  const msg=framed?'A kapcsolati szerver nem válaszolt. Ez az előnézet korlátozása is lehet. Próbáld ki a feltöltött oldalt közvetlenül a mandoki.hu-n.':'A PeerJS kapcsolati szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra. Ha nem sikerül, próbálj másik hálózatot vagy böngészőt.';
+  return Object.assign(new Error(msg),{type:e?.type});
+}
+function chessRoomFinish(r,winner,reason){r.phase='finished';r.winner=winner;r.reason=reason;}
+function chessRoomClock(r){if(r.phase!=='playing'||!r.minutes)return;const t=chessNetNow(),c=r.game.turn();r.remaining[c]=Math.max(0,r.remaining[c]-Math.max(0,t-r.tick));r.tick=t;if(!r.remaining[c])chessRoomFinish(r,chessOther(c),'timeout');}
+function chessRoomState(r,role){chessRoomClock(r);return {code:r.code,minutes:r.minutes,phase:r.phase,color:role==='host'?r.hostColor:chessOther(r.hostColor),moves:r.moves.map(m=>({...m})),turn:r.game.turn(),remaining:{...r.remaining},winner:r.winner,reason:r.reason};}
+function chessRoomAction(r,b,conn=null){
+  if(!b||typeof b!=='object'||b.code!==r.code)chessNetFail(404,'A szoba nem található.');
+  if(b.action==='preview'){if(!conn||r.phase!=='waiting')chessNetFail(409,'Ez a szoba már nem fogad játékost.');return {code:r.code,minutes:r.minutes};}
+  if(b.action==='join'){
+    if(!conn||r.phase!=='waiting'||b.minutes!==r.minutes)chessNetFail(409,'A szoba már nem elérhető.');
+    r.guest=chessKey();r.guestConn=conn;r.phase='playing';r.tick=chessNetNow();return {token:r.guest,state:chessRoomState(r,'guest')};
+  }
+  const role=!conn&&b.token===r.host?'host':conn&&conn===r.guestConn&&b.token===r.guest?'guest':null;
+  if(!role)chessNetFail(403,'Nem vagy tagja a szobának.');
+  const color=role==='host'?r.hostColor:chessOther(r.hostColor);chessRoomClock(r);
+  if(b.action==='status')return {state:chessRoomState(r,role)};
+  if(b.action==='leave'){if(r.phase==='playing')chessRoomFinish(r,chessOther(color),b.reason==='disconnect'?'disconnect':'resign');return {ok:true};}
+  if(b.action==='move'){
+    if(r.phase!=='playing')return {state:chessRoomState(r,role)};
+    if(r.game.turn()!==color||b.ply!==r.moves.length)chessNetFail(409,'Már nem ez a lépés következik.');
+    if(typeof b.from!=='string'||typeof b.to!=='string'||!(/^[a-h][1-8]$/).test(b.from)||!(/^[a-h][1-8]$/).test(b.to)||(b.promotion!==undefined&&!['q','r','b','n'].includes(b.promotion)))chessNetFail(400,'Érvénytelen lépés.');
+    const m=r.game.move({from:b.from,to:b.to,promotion:b.promotion});if(!m)chessNetFail(400,'Szabálytalan lépés.');
+    r.moves.push({from:m.from,to:m.to,...(m.promotion?{promotion:m.promotion}:{})});r.tick=chessNetNow();
+    if(r.game.in_checkmate())chessRoomFinish(r,color,'mate');else if(r.game.in_draw())chessRoomFinish(r,null,r.game.in_stalemate()?'stalemate':'draw');
+    return {state:chessRoomState(r,role)};
+  }
+  chessNetFail(400,'Ismeretlen művelet.');
+}
+function chessNetLost(){
+  const st=chessOnline.state;if(st?.phase==='finished')return;
+  if(st?.phase==='playing'){
+    chessMoving=false;chessOnlineApply({...st,phase:'finished',winner:playerColor||st.color,reason:'disconnect'});
+  }else if(!st&&chessOnline.page==='preview'){chessLobbyShow('join');chessOnlineError('A szoba kapcsolata megszakadt.');}
+}
+function chessNetClose(grace=0){
+  const peer=chessNet.peer;chessNet.peer=null;chessNet.conn=null;chessNet.room=null;
+  for(const p of chessNet.pending.values()){clearTimeout(p.timer);p.reject(new Error('A kapcsolat bezárult.'));}chessNet.pending.clear();chessNet.connections.clear();
+  if(peer){const destroy=()=>{try{peer.destroy();}catch{}};if(grace)setTimeout(destroy,grace);else destroy();}
+}
+function chessHostConnection(conn,r){
+  if(chessNet.room!==r||chessNet.connections.size>=8||r.phase!=='waiting'){conn.close();return;}
+  chessNet.connections.add(conn);
+  conn.on('data',msg=>{
+    if(chessNet.room!==r||!msg||msg.v!==1||!Number.isSafeInteger(msg.id)||!msg.body)return;
+    let answer;try{answer={v:1,id:msg.id,result:chessRoomAction(r,msg.body,conn)};}catch(e){answer={v:1,id:msg.id,error:e.message,status:e.status||500};}
+    if(conn.open)try{conn.send(answer);}catch{}
+    if(conn===r.guestConn&&chessOnline.token&&['join','move','leave'].includes(msg.body.action))chessOnlineApply(chessRoomState(r,'host'));
+  });
+  const closed=()=>{chessNet.connections.delete(conn);if(chessNet.room===r&&r.guestConn===conn&&r.phase==='playing'){chessRoomFinish(r,r.hostColor,'disconnect');chessOnlineApply(chessRoomState(r,'host'));}};
+  conn.on('close',closed);conn.on('error',closed);
+}
+async function chessCreatePeer(code,epoch){
+  if(typeof window.RTCPeerConnection==='undefined' && !window.Peer)throw new Error('Ebben a környezetben a WebRTC nem érhető el. Nyisd meg az oldalt közvetlenül egy modern böngészőben.');
+  const Peer=await chessLoadPeer();if(epoch!==chessOnline.epoch)throw new Error('Megszakítva.');
+  const options={host:'0.peerjs.com',port:443,path:'/',key:'peerjs',secure:true,debug:1};
+  const retryable=new Set(['connection-timeout','network','server-error','socket-error','socket-closed','disconnected']);
+  for(let attempt=0;attempt<2;attempt++){
+    if(epoch!==chessOnline.epoch)throw new Error('Megszakítva.');
+    if(attempt && typeof document!=='undefined')chessConnectionProgress('A kapcsolati szerver lassan válaszol – újrapróbálkozás…');
+    const peer=code?new Peer(chessPeerId(code),options):new Peer(options);chessNet.peer=peer;
+    try{await chessWaitOpen(peer,20000);}catch(e){
+      if(chessNet.peer===peer)chessNetClose();
+      if(epoch!==chessOnline.epoch)throw new Error('Megszakítva.');
+      if(attempt===0&&retryable.has(e?.type))continue;
+      if(e?.type==='unavailable-id')throw e;
+      throw chessSignalError(e);
+    }
+    if(chessNet.peer!==peer||epoch!==chessOnline.epoch){peer.destroy();throw new Error('Megszakítva.');}
+    peer.on('error',e=>{if(chessNet.peer!==peer)return;if(!chessNet.conn?.open&&!chessNet.room?.guestConn?.open)chessOnlineError('Kapcsolati hiba: '+(e.type||'ismeretlen'));});
+    return peer;
+  }
+}
+async function chessRequest(action,data={}){
+  const epoch=chessOnline.epoch;
+  if(action==='create'){
+    chessNetClose();if(![0,1,3,5,10].includes(data.minutes))chessNetFail(400,'Érvénytelen időkeret.');
+    let peer,code;
+    for(let i=0;i<4;i++){code=chessRandom(6,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');try{peer=await chessCreatePeer(code,epoch);break;}catch(e){if(e.type!=='unavailable-id'||i===3)throw e;}}
+    const r={code,minutes:data.minutes,host:chessKey(),hostColor:crypto.getRandomValues(new Uint8Array(1))[0]%2?'w':'b',guest:null,guestConn:null,phase:'waiting',game:new Chess(),moves:[],remaining:{w:data.minutes*60000,b:data.minutes*60000},tick:0,winner:null,reason:null};
+    chessNet.room=r;peer.on('connection',conn=>chessHostConnection(conn,r));return {token:r.host,state:chessRoomState(r,'host')};
+  }
+  if(chessNet.room){const r=chessNet.room;return chessRoomAction(r,{action,...data});}
+  if(action==='preview'){
+    chessNetClose();const peer=await chessCreatePeer(null,epoch);const conn=peer.connect(chessPeerId(data.code),{reliable:true,serialization:'json'});chessNet.conn=conn;
+    conn.on('data',msg=>{if(chessNet.conn!==conn||!msg||msg.v!==1)return;if(msg.event==='end'&&chessOnline.state?.phase==='playing'){chessOnlineApply(msg.state);return;}const p=chessNet.pending.get(msg.id);if(!p)return;chessNet.pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(Object.assign(new Error(msg.error),{status:msg.status})):p.resolve(msg.result);});
+    conn.on('close',()=>{if(chessNet.conn===conn){chessNet.conn=null;for(const p of chessNet.pending.values()){clearTimeout(p.timer);p.reject(new Error('A kapcsolat megszakadt.'));}chessNet.pending.clear();chessNetLost();}});
+    conn.on('error',()=>{if(chessNet.conn===conn){if(chessOnline.state?.phase==='playing')chessNetLost();else chessOnlineError('A közvetlen kapcsolat megszakadt.');}});
+    let onPeerError;
+    try{await Promise.race([chessWaitOpen(conn,20000),new Promise((_,reject)=>{onPeerError=e=>reject(e);peer.on('error',onPeerError);})]);}catch(e){if(chessNet.conn===conn)chessNetClose();throw new Error(e?.type==='peer-unavailable'?'A szobakód nem található. Ellenőrizd a kódot, és hogy a szoba létrehozója még az oldalon van-e.':'Nem jött létre a közvetlen kapcsolat. Ellenőrizd a szobakódot; ha helyes, próbáljatok másik hálózatot.');}finally{if(onPeerError&&typeof peer.off==='function')peer.off('error',onPeerError);}
+    if(epoch!==chessOnline.epoch||chessNet.conn!==conn)throw new Error('Megszakítva.');
+  }
+  const conn=chessNet.conn;if(!conn?.open)chessNetFail(404,'A kapcsolat megszakadt.');
+  return new Promise((resolve,reject)=>{const id=++chessNet.serial;const timer=setTimeout(()=>{chessNet.pending.delete(id);reject(new Error('A másik játékos nem válaszol.'));},8000);chessNet.pending.set(id,{resolve,reject,timer});try{conn.send({v:1,id,body:{action,...data}});}catch(e){clearTimeout(timer);chessNet.pending.delete(id);reject(e);}});
+}
+function chessNotifyDeparture(reason='resign'){
+  const st=chessOnline.state,token=chessOnline.token;
+  if(st?.phase!=='playing'||!token)return;
+  if(chessNet.room){const r=chessNet.room;try{chessRoomAction(r,{action:'leave',code:st.code,token,reason});if(r.guestConn?.open)r.guestConn.send({v:1,event:'end',state:chessRoomState(r,'guest')});}catch{}}
+  else if(chessNet.conn?.open)try{chessNet.conn.send({v:1,id:++chessNet.serial,body:{action:'leave',code:st.code,token,reason}});}catch{}
+}
+function chessRestartOrResign(){
+  const st=chessOnline.state;
+  if(st?.phase!=='playing'){resetChess();return;}
+  chessNotifyDeparture('resign');
+  const end=chessNet.room?chessRoomState(chessNet.room,'host'):{...st,phase:'finished',winner:chessOther(playerColor),reason:'resign'};
+  chessOnlineApply(end);
+  chessNetClose(200);
+}
+// Do not treat switching tabs as leaving. Closing/reloading the page ends the match.
+window.addEventListener('pagehide',()=>{
+  if(chessOnline.state?.phase!=='playing')return;
+  chessNotifyDeparture('disconnect');
+  const st=chessOnline.state;
+  chessOnlineApply(chessNet.room?chessRoomState(chessNet.room,'host'):{...st,phase:'finished',winner:chessOther(st.color),reason:'disconnect'});
+  chessNetClose(200);
+});
+function chessOnlineStop(){
+  const st=chessOnline.state;
+  chessNotifyDeparture('resign');
+  chessOnline.epoch++;clearTimeout(chessOnline.poll);clearInterval(chessOnline.clockTimer);
+  chessNetClose(st?.phase==='playing'?200:0);chessEl('chess-lobby').querySelectorAll('button').forEach(b=>b.disabled=false);
+  Object.assign(chessOnline,{token:null,state:null,preview:null,poll:0,clockTimer:0,busy:false,received:0,ply:-1});
+}
+function chessCancelConnect(){chessOnlineStop();chessLobbyShow('choice');}
+async function chessLobbyAction(action,data,done){
+  if(chessOnline.busy)return;const epoch=chessOnline.epoch;chessOnline.busy=true;
+  chessEl('chess-lobby').querySelectorAll('button').forEach(b=>b.disabled=!b.matches('[data-chess-cancel]'));
+  chessConnectionProgress(action==='create'?'Kapcsolódás a PeerJS szerverhez…':action==='preview'?'Szoba keresése és közvetlen kapcsolat létrehozása…':'Belépés a partiba…');
+  try{const response=await chessRequest(action,data);if(epoch!==chessOnline.epoch)return;chessEl('chess-online-error').textContent='';done(response);}
+  catch(e){if(epoch===chessOnline.epoch)chessOnlineError(e.message);}
+  finally{if(epoch===chessOnline.epoch){chessOnline.busy=false;chessEl('chess-lobby').querySelectorAll('button').forEach(b=>b.disabled=false);}}
+}
+chessEl('chess-time-options').addEventListener('click',e=>{const b=e.target.closest('[data-minutes]');if(!b)return;chessLobbyAction('create',{minutes:Number(b.dataset.minutes)},r=>{chessOnline.token=r.token;chessOnline.state=r.state;chessLobbyShow('wait');chessEl('chess-room-code').textContent=r.state.code;chessEl('chess-room-settings').textContent=chessDuration(r.state.minutes);chessOnlineStartPolling();});});
+function chessPreviewRoom(){const code=chessEl('chess-room-input').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){chessOnlineError('Adj meg egy hatkarakteres szobakódot.');return;}chessLobbyAction('preview',{code},r=>{chessOnline.preview=r;chessLobbyShow('preview');chessEl('chess-preview-details').textContent='Szoba: '+r.code+' · '+chessDuration(r.minutes)+' · Véletlen színválasztás';});}
+chessEl('chess-room-input').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();chessPreviewRoom();}});
+function chessJoinRoom(){const p=chessOnline.preview;if(!p)return;chessLobbyAction('join',{code:p.code,minutes:p.minutes},r=>{chessOnline.token=r.token;chessOnlineApply(r.state);chessOnlineStartPolling();});}
+async function chessCopyCode(){const code=chessOnline.state?.code;if(!code)return;try{await navigator.clipboard.writeText(code);chessOnlineError('Kód másolva!');}catch{chessOnlineError('A kód: '+code+' — jelöld ki és másold ki kézzel.');}}
+function chessOnlineStartPolling(){clearTimeout(chessOnline.poll);clearInterval(chessOnline.clockTimer);if(chessOnline.state?.phase==='finished')return;chessOnline.clockTimer=setInterval(chessUpdateClocks,100);chessOnline.poll=setTimeout(chessPoll,250);}
+async function chessPoll(){
+  const epoch=chessOnline.epoch;if(!chessOnline.token||!chessOnline.state||chessOnline.state.phase==='finished')return;
+  if(!chessOnline.busy){chessOnline.busy=true;try{const r=await chessRequest('status',{code:chessOnline.state.code,token:chessOnline.token});if(epoch===chessOnline.epoch)chessOnlineApply(r.state);}catch(e){if(epoch===chessOnline.epoch&&chessOnline.state?.phase!=='finished'){chessOnlineError(e.message);if(e.status===404||e.status===403){chessNetLost();if(chessOnline.state?.phase==='waiting'){resetChess();chessOnlineError(e.message);}return;}}}finally{if(epoch===chessOnline.epoch)chessOnline.busy=false;}}
+  if(epoch===chessOnline.epoch&&chessOnline.token&&chessOnline.state?.phase!=='finished')chessOnline.poll=setTimeout(chessPoll,750);
+}
+function chessOnlineOutcome(){const st=chessOnline.state;if(st?.phase!=='finished')return '';if(st.reason==='disconnect')return st.winner===playerColor?'Az ellenfél kilépett vagy megszakadt a kapcsolata. Nyertél!':st.winner===null?'A kapcsolat megszakadt. A parti lezárult.':'A kapcsolat megszakadt. A parti véget ért.';if(st.reason==='resign')return st.winner===playerColor?'Az ellenfél feladta a partit. Nyertél!':'Feladtad a partit. Az ellenfél nyert.';const reason={mate:'Sakk-matt.',timeout:'Lejárt az idő.',resign:'A parti feladással ért véget.',stalemate:'Patt.',draw:'Döntetlen.'}[st.reason]||'';return reason+' '+(st.winner===null?'Döntetlen.':st.winner===playerColor?'Nyertél!':'Az ellenfél nyert.');}
+function chessUpdateClocks(){const st=chessOnline.state;if(!st||st.phase==='waiting'||!playerColor)return;for(const [id,color] of [['chess-clock-player',playerColor],['chess-clock-opponent',playerColor==='w'?'b':'w']]){const el=chessEl(id);el.hidden=false;const running=st.phase==='playing'&&st.turn===color;let ms=st.remaining[color]-(running&&st.minutes?performance.now()-chessOnline.received:0);let sec=Math.max(0,Math.ceil(ms/1000));el.textContent=st.minutes?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'∞';el.classList.toggle('running',running);el.classList.toggle('low',!!st.minutes&&sec<=10);}}
+function chessOnlineApply(st){
+  const prev=chessOnline.state;
+  // Late responses must never revive a finished match or reopen a lobby.
+  if(prev?.phase==='finished')return;
+  if(prev?.phase==='playing'&&st.phase==='waiting')return;
+  chessOnline.state=st;chessOnline.received=performance.now();
+  if(st.phase==='waiting')return;
+  chessOnline.page='match';chessEl('chess-lobby').hidden=true;chessEl('chess-online-error').textContent='';
+  chessEl('chess-ai-setting').hidden=true;sidePicker.hidden=true;matchArea.hidden=false;
+  if(st.phase==='finished'){selectedSquare=null;destinations=[];promotionBox.hidden=true;}
+  const starting=!playerColor;
+  if(starting){chessEl('chess-restart').textContent='Feladás';chessEl('chess-opponent-name').textContent='Ellenfél';chessEl('chess-ai-setting').hidden=true;beginChess(st.color);}
+  const changed=chessOnline.ply!==st.moves.length;
+  if(changed){
+    const before=chessOnline.ply;const latest=st.moves.at(-1);const old=latest&&chessBoard.querySelector('[data-square="'+latest.from+'"] img')?.getBoundingClientRect();
+    chessGame.reset();lastMove=null;selectedSquare=null;destinations=[];promotionBox.hidden=true;
+    for(const name of ['robot','player'])chessEl('chess-taken-'+name).replaceChildren();
+    for(const move of st.moves){const m=chessGame.move(move);if(!m){chessOnlineError('A tábla szinkronizálása sikertelen.');return;}lastMove=m;if(m.captured){const img=document.createElement('img'),victim=m.color==='w'?'b':'w';img.src=chessArt[victim+m.captured.toUpperCase()];img.alt=pieceNames[m.captured];chessEl('chess-taken-'+(m.color===playerColor?'player':'robot')).append(img);}}
+    chessOnline.ply=st.moves.length;renderChess();
+    if(!starting&&old&&latest&&before+1===st.moves.length){const img=chessBoard.querySelector('[data-square="'+latest.to+'"] img');if(img?.animate){const r=img.getBoundingClientRect();img.animate([{transform:`translate(${old.left-r.left}px,${old.top-r.top}px)`},{transform:'translate(0,0)'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?80:220,easing:'ease-out'});}}
+  }else if(starting||prev?.phase!==st.phase){renderChess();}
+  else if(chessEl('chess-status').textContent.includes('kapcsolat')||chessEl('chess-status').textContent.includes('szerver'))renderChess();
+  chessUpdateClocks();if(st.phase==='finished'){clearTimeout(chessOnline.poll);clearInterval(chessOnline.clockTimer);chessMoving=false;}
+}
+async function chessOnlineMove(move){
+  const st=chessOnline.state;if(!st||st.phase!=='playing'||chessMoving||st.turn!==playerColor)return;
+  // Wait for a current poll to finish, instead of dropping a fast click.
+  const epoch=chessOnline.epoch;chessMoving=true;
+  while(chessOnline.busy&&epoch===chessOnline.epoch)await new Promise(r=>setTimeout(r,25));
+  if(epoch!==chessOnline.epoch||chessOnline.state?.phase!=='playing'){chessMoving=false;return;}
+  chessOnline.busy=true;
+  try{const r=await chessRequest('move',{code:st.code,token:chessOnline.token,ply:st.moves.length,from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});if(epoch===chessOnline.epoch)chessOnlineApply(r.state);}
+  catch(e){if(epoch===chessOnline.epoch)chessOnlineError(e.message);}
+  finally{if(epoch===chessOnline.epoch){chessMoving=false;chessOnline.busy=false;}}
+}
+
 if(location.hash==='#sakk') openGame('chess');
 </script>
 <script>
@@ -5323,7 +5626,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     for(const o of objects){if(o.checked||o.z>3)continue;o.checked=true;if(Math.abs(o.l-pos)>.48)continue;if(o.kind==='coin'){coins++;o.z=-100;continue;}const airborne=air>31.5;if((o.kind==='jump'&&airborne)||(o.kind==='slide'&&slide>0))continue;score=Math.floor(distance)+coins*10;render();finish();return;}
     objects=objects.filter(o=>o.z>-9);score=Math.floor(distance)+coins*10;hud();render();raf=requestAnimationFrame(frame);
   }
-  function init(){stop();lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=slideCooldown=distance=coins=score=0;dive=false;speed=24;objects=[];nextLane=0;lastPattern="";patternRun=0;const first=rand(53,76),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();el('title').textContent='City Runner';el('description').textContent='Három sáv, végtelen pálya. Kerüld ki az akadályokat és gyűjts érméket!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');}
+  function init(){stop();lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=slideCooldown=distance=coins=score=0;dive=false;speed=24;objects=[];nextLane=0;lastPattern="";patternRun=0;const first=rand(53,76),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();el('title').textContent='Neon Runner';el('description').textContent='Három sáv, végtelen pálya. Kerüld ki az akadályokat és gyűjts érméket!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');}
   function start(){init();el('overlay').classList.remove('active');running=true;hud();raf=requestAnimationFrame(frame);}
   function action(dir){if(!running)return;if(dir==='left')lane=Math.max(-1,lane-1);if(dir==='right')lane=Math.min(1,lane+1);if(dir==='up'&&air===0&&verticalVelocity===0){slide=0;dive=false;verticalVelocity=JUMP_VELOCITY;}if(dir==='down'&&slide===0&&slideCooldown===0&&!dive){if(air>0||verticalVelocity>0){if(air<=0){beginSlide();}else{dive=true;verticalVelocity=-Math.max(DIVE_VELOCITY,Math.abs(verticalVelocity));}}else beginSlide();}}
   window.initRunner=init;window.stopRunner=stop;el('start').addEventListener('click',start);
