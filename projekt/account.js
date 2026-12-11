@@ -20,8 +20,10 @@
     $('level').textContent=user?`${n+1}. szint`:'Vendég mód';
     $('xp').textContent=user?`${current} / ${need} XP · ${xp} összesen`:'Jelentkezz be az XP-hez';
     $('bar').style.width=(user?100*current/need:0)+'%';
-    $('profile-btn').textContent=user?(profile?.nickname||'Profil'):'Bejelentkezés';
-    $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':'Felhőmentés'):'Helyi rekordok';
+    $('xp-panel').hidden=!user||!profile;
+    $('profile-btn').textContent=user?`Bejelentkezve mint: ${profile?.nickname||user.user_metadata?.nickname||'Profil'}`:'Bejelentkezés';
+    $('profile-hint').hidden=!user;
+    $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':''):'';
     if(profile){$('nickname').textContent=profile.nickname;$('stats').textContent=`${xp} XP · ${profile.games_played} játék · ${profile.wins} győzelem`;$('rank-opt').checked=profile.public_rank;}
   }
   function renderRecords(){
@@ -101,6 +103,7 @@
     setMode(recovery?'new-password':user?'profile':'login');$('dialog').showModal();
     if(!db)showStatus('A Supabase még nincs beállítva. A játékok vendégként működnek.');else if(user&&!recovery){if(!profile)void setUser(user);else void flush();}
   };
+  $('profile-hint').onclick=()=>$('profile-btn').click();
   $('close').onclick=()=>$('dialog').close();
   $('switch').onclick=()=>setMode(mode==='login'?'register':'login');
   $('forgot').onclick=()=>setMode('forgot');$('back').onclick=()=>setMode('login');
