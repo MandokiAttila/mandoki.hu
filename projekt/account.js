@@ -1,4 +1,3 @@
-/* Mandoki account module: no server secrets, no email addresses in leaderboard. */
 (() => {
   const $ = id => document.getElementById('ac-'+id);
   let db, user=null, profile=null, records={}, mode='login', pendingEmail='', busy=false, loading=false, flushing=false, epoch=0;
@@ -28,7 +27,7 @@
   }
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
-    const names={projekt_2048_best:'2048',projekt_snake_best:'Snake',projekt_blast_best:'Block Blast',projekt_runner_best:'Neon Runner',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
+    const names={projekt_2048_best:'2048',projekt_snake_best:'Snake',projekt_blast_best:'Block Blast',projekt_runner_best:'Neon Runner',projekt_slope_best:'Neon Slope',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
     for(const [k,v] of Object.entries(records).sort()){
       const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('projekt_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${v}`;root.append(p);
     }
