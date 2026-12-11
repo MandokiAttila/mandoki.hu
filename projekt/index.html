@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mandoki.hu/projekt</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,6 +32,11 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -1270,7 +1275,10 @@
       #game-slope .slope-stage .overlay-title { font-size:1.15rem; }
       #game-slope .slope-stage .overlay-desc { font-size:.78rem; }
     }
-
+    
+    html, body {
+    touch-action: manipulation;
+    }
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
