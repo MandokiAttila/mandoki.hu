@@ -1178,6 +1178,23 @@
     #ac-dialog .account-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center} #ac-dialog .account-links button{font-size:.78rem;padding:8px 10px;} #ac-dialog .account-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
     #ac-dialog #ac-status,#ac-dialog #ac-hint{font-size:.83rem;color:var(--muted);overflow-wrap:anywhere;line-height:1.45} #ac-status:not(:empty){margin-top:12px} #ac-records,#ac-rank-list{font-size:.82rem;display:grid;gap:5px;overflow-wrap:anywhere} #ac-rank-list{list-style:none} #ac-dialog .account-check{display:flex;align-items:center;gap:8px}
     @media(max-width:480px){.account-strip{padding:10px;gap:8px}.account-side .btn{font-size:.76rem;padding:9px}.account-xp small{font-size:.68rem}}
+    /* Reszponzív profil: széles asztali nézetben a főmenü két szélén. */
+    #ac-xp-panel[hidden],#ac-profile-hint[hidden],#ac-sync:empty{display:none!important;}
+    .account-side{margin-left:auto;text-align:right;min-width:0;}
+    #ac-profile-btn{white-space:normal;overflow-wrap:anywhere;text-align:right;}
+    #ac-profile-hint{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:.72rem;text-align:right;white-space:normal;overflow-wrap:anywhere;cursor:pointer;}
+    #ac-profile-hint:hover,#ac-profile-hint:focus-visible{color:var(--text);text-decoration:underline;}
+    @media(min-width:1280px) and (hover:hover) and (pointer:fine){
+      .account-strip{display:contents;}
+      .account-strip .account-xp,.account-strip .account-side{position:absolute;top:24px;max-width:min(360px,calc((100% - 820px)/2 - 48px));margin:0;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+      .account-strip .account-xp{left:24px;width:min(310px,calc((100% - 820px)/2 - 48px));}
+      .account-strip .account-side{right:24px;width:max-content;}
+      .account-strip .account-side:has(#ac-profile-hint[hidden]){padding:0;background:transparent;border:0;}
+      .account-strip #ac-profile-btn{justify-self:end;}
+      .account-strip #ac-profile-hint{max-width:100%;}
+    }
+    @media(max-width:480px){#ac-profile-hint{font-size:.68rem;}}
+
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
@@ -1221,8 +1238,8 @@
     <!-- FŐMENÜ -->
     <section id="menu-view">
       <div class="account-strip" aria-label="Játékos profil">
-        <div class="account-xp"><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small></div>
-        <div class="account-side"><button type="button" class="btn btn-primary" id="ac-profile-btn">Bejelentkezés</button><span class="account-sync" id="ac-sync" aria-live="polite">Helyi rekordok</span></div>
+        <div class="account-xp" id="ac-xp-panel" hidden><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small></div>
+        <div class="account-side"><button type="button" class="btn btn-primary" id="ac-profile-btn">Bejelentkezés</button><button type="button" id="ac-profile-hint" hidden>Kattints a profiladataid megtekintéséhez</button><span class="account-sync" id="ac-sync" aria-live="polite"></span></div>
       </div>
 
       <div class="hero">
@@ -5895,7 +5912,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
 </dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js"></script>
+<script src="./account.js?v=3"></script>
 
 </body>
 </html>
