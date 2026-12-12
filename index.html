@@ -31,6 +31,7 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #3b82f6;
+      --accent-2: #8b5cf6;
     }
 
     * {
@@ -64,7 +65,7 @@
       height: 96px;
       border-radius: 50%;
       margin: 0 auto 16px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -272,6 +273,8 @@
 
   <div class="toast" id="toast">Másolva a vágólapra!</div>
 
+  <script src="/projekt/account-config.js"></script>
+  <script src="/site-content.js?v=13"></script>
   <script>
     // ============================================================
     // Linkjeim
@@ -342,41 +345,38 @@
       }
     }
 
-    LINKS.forEach((item) => {
-      const a = document.createElement("a");
-      a.className = "link-card";
-
-      if (item.copyText) {
-        a.href = "javascript:void(0)";
-        a.setAttribute("role", "button");
-        a.addEventListener("click", async (e) => {
-          e.preventDefault();
-          const success = await copyToClipboard(item.copyText);
-          if (success) {
-            showToast(`Kimásolva: ${item.copyText}`);
-          } else {
-            showToast(`Másold ki kézzel: ${item.copyText}`);
-          }
-        });
-      } else {
-        a.href = item.url;
-        if (!item.url.startsWith("mailto:")) {
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
+    function renderHomeLinks(items) {
+      container.replaceChildren();
+      for (const item of items) {
+        if (item.enabled === false) continue;
+        const a = document.createElement('a'); a.className='link-card';
+        const copy = item.type === 'copy' || !!item.copyText;
+        const value = item.copyText || item.url || '';
+        if (copy) {
+          a.href='#'; a.setAttribute('role','button');
+          a.addEventListener('click',async e=>{e.preventDefault();const success=await copyToClipboard(value);showToast(success ? `Kimásolva: ${value}` : `Másold ki kézzel: ${value}`);});
+        } else {
+          const href=window.MandokiSite.safeUrl(value,true); if(!href) continue;
+          a.href=href; if (!href.startsWith('mailto:') && !href.startsWith('tel:')) {a.target='_blank';a.rel='noopener noreferrer';}
         }
+        const left=document.createElement('div'); left.className='link-left';
+        const icon=document.createElement('div');icon.className='link-icon';window.MandokiSite.icon(icon,item.icon);
+        const labels=document.createElement('div'); const title=document.createElement('div');title.className='link-title';title.textContent=item.title||'';labels.append(title);
+        if(item.subtitle){const sub=document.createElement('div');sub.className='link-subtitle';sub.textContent=item.subtitle;labels.append(sub);}
+        left.append(icon,labels); const arrow=document.createElement('i');arrow.className='fa-solid '+(copy?'fa-copy':'fa-arrow-up-right-from-square')+' arrow';a.append(left,arrow);container.append(a);
       }
-
-      a.innerHTML = `
-        <div class="link-left">
-          <div class="link-icon"><i class="${item.icon}"></i></div>
-          <div>
-            <div class="link-title">${item.title}</div>
-            ${item.subtitle ? `<div class="link-subtitle">${item.subtitle}</div>` : ""}
-          </div>
-        </div>
-        <i class="fa-solid ${item.copyText ? "fa-copy" : "fa-arrow-up-right-from-square"} arrow"></i>
-      `;
-      container.appendChild(a);
+    }
+    renderHomeLinks(LINKS);
+    window.MandokiSite.load('home').then(data=>{
+      if(!data)return;
+      const set=(sel,value)=>{const el=document.querySelector(sel);if(el&&typeof value==='string')el.textContent=value;};
+      set('h1',data.name);set('.bio',data.bio);set('footer > div:first-child',data.footer);set('.corner-btn',data.projectIcon);
+      if(typeof data.title==='string')document.title=data.title;
+      if(typeof data.description==='string')document.querySelector('meta[name=description]').content=data.description;
+      const holder=document.querySelector('.avatar');let avatar=holder.querySelector('img');const url=window.MandokiSite.safeUrl(data.avatar,false);if(url){if(!avatar){avatar=document.createElement('img');holder.replaceChildren(avatar);}avatar.onerror=()=>{avatar.remove();holder.textContent=String(data.name||'MA').split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();};avatar.src=url;avatar.alt=data.name||'';}
+      if(data.counter===false)document.getElementById('view-counter').style.display='none';
+      if(data.projectButton===false)document.querySelector('.corner-btn').style.display='none';
+      window.MandokiSite.colors(data);if(Array.isArray(data.links))renderHomeLinks(data.links);
     });
 
     // Közös, szerveren tárolt megtekintésszámláló.
