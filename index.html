@@ -246,6 +246,7 @@
   gtag('js', new Date());
 </script>
 <body>
+<button id="lang-switch" style="position:fixed;top:14px;right:14px;z-index:30;background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;cursor:pointer">HU / EN</button>
   <main class="container">
     <div class="avatar">
       <img src="profil.png" alt="Mándoki Attila" onerror="this.remove(); this.parentElement.textContent='MA';" />
@@ -348,9 +349,9 @@
 
     function renderHomeLinks(items) {
       container.replaceChildren();
-      for (const item of items) {
+      for (const [index,item] of items.entries()) {
         if (item.enabled === false) continue;
-        const a = document.createElement('a'); a.className='link-card';
+        const a = document.createElement('a'); a.className='link-card';a.dataset.homeLinkIndex=String(index);
         const copy = item.type === 'copy' || !!item.copyText;
         const value = item.copyText || item.url || '';
         if (copy) {
@@ -370,6 +371,7 @@
     renderHomeLinks(LINKS);
     window.MandokiSite.load('home').then(data=>{
       if(!data)return;
+      window.MandokiHomeDocument=data;
       const set=(sel,value)=>{const el=document.querySelector(sel);if(el&&typeof value==='string')el.textContent=value;};
       set('h1',data.name);set('.bio',data.bio);set('footer > div:first-child',data.footer);set('.corner-btn',data.projectIcon);
       if(typeof data.title==='string')document.title=data.title;
@@ -377,7 +379,7 @@
       const holder=document.querySelector('.avatar');let avatar=holder.querySelector('img');const url=window.MandokiSite.safeUrl(data.avatar,false);if(url){if(!avatar){avatar=document.createElement('img');holder.replaceChildren(avatar);}avatar.onerror=()=>{avatar.remove();holder.textContent=String(data.name||'MA').split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();};avatar.src=url;avatar.alt=data.name||'';}
       if(data.counter===false)document.getElementById('view-counter').style.display='none';
       if(data.projectButton===false)document.querySelector('.corner-btn').style.display='none';
-      window.MandokiSite.colors(data);if(Array.isArray(data.links))renderHomeLinks(data.links);
+      window.MandokiSite.colors(data);if(Array.isArray(data.links))renderHomeLinks(data.links);window.MandokiLanguage?.home(data);
     });
 
     // Közös, szerveren tárolt megtekintésszámláló.
@@ -422,5 +424,5 @@
       if (!document.hidden) updateViewCounter();
     });
   </script>
-</body>
+<script src="/projekt/v18-ui.js?v=18"></script></body>
 </html>
