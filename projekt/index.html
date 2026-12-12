@@ -1326,7 +1326,7 @@
   </script>
 <style>.game-card[hidden]{display:none!important}.game-card:disabled{opacity:.55;cursor:not-allowed;transform:none}.game-card[data-admin-disabled="true"] .arena-mobile-note{display:none!important}.game-card[data-admin-disabled="true"] .arena-desktop-desc{display:block!important}</style>
   <link rel="stylesheet" href="/site-theme.css?v=17" />
-</head>
+<style>.feedback-footer{text-align:center;margin:26px 0 8px;color:var(--muted);font-size:.8rem}.feedback-footer p{margin-top:7px}.v18-dialog{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:20px;width:min(440px,92vw);max-height:90dvh;margin:auto;overflow:auto}.v18-dialog::backdrop{background:#0009}.v18-dialog form,.pool-lobby{display:grid;gap:12px}.v18-dialog textarea,.v18-dialog select,.pool-row input:not([type=range]){background:var(--card);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:10px;width:100%;font:inherit;user-select:text;-webkit-user-select:text}.v18-dialog option{background:var(--bg);color:var(--text)}.pool-row{display:flex;align-items:center;gap:8px;margin:10px 0}.pool-row input{min-width:0;flex:1;accent-color:var(--accent)}#pool-canvas{width:100%;height:auto;aspect-ratio:9/5;touch-action:none}#pool-status,#pool-groups,#pool-net{color:var(--muted);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}#game-pool [hidden]{display:none!important}.pool-lobby h3{margin:0}.topbar{grid-template-columns:minmax(0,1fr) auto auto auto}.topbar #back-to-menu{grid-column:2;grid-row:1}.topbar #lang-switch{grid-column:3;grid-row:1;font-size:.75rem;padding:8px 10px}.topbar .theme-toggle{grid-column:4;grid-row:1}.topbar .brand{margin-right:auto}@media(max-width:580px){.topbar{grid-template-columns:minmax(0,1fr) auto auto}.topbar #lang-switch{grid-column:2}.topbar .theme-toggle{grid-column:3}.topbar #back-to-menu{grid-column:1;grid-row:2}}@media(max-width:640px){.topbar{gap:6px}.topbar #lang-switch{padding:7px}.v18-dialog{padding:14px}.pool-row{gap:5px}}</style></head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -1347,6 +1347,7 @@
       <button class="btn" id="back-to-menu" style="display:none;" onclick="openMenu()">
         <i class="fa-solid fa-arrow-left"></i> Főmenü
       </button>
+      <button type="button" class="btn" id="lang-switch" aria-label="Language">HU / EN</button>
       <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Sötét mód" aria-pressed="true" title="Világos mód bekapcsolása"><span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span></button>
     </div>
 
@@ -1409,9 +1410,16 @@
         <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">Neon Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
         <button class="game-card" type="button" onclick="openGame('slope')"><div class="game-icon"><i class="fa-solid fa-circle"></i></div><div class="game-name">Neon Slope</div><div class="game-desc">Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!</div></button>
         <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
-      </div>
+        <button class="game-card" type="button" onclick="openGame('pool')"><div class="game-icon"><i class="fa-solid fa-circle-dot"></i></div><div class="game-name">8 Ball Pool</div><div class="game-desc">Biliárdozz a gép ellen vagy egy ismerősöddel online, szobakóddal.</div></button>
+      </div><div class="feedback-footer"><button class="btn" id="feedback-open" data-i18n="feedback">Hibajelentés / ötlet</button><p id="feedback-hint"></p></div>
     </section>
 
+    <section class="game-view" id="game-pool">
+      <div class="game-header"><div class="game-title-group"><h2>8 Ball Pool</h2></div><button class="btn" id="pool-reset">Új játék</button></div>
+      <p class="controls-hint">Húzd az egeret vagy az ujjad a célzáshoz. Állítsd be az erőt, majd lökj. A fekete 8-as legyen az utolsó!</p>
+      <div id="pool-lobby" class="pool-lobby"><h3 data-i18n="poolMode">Válassz játékmódot</h3><div class="chess-mode-grid"><button class="chess-mode-card" id="pool-ai"><i class="fa-solid fa-robot"></i><strong data-i18n="ai">Gép ellen</strong></button><button class="chess-mode-card" id="pool-host"><i class="fa-solid fa-user-group"></i><strong data-i18n="createRoom">Szoba létrehozása</strong></button></div><div class="pool-row"><input id="pool-code" maxlength="6" placeholder="Szobakód / Room code" autocomplete="off"><button class="btn" id="pool-join" data-i18n="join">Csatlakozás</button></div><p id="pool-net" aria-live="polite"></p></div>
+      <div id="pool-play" hidden><p id="pool-status" aria-live="polite"></p><canvas id="pool-canvas" width="900" height="500" aria-label="Biliárdasztal"></canvas><div class="pool-row"><label for="pool-power" data-i18n="power">Erő</label><input id="pool-power" type="range" min="10" max="100" value="55"><button id="pool-shoot" class="btn btn-primary" data-i18n="shoot">Lökés</button></div><p id="pool-groups"></p></div>
+    </section>
     <!-- 1. 2048 -->
     <section class="game-view" id="game-g2048">
       <div class="game-header">
@@ -1762,6 +1770,7 @@
 
     function openMenu() {
       if(activeGame === "solitaire") solStopSession();
+      window.MandokiPool?.stop();
       activeGame = null;
       stopWpm();
       stopRunner();
@@ -1797,6 +1806,7 @@
       if (activeGame === "snakeio") stopSnakeIO();
       if (activeGame === "paperio") stopPaperIO();
       if (activeGame === "arena") stopArena();
+      if(activeGame==='pool')window.MandokiPool?.stop();
       activeGame = name;
       document.getElementById("menu-view").style.display = "none";
       document.getElementById("back-to-menu").style.display = "inline-flex";
@@ -1818,6 +1828,7 @@
       if (name === "runner") initRunner();
       if (name === "slope") initSlope();
       if (name === "arena") initArena();
+      if (name === "pool") window.MandokiPool?.init();
     }
 
     // ---------------- 1. 2048 ----------------
@@ -2888,7 +2899,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena" || activeGame==="pool") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -6495,9 +6506,46 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
 </dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=8"></script>
+<script src="./account.js?v=18"></script>
 <script src="/site-content.js?v=17"></script>
-<script src="/projekt/project-content.js?v=15"></script>
+<dialog id="feedback-dialog" class="v18-dialog"><form id="feedback-form"><h2 data-i18n="feedback">Hibajelentés / ötlet</h2><p data-i18n="feedbackPrivacy">Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label data-i18n="kind">Típus</label><select id="feedback-kind"><option value="bug" data-i18n="bug">Hibajelentés</option><option value="idea" data-i18n="idea">Ötlet</option></select><label data-i18n="game">Játék</label><select id="feedback-game"></select><label data-i18n="message">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="pool-row"><button type="submit" class="btn btn-primary" id="feedback-send" data-i18n="send">Küldés</button><button type="button" class="btn" id="feedback-close" data-i18n="close">Bezárás</button></div></form></dialog>
+<script src="/projekt/v18-ui.js?v=18"></script><script>
+(()=>{'use strict';
+const $=id=>document.getElementById('pool-'+id), c=$('canvas'), ctx=c.getContext('2d');
+const W=900,H=500,R=12,L=42,T=42,RR=W-L,B=H-T, pockets=[[L,T],[W/2,T],[RR,T],[L,B],[W/2,B],[RR,B]],colors=['#fff','#eab308','#2563eb','#ef4444','#9333ea','#f97316','#16a34a','#991b1b','#171717'];
+const tr=(hu,en)=>document.documentElement.lang==='en'?en:hu;
+let balls=[],turn=0,groups=[null,null],phase='lobby',mode='ai',local=0,angle=0,shot=null,winner=null,reason='',raf=0,prev=0,acc=0,epoch=0,peer=null,conn=null,botTimer=0,reported=false,networkTimer=0,drag=false;
+const ball=(n,x,y)=>({n,x,y,vx:0,vy:0,in:false});
+function rack(){balls=[ball(0,245,H/2)];const ns=[1,10,2,11,8,3,12,4,13,5,14,6,9,15,7];let k=0;for(let i=0;i<5;i++)for(let j=0;j<=i;j++)balls.push(ball(ns[k++],620+i*R*Math.sqrt(3),H/2+(j-i/2)*(2*R+.5)));turn=0;groups=[null,null];phase='aim';winner=null;reason='';shot=null;reported=false;angle=0;}
+const group=n=>n===0||n===8?null:n<8?'solid':'stripe';
+const remaining=g=>balls.filter(b=>!b.in&&group(b.n)===g).length;
+function ownTarget(b,p){return !b.in&&b.n!==0&&(groups[p]?(remaining(groups[p])===0?b.n===8:group(b.n)===groups[p]):b.n!==8);}
+function myTurn(){return phase==='aim'&&turn===local;}
+function stop(){epoch++;cancelAnimationFrame(raf);raf=0;clearTimeout(botTimer);clearTimeout(networkTimer);botTimer=0;const old=peer;peer=null;conn=null;if(old)try{old.destroy();}catch{}phase='lobby';drag=false;}
+function init(){stop();$('lobby').hidden=false;$('play').hidden=true;$('net').textContent='';$('code').value='';}
+function draw(){if(!balls.length)return;ctx.fillStyle='#192329';ctx.fillRect(0,0,W,H);ctx.fillStyle='#30413b';ctx.fillRect(15,15,W-30,H-30);ctx.fillStyle='#126648';ctx.fillRect(L,T,RR-L,B-T);ctx.strokeStyle='#ffffff25';ctx.lineWidth=2;ctx.strokeRect(L,T,RR-L,B-T);for(const [x,y] of pockets){ctx.fillStyle='#071214';ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fill();}for(let i=1;i<8;i++){ctx.fillStyle='#b9c9b5';ctx.fillRect(L+i*(RR-L)/8,25,4,4);ctx.fillRect(L+i*(RR-L)/8,B+13,4,4);}const q=balls[0];if(myTurn()&&!q.in){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.setLineDash([6,8]);ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(R+3,0);ctx.lineTo(250,0);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#d3b68a';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-R-12,0);ctx.lineTo(-150,0);ctx.stroke();ctx.restore();}for(const b of balls){if(b.in)continue;ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(2,4,R+2,R,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();ctx.fillStyle=b.n>8?'#fafafa':colors[b.n];ctx.fillRect(-R,-R,2*R,2*R);if(b.n>8){ctx.fillStyle=colors[b.n-8];ctx.fillRect(-R,-6,2*R,12);}const g=ctx.createRadialGradient(-4,-5,1,0,0,R);g.addColorStop(0,'#ffffff70');g.addColorStop(1,'#00000045');ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,2*R);if(b.n){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,6.6,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,0,0);}ctx.restore();}}
+function ui(){const t=i=>i===local?tr('Te','You'):mode==='ai'?tr('Gép','Bot'):tr('Ellenfél','Opponent');const g=x=>x==='solid'?tr('telik','solids'):x==='stripe'?tr('csíkosak','stripes'):tr('még nincs kiosztva','open table');$('status').textContent=phase==='ended'?(winner===local?tr('Gratulálok, nyertél!','Congratulations, you won!'):tr('Az ellenfél nyert.','Opponent wins.'))+(reason?' · '+reason:''):phase==='moving'?tr('A golyók gurulnak…','Balls rolling…'):t(turn)+tr(' következik',' to play');$('groups').textContent=`${t(0)}: ${g(groups[0])}${groups[0]?' ('+remaining(groups[0])+')':''} · ${t(1)}: ${g(groups[1])}${groups[1]?' ('+remaining(groups[1])+')':''}`;$('shoot').disabled=!myTurn();$('power').disabled=!myTurn();if(phase==='ended'&&!reported){reported=true; if(mode==='ai')window.gameAccountResult?.('pool',winner===local?1:0,winner===local,true); /* peer games are not trusted for XP */}}
+function respot(){const q=balls[0];q.in=false;q.vx=q.vy=0;for(let x=220;x<430;x+=28)for(let y=H/2-84;y<=H/2+84;y+=28){if(balls.every(b=>b===q||b.in||Math.hypot(x-b.x,y-b.y)>2*R+2)){q.x=x;q.y=y;return;}}q.x=100;q.y=100;}
+function begin(a,p){if(phase!=='aim'||!Number.isFinite(a)||!Number.isFinite(p)||p<10||p>100)return;const q=balls[0];shot={first:null,potted:[],scratch:false,rail:false,legal8:groups[turn]!==null&&remaining(groups[turn])===0,elapsed:0};q.vx=Math.cos(a)*p*10.8;q.vy=Math.sin(a)*p*10.8;phase='moving';ui();}
+function physics(dt){shot.elapsed+=dt;for(const b of balls){if(b.in)continue;b.x+=b.vx*dt;b.y+=b.vy*dt;const damp=Math.exp(-1.35*dt);b.vx*=damp;b.vy*=damp;if(Math.hypot(b.vx,b.vy)<5)b.vx=b.vy=0;if(pockets.some(([x,y])=>Math.hypot(b.x-x,b.y-y)<21)){b.in=true;b.vx=b.vy=0;if(b.n===0)shot.scratch=true;else shot.potted.push(b.n);continue;}if(b.x<L+R){b.x=L+R;b.vx=Math.abs(b.vx)*.82;shot.rail=true;}if(b.x>RR-R){b.x=RR-R;b.vx=-Math.abs(b.vx)*.82;shot.rail=true;}if(b.y<T+R){b.y=T+R;b.vy=Math.abs(b.vy)*.82;shot.rail=true;}if(b.y>B-R){b.y=B-R;b.vy=-Math.abs(b.vy)*.82;shot.rail=true;}}
+for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];if(a.in||b.in)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R)continue;if(d<.0001){dx=1;dy=0;d=1;}const nx=dx/d,ny=dy/d,over=(2*R-d)/2;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(v>0){const u=v*.97;a.vx-=u*nx;a.vy-=u*ny;b.vx+=u*nx;b.vy+=u*ny;if(a.n===0&&shot.first===null)shot.first=b.n;}}
+if(shot.elapsed>12||balls.every(b=>b.in||(!b.vx&&!b.vy)))finish();}
+function finish(){for(const b of balls)b.vx=b.vy=0;const p=turn,g=groups[p],first=shot.first;const foul=shot.scratch||first===null||(!shot.potted.length&&!shot.rail)||(g?(shot.legal8?first!==8:group(first)!==g):first===8);if(shot.potted.includes(8)){winner=shot.legal8&&!foul?p:1-p;phase='ended';reason=winner===p?tr('Szabályos 8-as','Legal 8-ball'):tr('Szabálytalan 8-as','Illegal 8-ball');}else{if(!foul&&!g){const n=shot.potted.find(n=>group(n));if(n){groups[p]=group(n);groups[1-p]=groups[p]==='solid'?'stripe':'solid';}}const keep=!foul&&shot.potted.some(n=>group(n)===groups[p]);if(foul)respot();if(!keep)turn=1-turn;phase='aim';}shot=null;ui();if(mode==='host')sendState();scheduleBot();}
+function obstruct(a,b,skip){return balls.some(o=>!o.in&&o!==a&&o!==b&&o!==skip&&o.n!==0&&(()=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)return false;const t=((o.x-a.x)*dx+(o.y-a.y)*dy)/l;return t>0&&t<1&&Math.hypot(o.x-a.x-t*dx,o.y-a.y-t*dy)<2*R+1;})());}
+function bot(){if(mode!=='ai'||turn!==1||phase!=='aim')return;const q=balls[0],choices=balls.filter(b=>ownTarget(b,1));let best=null;for(const b of choices)for(const [px,py] of pockets){const dx=px-b.x,dy=py-b.y,d=Math.hypot(dx,dy);if(d<1)continue;const ghost={x:b.x-dx/d*2*R,y:b.y-dy/d*2*R};if(ghost.x<L+R||ghost.x>RR-R||ghost.y<T+R||ghost.y>B-R)continue;const dist=Math.hypot(ghost.x-q.x,ghost.y-q.y),dot=((ghost.x-q.x)*dx+(ghost.y-q.y)*dy)/(Math.max(1,dist)*d);if(dot<.2||obstruct(q,ghost,b)||obstruct(b,{x:px,y:py},null))continue;const val=dist+d*.8+(1-dot)*220;if(!best||val<best.val)best={val,a:Math.atan2(ghost.y-q.y,ghost.x-q.x),p:Math.min(96,Math.max(38,(dist+d)/8+30))};}if(!best){const b=choices.sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0];if(!b)return;best={a:Math.atan2(b.y-q.y,b.x-q.x),p:70};}begin(best.a+(Math.random()-.5)*.045,best.p);}
+function scheduleBot(){clearTimeout(botTimer);if(mode==='ai'&&phase==='aim'&&turn===1)botTimer=setTimeout(bot,650);}
+function sendState(){if(conn?.open)try{conn.send({type:'state',balls,turn,groups,phase,winner,reason});}catch{disconnect();}}
+function loop(t){if(phase==='lobby')return;const dt=prev?Math.min(.075,(t-prev)/1000):0;prev=t;if(mode!=='guest'&&phase==='moving'){acc+=dt;while(acc>=1/180&&phase==='moving'){physics(1/180);acc-=1/180;}if(mode==='host'&&t-(loop.last||0)>45){loop.last=t;sendState();}}draw();raf=requestAnimationFrame(loop);}
+function play(m){mode=m;local=m==='guest'?1:0;rack();$('lobby').hidden=true;$('play').hidden=false;cancelAnimationFrame(raf);prev=acc=0;ui();raf=requestAnimationFrame(loop);}
+function disconnect(){if(phase==='lobby'){$('net').textContent=tr('A kapcsolat megszakadt. Próbáld újra.','Connection lost. Try again.');}else{phase='ended';winner=1-local;reason=tr('Kapcsolat megszakadt','Connection lost');ui();}clearTimeout(networkTimer);}
+const codeId=code=>'mandoki-pool-v18-'+code;
+function randomCode(){const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');}
+async function connect(host){const code=host?randomCode():$('code').value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){$('net').textContent=tr('Hat karakteres szobakód szükséges.','Enter a six-character room code.');return;}stop();const gen=epoch;$('net').textContent=tr('Kapcsolódás…','Connecting…');try{const Peer=await chessLoadPeer();if(gen!==epoch)return;peer=host?new Peer(codeId(code),{debug:1}):new Peer({debug:1});networkTimer=setTimeout(()=>{if(gen===epoch&&phase==='lobby'){stop();$('net').textContent=tr('Kapcsolódási időtúllépés.','Connection timed out.');}},30000);peer.on('error',e=>{if(gen!==epoch)return;stop();$('lobby').hidden=false;$('play').hidden=true;$('net').textContent=tr('Kapcsolódási hiba: ','Connection error: ')+String(e.type||'');});const bind=co=>{if(gen!==epoch){co.close();return;}if(conn){co.close();return;}conn=co;co.on('open',()=>{if(gen!==epoch)return;clearTimeout(networkTimer);play(host?'host':'guest');if(host)sendState();else{phase='moving';ui();}});co.on('data',m=>{if(gen!==epoch||!m||typeof m!=='object')return;if(host){if(m.type==='shoot'&&phase==='aim'&&turn===1){begin(m.angle,m.power);sendState();}}else if(m.type==='state'&&Array.isArray(m.balls)&&m.balls.length===16&&m.balls.every(b=>b&&Number.isInteger(b.n)&&b.n>=0&&b.n<=15&&Number.isFinite(b.x)&&Number.isFinite(b.y))&&[0,1].includes(m.turn)&&['aim','moving','ended'].includes(m.phase)&&Array.isArray(m.groups)&&m.groups.length===2){balls=m.balls;turn=m.turn;groups=m.groups;phase=m.phase;winner=m.winner;reason=String(m.reason||'').slice(0,100);ui();}});co.on('close',()=>{if(gen===epoch)disconnect();});co.on('error',()=>{if(gen===epoch)disconnect();});};peer.on('open',()=>{if(gen!==epoch)return;if(host){clearTimeout(networkTimer);$('net').textContent=tr('Szobakód: ','Room code: ')+code+tr(' · Várakozás a másik játékosra…',' · Waiting for opponent…');}else bind(peer.connect(codeId(code),{reliable:true,serialization:'json'}));});if(host)peer.on('connection',bind);}catch(e){if(gen===epoch){stop();$('net').textContent=String(e.message||e);}}}
+$('ai').onclick=()=>{stop();play('ai');};$('host').onclick=()=>connect(true);$('join').onclick=()=>connect(false);$('reset').onclick=init;
+function aim(e){if(!myTurn())return;const r=c.getBoundingClientRect(),q=balls[0];angle=Math.atan2((e.clientY-r.top)*H/r.height-q.y,(e.clientX-r.left)*W/r.width-q.x);draw();}c.addEventListener('pointerdown',e=>{if(!myTurn())return;drag=true;c.setPointerCapture(e.pointerId);aim(e);});c.addEventListener('pointermove',e=>{if(drag||e.pointerType==='mouse')aim(e);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>drag=false);
+$('shoot').onclick=()=>{if(!myTurn())return;const p=Number($('power').value);if(mode==='guest'){if(conn?.open){conn.send({type:'shoot',angle,power:p});phase='moving';ui();}}else{begin(angle,p);if(mode==='host')sendState();}};window.addEventListener('mandoki-language',()=>{if(phase!=='lobby')ui();});window.MandokiPool={init,stop};
+})();
+</script><script src="/projekt/project-content.js?v=18"></script>
 
 </body>
 </html>
