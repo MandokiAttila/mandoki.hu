@@ -672,6 +672,13 @@
     .solitaire-status { margin-top: 12px; color: #c1d3c8; font-size: .82rem; line-height: 1.5; text-align: center; }
     .sol-flight { position: fixed !important; z-index: 99999 !important; pointer-events: none; }
     .sol-flight-target { opacity: 0; }
+    #game-solitaire .solitaire-wrap { position:relative; }
+    #sol-win-overlay { background:rgba(12,27,22,.86);color:#fff;border-radius:inherit;gap:8px; }
+    #sol-win-overlay .overlay-badge { background:linear-gradient(135deg,#059669,#10b981); }
+    #sol-win-overlay .overlay-desc { color:#d5e8dc; }
+    #sol-win-overlay .btn-primary { color:#17362e; }
+    #game-solitaire.sol-auto-running .solitaire-board { pointer-events:none; }
+    @media(max-width:520px){#sol-win-overlay{padding:10px;gap:6px}#sol-win-overlay .overlay-badge{width:36px;height:36px;font-size:1rem}#sol-win-overlay .overlay-title{font-size:1.05rem}#sol-win-overlay .overlay-desc{font-size:.77rem}}
     @media (max-width: 520px) {
       #game-solitaire .solitaire-wrap { width: 100%; }
       #game-solitaire .game-title-group { gap: 5px; }
@@ -1565,7 +1572,7 @@
       <div class="game-header">
         <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span><span class="stat-pill">Játékidő: <span id="sol-time">00:00</span></span><span class="stat-pill">Kivitel: <span id="sol-finish-time">—</span></span></div>
         <div class="game-subcontrols" style="margin-top:0">
-          <button class="btn" onclick="solUndoStock()">Visszavétel</button>
+          <button class="btn" id="sol-undo" onclick="solUndoStock()">Visszavétel</button>
           <button class="btn btn-primary" onclick="initSolitaire()">Új játék</button>
         </div>
       </div>
@@ -1584,6 +1591,12 @@
           <div class="solitaire-row" id="sol-tableau">
             <div class="solitaire-column" data-column="0"></div><div class="solitaire-column" data-column="1"></div><div class="solitaire-column" data-column="2"></div><div class="solitaire-column" data-column="3"></div><div class="solitaire-column" data-column="4"></div><div class="solitaire-column" data-column="5"></div><div class="solitaire-column" data-column="6"></div>
           </div>
+        </div>
+        <div class="board-overlay" id="sol-win-overlay" role="dialog" aria-modal="true" aria-labelledby="sol-win-title">
+          <div class="overlay-badge win"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
+          <h3 class="overlay-title" id="sol-win-title">Gratulálok, kivitted!</h3>
+          <p class="overlay-desc" id="sol-win-details"></p>
+          <button class="btn btn-primary" type="button" onclick="initSolitaire()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Új játék</button>
         </div>
       </div>
       <div class="solitaire-status" id="sol-status">Rakd az ászokat az alapokra, és építs csökkenő sorrendű, váltakozó színű sorokat!</div>
@@ -1745,6 +1758,7 @@
     updateArenaAvailability();
 
     function openMenu() {
+      if(activeGame === "solitaire") solStopSession();
       activeGame = null;
       stopWpm();
       stopRunner();
@@ -1772,6 +1786,7 @@
     function openGame(name) {
       if (name === 'arena' && mobileGameView.matches) return;
       if (mobileGameView.matches) window.scrollTo(0, 0);
+      if (activeGame === "solitaire") solStopSession();
       if (activeGame === "wpm") stopWpm();
       if (activeGame === "runner") stopRunner();
       if (activeGame === "slope") stopSlope();
@@ -2547,6 +2562,66 @@
     const solSuits=["♠","♥","♦","♣"], solRanks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     let solStock=[],solWaste=[],solFoundations=[[],[],[],[]],solTableau=Array.from({length:7},()=>[]),solSelected=null,solMoves=0,solHistory=[];
     let solStartedAt=0,solElapsed=0,solClock=null,solFinished=false;
+    let solAutoQueue=null,solAutoTimer=null,solBusy=false,solEpoch=0,solAnimation=null;
+    function solLocked(){return solFinished||solBusy||solAutoQueue!==null;}
+    function solRefreshControls(){
+      document.getElementById("sol-undo").disabled=solLocked();
+      document.getElementById("game-solitaire").classList.toggle("sol-auto-running",solAutoQueue!==null||solBusy||solFinished);
+    }
+    function solStopSession(){
+      solEpoch++;clearTimeout(solAutoTimer);solAutoTimer=null;solAutoQueue=null;solBusy=false;
+      if(solAnimation){solAnimation.cancel();solAnimation=null;}
+      document.querySelectorAll(".sol-flight").forEach(n=>n.remove());
+      document.querySelectorAll("#game-solitaire .sol-flight-target").forEach(n=>n.classList.remove("sol-flight-target"));
+      if(solClock){clearInterval(solClock);solClock=null;}
+      solRefreshControls();
+    }
+    // Prove the entire remaining sequence on copies before changing any cards.
+    // Auto-finish only if every tableau card is exposed and no stock draw is needed.
+    function solPlanFinish(){
+      if(solStock.length||solTableau.some(p=>p.some(c=>!c.up)))return null;
+      const columns=solTableau.map(p=>p.slice()),waste=solWaste.slice(),ranks=solFoundations.map(p=>p.length),plan=[];
+      while(ranks.some(n=>n!==13)){
+        let source=-2,card=null;
+        for(let i=0;i<columns.length;i++){
+          const c=columns[i].at(-1);
+          if(c&&c.rank===ranks[c.suit]+1){source=i;card=c;break;}
+        }
+        if(!card){const c=waste.at(-1);if(c&&c.rank===ranks[c.suit]+1){source=-1;card=c;}}
+        if(!card)return null;
+        const pile=source<0?waste:columns[source];pile.pop();ranks[card.suit]++;
+        plan.push({source,index:pile.length,suit:card.suit,rank:card.rank});
+        if(plan.length>52)return null;
+      }
+      return plan;
+    }
+    function solAfterRender(){
+      if(activeGame!=="solitaire"||solBusy)return;
+      if(solFoundations.every(p=>p.length===13)){
+        solAutoQueue=null;solStopClock();solRefreshControls();
+        const time=solFormatTime(solElapsed);
+        document.getElementById("sol-status").textContent="Gratulálok, megnyerted a játékot! A kivitel ideje: "+time;
+        document.getElementById("sol-win-details").textContent=`Játékidő: ${time} · Lépések: ${solMoves}`;
+        document.getElementById("sol-win-overlay").classList.add("active");
+        return;
+      }
+      if(solFinished)return;
+      if(solAutoQueue===null){const plan=solPlanFinish();if(!plan||!plan.length){solRefreshControls();return;}solAutoQueue=plan;solSelected=null;}
+      solRefreshControls();
+      document.getElementById("sol-status").textContent="Automatikus befejezés…";
+      if(solAutoTimer!==null)return;
+      const epoch=solEpoch;
+      solAutoTimer=setTimeout(()=>{
+        solAutoTimer=null;
+        if(epoch!==solEpoch||activeGame!=="solitaire"||solBusy||!solAutoQueue)return;
+        const step=solAutoQueue.shift();
+        const pile=step&&(step.source<0?solWaste:solTableau[step.source]);
+        const card=pile?.at(-1);
+        if(!step||!card||card.suit!==step.suit||card.rank!==step.rank||card.rank!==solFoundations[card.suit].length+1){solAutoQueue=null;solSelected=null;solRefreshControls();document.getElementById("sol-status").textContent="Folytasd a játékot!";return;}
+        solSelected=step.source<0?{source:"waste",index:pile.length-1}:{source:"tableau",index:step.source+":"+(pile.length-1)};
+        solMoveToFoundation(step.suit,true);
+      },90);
+    }
     function solFormatTime(ms){
       const total=Math.floor(ms/1000),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
       return h>0?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
@@ -2620,8 +2695,10 @@
         animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
       });
     }
-    function solUndoStock(){if(!solHistory.length)return;solAnimateUndo(solHistory.pop());}
+    function solUndoStock(){if(solLocked()||!solHistory.length)return;solAnimateUndo(solHistory.pop());}
     function initSolitaire(){
+      solStopSession();
+      document.getElementById("sol-win-overlay").classList.remove("active");
       const deck=[];for(let suit=0;suit<4;suit++)for(let rank=1;rank<=13;rank++)deck.push({suit,rank,up:false});
       for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
       solStock=[];solWaste=[];solFoundations=[[],[],[],[]];solTableau=Array.from({length:7},()=>[]);solSelected=null;solMoves=0;solHistory=[];
@@ -2669,7 +2746,7 @@
       el.draggable=true;
       if(solSelected&&solSelected.source===source&&solSelected.index===index)el.classList.add("selected");
       el.addEventListener("click",e=>{e.stopPropagation();solSelect(source,index);});
-      el.addEventListener("dragstart",e=>{solSelected={source,index};e.dataTransfer.setData("text/plain","solitaire-card");e.dataTransfer.effectAllowed="move";});
+      el.addEventListener("dragstart",e=>{if(solLocked()){e.preventDefault();return;}solSelected={source,index};e.dataTransfer.setData("text/plain","solitaire-card");e.dataTransfer.effectAllowed="move";});
       return el;
     }
     function solMakeBack(){
@@ -2699,11 +2776,11 @@
         });
         el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();solMoveToColumn(i);};el.onclick=()=>solMoveToColumn(i);
       });
-      const won=solFoundations.every(p=>p.length===13);
-      if(won)solStopClock();
-      document.getElementById("sol-status").textContent=won?"Gratulálok, megnyerted a játékot! A kivitel ideje: "+solFormatTime(solElapsed):"Váltakozó színű sorokat építs csökkenő sorrendben.";
+      document.getElementById("sol-status").textContent=solAutoQueue!==null?"Automatikus befejezés…":"Váltakozó színű sorokat építs csökkenő sorrendben.";
+      solAfterRender();
     }
     function solSelect(source,index){
+      if(solLocked())return;
       if(source==="tableau"){
         const [c,j]=index.split(":").map(Number);if(!solTableau[c][j].up)return;
         if(solSelected&&solSelected.source===source&&solSelected.index===index){solSelected=null;solRender();return;}
@@ -2720,24 +2797,26 @@
       return null;
     }
     function solFlySelectedTo(targetSelector, mutate){
-      const source=solSelectedElement();
-      if(!source){mutate();solRender();return;}
+      const epoch=solEpoch,source=solSelectedElement();
+      solBusy=true;solRefreshControls();
+      const finish=()=>{if(epoch!==solEpoch)return;solAnimation=null;solBusy=false;solRefreshControls();solAfterRender();};
+      if(!source){mutate();solRender();finish();return;}
       const a=source.getBoundingClientRect();
       const ghost=source.cloneNode(true);ghost.classList.remove("selected");ghost.classList.add("sol-flight");
       Object.assign(ghost.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",zIndex:"99999"});
       (document.querySelector("#game-solitaire.expanded-game") || document.body).appendChild(ghost);
       mutate();solRender();
       const target=document.querySelector(targetSelector);
-      if(!target){ghost.remove();return;}
+      if(!target||typeof ghost.animate!=="function"){ghost.remove();finish();return;}
       const b=target.getBoundingClientRect();target.classList.add("sol-flight-target");
       const dx=b.left-a.left,dy=b.top-a.top;
       const animation=ghost.animate([
         {transform:"translate(0,0) rotate(0deg) scale(1)"},
         {transform:`translate(${dx*.55}px,${dy*.55-28}px) rotate(8deg) scale(1.06)`,offset:.58},
         {transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(1)`}
-      ],{duration:560,easing:"cubic-bezier(.22,.78,.2,1)"});
-      animation.onfinish=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
-      animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");};
+      ],{duration:solAutoQueue!==null?300:560,easing:"cubic-bezier(.22,.78,.2,1)"});
+      solAnimation=animation;
+      animation.onfinish=animation.oncancel=()=>{ghost.remove();target.classList.remove("sol-flight-target");finish();};
     }
 
     function solAutoMoveSelected(){
@@ -2777,15 +2856,15 @@
       return null;
     }
     function solMoveToColumn(target){
-      if(!solSelected)return;
+      if(solLocked()||!solSelected)return;
       const moving=solPeekSelected();if(!moving||!moving.length)return;
       const dest=solTableau[target],first=moving[0],top=dest[dest.length-1];
       if((!top&&first.rank===13)||(top&&top.up&&solIsRed(top)!==solIsRed(first)&&top.rank===first.rank+1)){
         const targetSelector=`#sol-tableau [data-column="${target}"] .sol-card:last-child`;solSave(solCaptureMoveMeta(targetSelector));solFlySelectedTo(targetSelector,()=>{const cards=solTakeSelected();solTableau[target].push(...cards);solMoves++;});
       }else if(solSelected.source==="tableau"&&Number(solSelected.index.split(":")[0])===target){solSelected=null;solRender();}
     }
-    function solMoveToFoundation(target){
-      if(!solSelected)return;
+    function solMoveToFoundation(target,automatic=false){
+      if((!automatic&&solLocked())||solBusy||solFinished||!solSelected)return;
       const moving=solPeekSelected();if(!moving||moving.length!==1)return;
       const card=moving[0],pile=solFoundations[target],top=pile[pile.length-1];
       if(card.rank===(top?top.rank+1:1)&&card.suit===target){
@@ -2793,6 +2872,7 @@
       }
     }
     function solDrawStock(){
+      if(solLocked())return;
       if(solStock.length){
         const card=solStock[solStock.length-1];solSave({cardIds:[solCardId(card)],undoTargetSelector:"#sol-stock"});
         solStock.pop();card.up=true;solWaste.push(card);solMoves++;
