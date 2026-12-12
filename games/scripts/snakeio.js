@@ -3,6 +3,10 @@
   'use strict';
   const $=id=>document.getElementById('sio-'+id), canvas=$('canvas'), ctx=canvas.getContext('2d');
   const KEY='games_snakeio_best', SIZE=2800, TAU=2*Math.PI, STEP=1/60, COLORS=['#60a5fa','#a78bfa','#2dd4bf','#f59e0b','#f472b6','#818cf8','#38bdf8','#fb7185'];
+  const PLAYER_START_MASS=8, BOT_MIN_MASS=20, PLAYER_BOOST_SPEED=245, BOT_BOOST_SPEED=225, BOOST_DRAIN=6;
+  const minMass=s=>s===player?PLAYER_START_MASS:BOT_MIN_MASS;
+  const canBoost=s=>s.mass>minMass(s);
+  const moveSpeed=(s,fast=s.boost)=>(fast&&canBoost(s)?(s===player?PLAYER_BOOST_SPEED:BOT_BOOST_SPEED):128)-Math.min(26,s.mass*.05);
   const NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse','Cosmo','Nexus','Spark','Drift','Zen','Flux','Iris'];
   let phase='ready', raf=0,last=0,acc=0, clock=0, snakes=[], food=[], player=null, peak=0,best=0,camX=SIZE/2,camY=SIZE/2,zoom=1,aim=null,pointer=null,boostTouch=false, nextHud=0, serial=0;
   const keys=new Set();
@@ -11,7 +15,7 @@
   const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
   function pellet(x=random(30,SIZE-30),y=random(30,SIZE-30),value=1,color=COLORS[Math.floor(Math.random()*COLORS.length)]){food.push({x:clamp(x,12,SIZE-12),y:clamp(y,12,SIZE-12),value,color});}
   function makeSnake(isPlayer=false,slot=0){
-    const mass=isPlayer?20:Math.round(random(15,slot%4===0?250:slot%4===1?120:70));
+    const mass=isPlayer?PLAYER_START_MASS:Math.round(random(15,slot%4===0?250:slot%4===1?120:70));
     const a=random(-Math.PI,Math.PI), len=clamp(60+mass*2.7,70,1000);let x,y;
     for(let i=0;i<80;i++){x=random(220,SIZE-220);y=random(220,SIZE-220);if(snakes.every(s=>!s.alive||s.body.every(p=>Math.hypot(x-p.x,y-p.y)>145)))break;}
     if(isPlayer){x=SIZE/2;y=SIZE/2;}
@@ -25,7 +29,7 @@
   function start(){build();phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
   function pause(){if(phase!=='playing')return;stop();phase='paused';panel('Szünet','Folytasd a játékot, amikor szeretnéd.','Folytatás');}
   function resume(){if(phase!=='paused')return;phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
-  function hud(){const sorted=snakes.filter(s=>s.alive).sort((a,b)=>b.mass-a.mass);$('score').textContent=Math.floor(player.mass);$('best').textContent=best;$('rank').textContent=player.alive?`${sorted.indexOf(player)+1}/${sorted.length}`:'–';const root=$('leaders');root.replaceChildren();sorted.slice(0,5).forEach((s,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${s.name} · ${Math.floor(s.mass)}`;if(s===player)li.className='sio-me';root.append(li);});$('boost').disabled=player.mass<=20;}
+  function hud(){const sorted=snakes.filter(s=>s.alive).sort((a,b)=>b.mass-a.mass);$('score').textContent=Math.floor(player.mass);$('best').textContent=best;$('rank').textContent=player.alive?`${sorted.indexOf(player)+1}/${sorted.length}`:'–';const root=$('leaders');root.replaceChildren();sorted.slice(0,5).forEach((s,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${s.name} · ${Math.floor(s.mass)}`;if(s===player)li.className='sio-me';root.append(li);});$('boost').disabled=!canBoost(player);}
   function die(s,reason){if(!s.alive)return;s.alive=false;for(let i=0;i<s.body.length;i+=3){const p=s.body[i];pellet(p.x+random(-7,7),p.y+random(-7,7),3,s.color);}if(s===player){stop();phase='ended';const score=Math.floor(peak);best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=score>best;gameAccountResult(KEY,score);if(record){best=score;gameRecordSet(KEY,String(best));}hud();panel(record?'Új rekord!':'Játék vége',`${reason} Legnagyobb méreted: ${score}.`,'Új játék');}else s.respawn=clock+random(1.5,4);}
   // A bot predicts its own turning arc and the movement of nearby heads.
   function steer(s){
@@ -47,7 +51,7 @@
     // Stronger bots choose an interception point beside and ahead of a rival, not its head.
     let hunt=null,huntQuality=-Infinity;
     if(skill>.56&&s.mass>30){for(const {o,rr} of foes){const d=dist(s,o);if(d<rr+24||d>430||o.mass>s.mass*2.7&&s.style!==1)continue;
-      const v=(o.boost&&o.mass>20?225:128)-Math.min(26,o.mass*.05);
+      const v=moveSpeed(o);
       const lead=clamp(d/200,.35,1.35)*v+rr*2.0;
       const side=Math.sign((s.x-o.x)*-Math.sin(o.a)+(s.y-o.y)*Math.cos(o.a))||1;
       const tx=o.x+Math.cos(o.a)*lead-Math.sin(o.a)*side*rr*.65,ty=o.y+Math.sin(o.a)*lead+Math.cos(o.a)*side*rr*.65;
@@ -62,13 +66,13 @@
     const horizon=.63+skill*.49, steps=9, dt=horizon/steps;
     for(const target of headings){for(const fast of (s.mass>34&&skill>.57?[false,true]:[false])){
       let x=s.x,y=s.y,a=s.a, risk=0, fatal=false;
-      const speed=(fast?225:128)-Math.min(26,s.mass*.05);
+      const speed=moveSpeed(s,fast);
       for(let k=1;k<=steps;k++){
         a+=clamp(delta(a,target),-turn*dt,turn*dt);x+=Math.cos(a)*speed*dt;y+=Math.sin(a)*speed*dt;
         const edge=Math.min(x,y,SIZE-x,SIZE-y)-r;
         if(edge<4){fatal=true;risk+=400+(4-edge)*8;}else if(edge<55)risk+=(55-edge)*.75;
         for(const p of nearby){const dx=x-p.x,dy=y-p.y,margin=p.rr+18;if(Math.abs(dx)>margin||Math.abs(dy)>margin)continue;const clearance=Math.hypot(dx,dy)-p.rr;if(clearance<1){fatal=true;risk+=280;}else if(clearance<18)risk+=(18-clearance)*2.1;}
-        for(const {o,rr} of foes){const v=(o.boost&&o.mass>20?225:128)-Math.min(26,o.mass*.05),t=k*dt;
+        for(const {o,rr} of foes){const v=moveSpeed(o),t=k*dt;
           const ox=o.x+Math.cos(o.a)*v*t,oy=o.y+Math.sin(o.a)*v*t;
           const clearance=Math.hypot(x-ox,y-oy)-rr;if(clearance<4){fatal=true;risk+=320;}else if(clearance<25)risk+=(25-clearance)*1.6;
         }
@@ -79,11 +83,14 @@
     }}
     s.target=choice;s.boost=useBoost&&max>25;
   }
-  function controls(){const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy)player.target=Math.atan2(dy,dx);else if(aim!==null)player.target=aim;player.boost=(boostTouch||keys.has(' '))&&player.mass>20;}
-  function move(s,dt){s.grace=Math.max(0,s.grace-dt);const turn=s===player?4.6:2.5+s.skill*2; s.a+=clamp(delta(s.a,s.target),-turn*dt,turn*dt);const speed=(s.boost&&s.mass>20?225:128)-Math.min(26,s.mass*.05);s.x+=Math.cos(s.a)*speed*dt;s.y+=Math.sin(s.a)*speed*dt;
+  function controls(){const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy)player.target=Math.atan2(dy,dx);else if(aim!==null)player.target=aim;player.boost=(boostTouch||keys.has(' '))&&canBoost(player);}
+  function move(s,dt){s.grace=Math.max(0,s.grace-dt);const turn=s===player?4.6:2.5+s.skill*2; s.a+=clamp(delta(s.a,s.target),-turn*dt,turn*dt);const speed=moveSpeed(s);s.x+=Math.cos(s.a)*speed*dt;s.y+=Math.sin(s.a)*speed*dt;
     const head={x:s.x,y:s.y};if(dist(head,s.body[0])>=7)s.body.unshift(head);
+    const boosting=s.boost&&canBoost(s);
+    if(boosting){s.mass=Math.max(minMass(s),s.mass-dt*BOOST_DRAIN);s.trail+=dt;}
     const maxPts=Math.ceil(length(s)/7);if(s.body.length>maxPts)s.body.length=maxPts;
-    if(s.boost&&s.mass>20){s.mass=Math.max(20,s.mass-dt*6);s.trail+=dt;if(s.trail>.3){const p=s.body[s.body.length-1];pellet(p.x,p.y,1,s.color);s.trail=0;}}
+    if(boosting&&s.trail>.3){const p=s.body[s.body.length-1];pellet(p.x,p.y,1,s.color);s.trail=0;}
+    if(!canBoost(s)){s.boost=false;s.trail=0;}
   }
   function update(dt){clock+=dt;controls();for(let i=0;i<snakes.length;i++){let s=snakes[i];if(!s.alive){if(s!==player&&clock>=s.respawn)snakes[i]=makeSnake(false,s.slot);continue;}if(s!==player)steer(s);move(s,dt);}
     for(const s of snakes){if(!s.alive)continue;const r=radius(s);if(s.x<r||s.x>SIZE-r||s.y<r||s.y>SIZE-r){die(s,'Elérted az aréna szélét!');if(s===player)return;continue;}
