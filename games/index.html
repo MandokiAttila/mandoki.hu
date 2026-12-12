@@ -1133,7 +1133,7 @@
     #game-wpm.expanded-game .wpm-stage {width:min(100%,920px);}
     @media(max-width:640px) {.wpm-stage{gap:10px;padding:12px;} .wpm-word-window{height:calc(4 * 1.65em + 3 * 4px + 22px);min-height:0;padding:10px;gap:4px 8px;} .wpm-option{gap:4px;} .wpm-option .btn{padding:7px 8px;} }
   
-    /* Neon Runner – önálló, perspektivikus arcade pálya */
+    /* City Runner – önálló, perspektivikus arcade pálya */
     .runner-stage {position:relative;width:min(100%,520px);aspect-ratio:4/5;max-width:100%;margin:auto;isolation:isolate;border-radius:16px;overflow:hidden;background:#506a83;touch-action:none;}
     .runner-stage canvas {width:100%;height:100%;border:0;border-radius:inherit;touch-action:none;}
     .runner-stage .board-overlay {background:rgba(30,43,51,.84);padding:12px;gap:8px;}
@@ -1433,7 +1433,7 @@
         <button class="game-card" onclick="openGame('blast')"><div class="game-icon"><i class="fa-solid fa-table-cells-large"></i></div><div class="game-name">Block Blast</div><div class="game-desc">Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!</div></button>
         <button class="game-card" onclick="openGame('21')"><div class="game-icon">21</div><div class="game-name">21 – Kártyapárbaj</div><div class="game-desc">Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!</div></button>
         <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
-        <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">Neon Runner</div><div class="game-desc">Száguldj a háromsávos futurisztikus pályán, kerüld ki az akadályokat, és gyűjts minél több érmét!</div></button>
+        <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">City Runner</div><div class="game-desc">Száguldj a város háromsávos utcáin! Ugorj, csússz és válts sávot az egyre gyorsabb, kiszámíthatatlan akadálysorok között.</div></button>
         <button class="game-card" type="button" onclick="openGame('slope')"><div class="game-icon"><i class="fa-solid fa-circle"></i></div><div class="game-name">Neon Slope</div><div class="game-desc">Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!</div></button>
         <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
       </div>
@@ -1707,12 +1707,12 @@
 
     <section class="game-view" id="game-runner">
       <div class="game-header">
-        <div class="game-title-group"><h2>Neon Runner</h2><span class="stat-pill">Pont: <span id="runner-score">0</span></span><span class="stat-pill">Érmék: <span id="runner-coins">0</span></span><span class="stat-pill">Rekord: <span id="runner-best">0</span></span></div>
+        <div class="game-title-group"><h2>City Runner</h2><span class="stat-pill">Pont: <span id="runner-score">0</span></span><span class="stat-pill">Érmék: <span id="runner-coins">0</span></span><span class="stat-pill">Rekord: <span id="runner-best">0</span></span><span class="stat-pill">Tempó: <span id="runner-speed">1,0×</span></span></div>
         <button class="btn btn-primary" type="button" onclick="initRunner()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
       </div>
-      <p class="controls-hint">Nyilak / WASD: sávváltás, ugrás és csúszás. Mobilon húzd az ujjad a megfelelő irányba, vagy használd a gombokat.</p>
-      <div class="runner-stage"><canvas id="runner-canvas" width="480" height="600" aria-label="Neon Runner játéktér"></canvas>
-        <div class="board-overlay active" id="runner-overlay"><div class="overlay-badge" id="runner-badge"><i class="fa-solid fa-person-running"></i></div><h3 class="overlay-title" id="runner-title">Neon Runner</h3><p class="overlay-desc" id="runner-description">Három sáv, végtelen pálya. Gyűjts érméket és kerüld ki az akadályokat!</p><button class="btn btn-primary" type="button" id="runner-start">Indítás</button></div>
+      <p class="controls-hint">← → / A D: sávváltás · ↑ / W / SPACE: ugrás · ↓ / S: csúszás vagy gyors leérkezés. Tartsd nyomva a fel/le gombot az ismétléshez. Mobilon húzd az ujjad vagy használd a gombokat.</p>
+      <div class="runner-stage"><canvas id="runner-canvas" width="480" height="600" aria-label="City Runner játéktér"></canvas>
+        <div class="board-overlay active" id="runner-overlay"><div class="overlay-badge" id="runner-badge"><i class="fa-solid fa-person-running"></i></div><h3 class="overlay-title" id="runner-title">City Runner</h3><p class="overlay-desc" id="runner-description">Három sáv, egyre gyorsabb tempó. Ugorj, csússz, válts sávot – néha csak egyetlen jó út marad!</p><button class="btn btn-primary" type="button" id="runner-start">Indítás</button></div>
       </div>
       <div class="runner-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-runner="left" aria-label="Balra">←</button><button class="btn" type="button" data-runner="up" aria-label="Ugrás">↑ Ugrás</button><button class="btn" type="button" data-runner="down" aria-label="Csúszás">↓</button><button class="btn" type="button" data-runner="right" aria-label="Jobbra">→</button></div>
     </section>
@@ -1869,7 +1869,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v=21.1';script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -2273,7 +2273,7 @@ https://github.com/LexLuengas/chessnut-pieces
 <dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=22.2"></script>
+<script src="./account.js?v=23"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=21.1"></script>
 

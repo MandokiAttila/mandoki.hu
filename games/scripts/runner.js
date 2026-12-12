@@ -1,8 +1,8 @@
 
 (() => {
   const canvas=document.getElementById('runner-canvas'), ctx=canvas.getContext('2d');
-  const el=id=>document.getElementById('runner-'+id), W=480,H=600,FAR=150, SLIDE_TIME=.65, SLIDE_RECOVERY=.85, GRAVITY=800, JUMP_VELOCITY=380, DIVE_VELOCITY=560;
-  let raf=0,last=0, running=false, lane=0, pos=0, air=0, verticalVelocity=0, dive=false, crouchBlend=0, slide=0, slideCooldown=0, distance=0, coins=0, score=0, best=0, speed=24, next=0, objects=[], gesture=null, nextLane=0, cameraLane=0, runPhase=0, lastPattern="", patternRun=0;
+  const el=id=>document.getElementById('runner-'+id), W=480,H=600,FAR=150, SLIDE_TIME=.58, GRAVITY=1150, JUMP_VELOCITY=425, DIVE_VELOCITY=780, JUMP_BUFFER=.22;
+  let raf=0,last=0, running=false, lane=0, pos=0, air=0, verticalVelocity=0, dive=false, crouchBlend=0, slide=0, jumpBuffer=0, distance=0, coins=0, score=0, best=0, speed=29, next=0, objects=[], gesture=null, nextLane=0, cameraLane=0, runPhase=0, lastPattern="", patternRun=0, lastSafeAction="free", heldVertical=null, heldKeys=new Map(), crashedKind="";
   try {best=Math.max(0,Number(gameRecordGet('games_runner_best'))||0);}catch{}
   const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   // Pinhole camera: all props, road markings and the player use the same world coordinates.
@@ -73,14 +73,14 @@
     ellipse(x,y,w*.55,9*s,'#18262d55');
     if(o.kind==='slide'){
       rect(x-w/2,y-h,8*s,h,'#667579',2*s);rect(x+w/2-8*s,y-h,8*s,h,'#667579',2*s);
-      rect(x-w/2,y-h,w,h*.36,'#557e87',4*s);
-      rect(x-w/2+6*s,y-h+5*s,w-12*s,4*s,'#a8c0bd',1*s);
+      rect(x-w/2,y-h,w,h*.36,'#ae4b36',4*s);
+      rect(x-w/2+6*s,y-h+5*s,w-12*s,4*s,'#f2c578',1*s);
       for(let i=0;i<3;i++){const xx=x-w*.27+i*w*.27;poly([[xx-5*s,y-h+13*s],[xx+5*s,y-h+13*s],[xx,y-h+20*s]],'#e4e6d9');}return;
     }
     const low=o.kind==='jump';
     poly([[x-w/2,y-h],[x-w/2+12*s,y-h-12*s],[x+w/2+12*s,y-h-12*s],[x+w/2,y-h]],low?'#d8b27e':'#8c9ea4');
     poly([[x+w/2,y-h],[x+w/2+12*s,y-h-12*s],[x+w/2+12*s,y-12*s],[x+w/2,y]],low?'#99704c':'#435964');
-    rect(x-w/2,y-h,w,h,low?'#bb8754':'#647e8b',3*s);
+    rect(x-w/2,y-h,w,h,low?'#c48a39':'#647e8b',3*s);
     if(low){for(let i=0;i<3;i++)rect(x-w*.37+i*w*.27,y-h*.72,w*.15,h*.25,'#ead5aa',1*s);}
     else{rect(x-w*.37,y-h*.86,w*.74,h*.25,'#a6babf',3*s);rect(x-2*s,y-h*.86,4*s,h*.25,'#647e8b');rect(x-w*.34,y-h*.19,13*s,8*s,'#e0cba5',2*s);rect(x+w*.34-13*s,y-h*.19,13*s,8*s,'#e0cba5',2*s);}
   }
@@ -91,7 +91,7 @@
     const phase=runPhase,bob=grounded?Math.abs(Math.sin(phase))*4:0;
     ellipse(x,y+3,23*(1-air/300),6,'#23383f60');
     ctx.save();ctx.translate(x,y-air-bob);ctx.rotate(clamp(lane-pos,-1,1)*.12);
-    const crouch=1-.44*crouchBlend;ctx.scale(1,crouch);
+    const crouch=1-.57*crouchBlend;ctx.scale(1,crouch);
     function leg(side,ph,color){
       const swing=grounded?Math.sin(ph):airborne?side*.55:0;
       const lift=grounded?Math.max(0,Math.cos(ph))*12:airborne?9:0;
@@ -110,57 +110,97 @@
     for(const o of sorted)if(o.z>=0&&o.z<=FAR){ctx.save();ctx.globalAlpha=clamp((FAR-o.z)/14,0,1);obstacle(o);ctx.restore();}
     player();for(const o of sorted)if(o.z<0&&o.z>-8)obstacle(o);
   }
-  function hud(){el('score').textContent=score;el('coins').textContent=coins;el('best').textContent=best;const b=document.querySelector('[data-runner=down]');b.disabled=running&&(slideCooldown>0||slide>0||dive);b.setAttribute('aria-label',b.disabled?'Csúszás nem elérhető':'Csúszás');}
+  function hud(){el('score').textContent=score;el('coins').textContent=coins;el('best').textContent=best;const v=el('speed');if(v)v.textContent=(speed/29).toFixed(1).replace('.',',')+'×';}
+  // Rows have a guaranteed reachable route, not necessarily a free lane.
+  // At higher speeds, two blocked lanes force a jump or slide in the third.
+  const difficulty=()=>clamp(distance/1100,0,1);
   function spawn(z){
-    // At least one clear route, with no forced two-lane leap between rows.
-    const lanes=[-1,0,1];
+    const lanes=[-1,0,1], d=difficulty();
     const safe=pick(lanes.filter(l=>Math.abs(l-nextLane)<=1));nextLane=safe;
-    const other=lanes.filter(l=>l!==safe);
-    const patterns=['single','double','stagger','mixed','coins'];
-    const weights=distance<100?['single','single','double','mixed','coins']:['single','double','double','stagger','mixed','mixed','coins'];
-    let pattern=pick(weights);
-    if(pattern===lastPattern&&patternRun>=2)pattern=pick(patterns.filter(v=>v!==lastPattern));
+    const other=lanes.filter(l=>l!==safe), r=Math.random();
+    let pattern=r<.22-d*.15?'single':r<.47-d*.16?'mixed':r<.72-d*.15?'forced':r<.88?'choice':'zigzag';
+    if(pattern===lastPattern&&patternRun>=2)pattern=pick(['mixed','forced','choice','zigzag'].filter(v=>v!==lastPattern));
     patternRun=pattern===lastPattern?patternRun+1:1;lastPattern=pattern;
     const kind=()=>pick(['wall','jump','slide']);
     const add=(l,depth,type)=>objects.push({l,z:depth,kind:type,checked:false});
-    if(pattern==='single')add(pick(other),z,kind());
-    if(pattern==='double'){const k=kind();for(const l of other)add(l,z,k);}
-    if(pattern==='mixed'){const k=kind();add(other[0],z,k);add(other[1],z,pick(['wall','jump','slide'].filter(v=>v!==k)));}
-    if(pattern==='stagger'){const first=pick(other);add(first,z,kind());add(other.find(l=>l!==first),z+rand(5,9),kind());}
-    if(pattern==='coins'||Math.random()<.82){
-      const count=pattern==='coins'?Math.floor(rand(4,7)):Math.floor(rand(1,5));
-      const step=pattern==='coins'?4:4.5;
-      for(let i=0;i<count;i++)add(safe,z+(pattern==='coins'?-5:2)+i*step,'coin');
-    }
+    let safeAction='free';
+    const challenge=()=>lastSafeAction==='jump'&&Math.random()<.70?'slide':lastSafeAction==='slide'&&Math.random()<.70?'jump':pick(['jump','slide']);
+    if(pattern==='single'){add(pick(other),z,kind());}
+    else if(pattern==='mixed'){const k=kind();add(other[0],z,k);add(other[1],z,pick(['wall','jump','slide'].filter(v=>v!==k)));}
+    else if(pattern==='forced'){safeAction=challenge();add(safe,z,safeAction);for(const l of other)add(l,z,'wall');}
+    else if(pattern==='choice'){safeAction=challenge();add(safe,z,safeAction);add(other[0],z,safeAction==='jump'?'slide':'jump');add(other[1],z,'wall');}
+    else {add(other[0],z,kind());add(other[1],z,kind());if(Math.random()<.72){safeAction=challenge();add(safe,z,safeAction);}}
+    lastSafeAction=safeAction;
+    // Coins can suggest the route but never sit inside a solid obstacle.
+    if(Math.random()<.72){const count=Math.floor(rand(2,5));for(let i=0;i<count;i++)add(safe,z-5-i*3.1,'coin');}
+    return {safe,safeAction,pattern};
   }
-  function spawnGap(){return Math.max(32,speed*rand(1.05,2.1)+rand(0,7));}
-  function beginSlide(){dive=false;air=0;verticalVelocity=0;slide=SLIDE_TIME;slideCooldown=SLIDE_TIME+SLIDE_RECOVERY;}
+  // Spacing scales with speed: enough time for a lane change plus a vertical move.
+  function spawnGap(){const d=difficulty();return speed*rand(1.13-.31*d,1.67-.40*d);}
+  function beginSlide(){dive=false;air=0;verticalVelocity=0;slide=SLIDE_TIME;jumpBuffer=0;}
+  function beginJump(){slide=0;dive=false;verticalVelocity=JUMP_VELOCITY;jumpBuffer=0;}
   function updateMotion(dt){
-    slideCooldown=Math.max(0,slideCooldown-dt);
+    jumpBuffer=Math.max(0,jumpBuffer-dt);
     slide=Math.max(0,slide-dt);
     if(air>0||verticalVelocity>0){
       air+=verticalVelocity*dt-.5*GRAVITY*dt*dt;verticalVelocity-=GRAVITY*dt;
-      if(air<=0&&verticalVelocity<=0){air=0;verticalVelocity=0;if(dive)beginSlide();}
-    }
-    const target=slide>0?1:dive?.38:0;
-    crouchBlend+=(target-crouchBlend)*(1-Math.exp(-dt*20));
+      if(air<=0&&verticalVelocity<=0){air=0;verticalVelocity=0;if(jumpBuffer>0||heldVertical==='up')beginJump();else if(dive)beginSlide();}
+    }else if(slide===0){if(heldVertical==='down')beginSlide();else if(jumpBuffer>0||heldVertical==='up')beginJump();}
+    const target=slide>0?1:dive?.62:0;
+    crouchBlend+=(target-crouchBlend)*(1-Math.exp(-dt*30));
   }
-  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;gesture=null;}
-  function finish(){stop();gameAccountResult("games_runner_best",score);const record=score>best;if(record){best=score;try{gameRecordSet('games_runner_best',String(best));}catch{}}hud();el('title').textContent=record?'Új rekord!':'Játék vége!';el('description').textContent=`Pontszám: ${score} · Érmék: ${coins}.`;el('badge').className='overlay-badge '+(record?'win':'over');el('badge').innerHTML=record?'<i class="fa-solid fa-trophy"></i>':'<i class="fa-solid fa-person-running"></i>';el('start').textContent='Új játék';el('overlay').classList.add('active');}
-  function frame(now){if(!running||activeGame!=='runner'){stop();return;}const dt=last?Math.min(.045,(now-last)/1000):0;last=now;speed=Math.min(53,24+distance*.013);const step=dt*speed;distance+=step;next-=step;pos+=(lane-pos)*(1-Math.exp(-dt*13));cameraLane+=(pos*.18-cameraLane)*(1-Math.exp(-dt*5));runPhase+=dt*(8+speed*.10);updateMotion(dt);for(const o of objects)o.z-=step;
+  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;gesture=null;heldKeys.clear();heldVertical=null;jumpBuffer=0;}
+  function finish(){stop();gameAccountResult("games_runner_best",score);const record=score>best;if(record){best=score;try{gameRecordSet('games_runner_best',String(best));}catch{}}hud();el('title').textContent=record?'Új rekord!':'Játék vége!';el('description').textContent=`Pontszám: ${score} · Érmék: ${coins}. ${crashedKind==='jump'?'Ugorj át az alacsony akadályon!':crashedKind==='slide'?'Csússz át a felső akadály alatt!':'Válts sávot a jármű előtt!'}`;el('badge').className='overlay-badge '+(record?'win':'over');el('badge').innerHTML=record?'<i class="fa-solid fa-trophy"></i>':'<i class="fa-solid fa-person-running"></i>';el('start').textContent='Új játék';el('overlay').classList.add('active');}
+  function frame(now){
+    if(!running||activeGame!=='runner'){stop();return;}
+    const dt=last?Math.min(.045,(now-last)/1000):0;last=now;
+    speed=Math.min(68,29+distance*.031);const step=dt*speed;distance+=step;next-=step;
+    pos+=(lane-pos)*(1-Math.exp(-dt*19));cameraLane+=(pos*.18-cameraLane)*(1-Math.exp(-dt*7));runPhase+=dt*(8+speed*.10);updateMotion(dt);
+    for(const o of objects)o.z-=step;
     if(next<=0){spawn(FAR-6+next);next+=spawnGap();}
-    for(const o of objects){if(o.checked||o.z>3)continue;o.checked=true;if(Math.abs(o.l-pos)>.48)continue;if(o.kind==='coin'){coins++;o.z=-100;continue;}const airborne=air>31.5;if((o.kind==='jump'&&airborne)||(o.kind==='slide'&&slide>0))continue;score=Math.floor(distance)+coins*10;render();finish();return;}
+    for(const o of objects){
+      if(o.checked||o.z>2.6)continue;o.checked=true;
+      if(Math.abs(o.l-pos)>.46)continue;
+      if(o.kind==='coin'){coins++;o.z=-100;continue;}
+      if((o.kind==='jump'&&air>32)||(o.kind==='slide'&&slide>0))continue;
+      crashedKind=o.kind;score=Math.floor(distance)+coins*10;render();finish();return;
+    }
     objects=objects.filter(o=>o.z>-9);score=Math.floor(distance)+coins*10;hud();render();raf=requestAnimationFrame(frame);
   }
-  function init(){stop();best=gameRecordGet("games_runner_best");lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=slideCooldown=distance=coins=score=0;dive=false;speed=24;objects=[];nextLane=0;lastPattern="";patternRun=0;const first=rand(53,76),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();el('title').textContent='Neon Runner';el('description').textContent='Három sáv, végtelen pálya. Kerüld ki az akadályokat és gyűjts érméket!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');}
+  function init(){
+    stop();best=Number(gameRecordGet('games_runner_best'))||0;lane=pos=cameraLane=runPhase=air=verticalVelocity=crouchBlend=slide=jumpBuffer=distance=coins=score=0;dive=false;speed=29;objects=[];nextLane=0;lastPattern='';patternRun=0;lastSafeAction='free';crashedKind='';
+    const first=rand(45,53),second=first+spawnGap();spawn(first);spawn(second);next=second+spawnGap()-(FAR-6);hud();render();
+    el('title').textContent='City Runner';el('description').textContent='Három sáv, egyre gyorsabb tempó. Ugorj, csússz, válts sávot – néha csak egyetlen jó út marad!';el('badge').className='overlay-badge';el('badge').innerHTML='<i class="fa-solid fa-person-running"></i>';el('start').textContent='Indítás';el('overlay').classList.add('active');
+  }
   function start(){init();el('overlay').classList.remove('active');running=true;hud();raf=requestAnimationFrame(frame);}
-  function action(dir){if(!running)return;if(dir==='left')lane=Math.max(-1,lane-1);if(dir==='right')lane=Math.min(1,lane+1);if(dir==='up'&&air===0&&verticalVelocity===0){slide=0;dive=false;verticalVelocity=JUMP_VELOCITY;}if(dir==='down'&&slide===0&&slideCooldown===0&&!dive){if(air>0||verticalVelocity>0){if(air<=0){beginSlide();}else{dive=true;verticalVelocity=-Math.max(DIVE_VELOCITY,Math.abs(verticalVelocity));}}else beginSlide();}}
+  function action(dir){
+    if(!running)return;
+    if(dir==='left')lane=Math.max(-1,lane-1);
+    else if(dir==='right')lane=Math.min(1,lane+1);
+    else if(dir==='up'){
+      if(air<=0&&verticalVelocity===0)beginJump();
+      else jumpBuffer=JUMP_BUFFER;
+    }else if(dir==='down'){
+      jumpBuffer=0;
+      if(air>0){dive=true;verticalVelocity=-Math.max(DIVE_VELOCITY,Math.abs(verticalVelocity));}
+      else beginSlide();
+    }
+  }
   window.initRunner=init;window.stopRunner=stop;el('start').addEventListener('click',start);
   document.querySelectorAll('[data-runner]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.runner)));
-  window.addEventListener('keydown',e=>{if(activeGame!=='runner'||e.altKey||e.ctrlKey||e.metaKey)return;const dir=({arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',' ':'up',arrowdown:'down',s:'down'})[e.key.toLowerCase()];if(!dir)return;e.preventDefault();if(e.repeat)return;if(!running){if(dir==='up')start();return;}action(dir);});
+  const direction=key=>({arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',' ':'up',arrowdown:'down',s:'down'})[key.toLowerCase()];
+  window.addEventListener('keydown',e=>{
+    if(activeGame!=='runner'||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+    const dir=direction(e.key);if(!dir)return;e.preventDefault();if(e.repeat)return;
+    if(!running){if(dir==='up')start();return;}
+    if(dir==='up'||dir==='down'){heldKeys.set(e.code,dir);heldVertical=dir;}
+    action(dir);
+  });
+  window.addEventListener('keyup',e=>{if(heldKeys.delete(e.code))heldVertical=Array.from(heldKeys.values()).pop()||null;});
+  window.addEventListener('blur',()=>{heldKeys.clear();heldVertical=null;jumpBuffer=0;});
   canvas.addEventListener('pointerdown',e=>{if(!running||!e.isPrimary)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch{}});
   canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;action(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));});
-  canvas.addEventListener('pointercancel',()=>gesture=null);document.addEventListener('visibilitychange',()=>{last=0;});
+  canvas.addEventListener('pointercancel',()=>gesture=null);document.addEventListener('visibilitychange',()=>{last=0;heldKeys.clear();heldVertical=null;jumpBuffer=0;});
   function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);render();}
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
   hud();render();
