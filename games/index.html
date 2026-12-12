@@ -1319,6 +1319,61 @@
     #game-paperio.expanded-game .paperio-stage{width:100%;max-width:none;height:100%;aspect-ratio:auto;min-height:0}
     @media(max-width:640px),(pointer:coarse){#game-paperio.active:not(.expanded-game){display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 60px);min-height:min-content}#game-paperio.active:not(.expanded-game)>*{flex-shrink:0;margin:0}#game-paperio.active:not(.expanded-game) .play-space{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;justify-items:center;container-type:size;flex:1 0 0;min-height:180px;width:100%}#game-paperio .paperio-stage{width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0}#game-paperio .pio-controls{display:flex}#game-paperio .sio-leader{font-size:.64rem;top:6px;right:6px;padding:5px 7px}#game-paperio .board-overlay{padding:10px;gap:6px}}
 
+
+    .nj-stage {position:relative;width:min(100%,400px);aspect-ratio:2/3;margin:auto;isolation:isolate;border-radius:16px;overflow:hidden;background:#111528;touch-action:none;}
+    .nj-stage canvas {display:block;width:100%;height:100%;border:0;border-radius:inherit;touch-action:none;}
+    .nj-stage .board-overlay {background:rgba(12,18,37,.79);backdrop-filter:blur(3px);padding:12px;gap:8px;}
+    .nj-stage .overlay-desc {color:#dae4f6;}
+    .nj-legend {display:flex;flex-wrap:wrap;justify-content:center;gap:7px 14px;font-size:.78rem;color:var(--muted);margin:7px 0;}
+    .nj-legend span {display:inline-flex;align-items:center;gap:5px;} .nj-legend i {width:12px;height:7px;background:var(--nj-color);border-radius:3px;box-shadow:0 0 7px var(--nj-color);}
+    .nj-controls {display:none;justify-content:center;gap:10px;margin-top:8px;}
+    .nj-controls .btn {flex:1;max-width:185px;justify-content:center;min-height:44px;touch-action:none;}
+    .nj-controls .held {background:var(--accent);color:white;}
+    /* V25.1: only Neon Jump occupies a scroll-free, viewport-sized game screen. */
+    html:has(#game-neonjump.active),body:has(#game-neonjump.active) {height:100%;overflow:hidden;overscroll-behavior:none;}
+    body:has(#game-neonjump.active) {height:100dvh;min-height:0;padding:8px;}
+    .app:has(#game-neonjump.active) {height:100%;min-height:0;display:flex;flex-direction:column;gap:8px;}
+    .app:has(#game-neonjump.active) .topbar {flex:none;margin:0;gap:6px;}
+    .app:has(#game-neonjump.active) .corner-btn {display:none;}
+    #game-neonjump.active {display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:auto;gap:6px;padding:10px;overflow:hidden;overscroll-behavior:none;}
+    #game-neonjump.active.expanded-game {height:100dvh;min-height:0;padding:clamp(6px,1.5vmin,16px);}
+    #game-neonjump.active > * {flex:none;margin:0;}
+    #game-neonjump .game-header {gap:6px;margin:0;}
+    #game-neonjump .game-header .btn {padding:6px 10px;min-height:32px;font-size:.8rem;}
+    #game-neonjump .controls-hint {font-size:.77rem;line-height:1.3;margin:0;}
+    #game-neonjump .nj-legend {margin:0;gap:4px 12px;}
+    #game-neonjump .play-space {display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;justify-items:center;container-type:size;flex:1 1 0;min-height:0;min-width:0;width:100%;}
+    #game-neonjump .nj-stage {width:min(100cqw,66.6667cqh,540px);max-width:100%;margin:0;}
+    #game-neonjump .nj-stage .board-overlay {padding:6px;gap:5px;overflow:hidden;}
+    #game-neonjump .nj-stage .overlay-badge {width:34px;height:34px;font-size:1rem;}
+    #game-neonjump .nj-stage .overlay-title {font-size:clamp(.9rem,4cqw,1.2rem);}
+    #game-neonjump .nj-stage .overlay-desc {font-size:clamp(.68rem,2.7cqw,.86rem);line-height:1.25;}
+    #game-neonjump .nj-stage .board-overlay .btn {padding:7px 12px;font-size:.8rem;}
+    .nj-legend .nj-boost-icon {height:13px;width:18px;background:#52d9ff;color:#073353;display:inline-grid;place-items:center;font-style:normal;font-weight:900;line-height:1;}
+    .nj-legend .nj-danger-icon {background:transparent;box-shadow:none;width:auto;height:auto;color:#ff527c;font-style:normal;line-height:1;}
+    @media(max-width:640px),(pointer:coarse){
+      .nj-controls {display:flex;} .nj-legend {font-size:.72rem;gap:4px 10px;}
+      #game-neonjump .game-title-group {gap:5px;}
+      #game-neonjump .game-title-group h2 {flex-basis:auto;font-size:1.05rem;}
+      #game-neonjump .game-screen-button {margin-left:0;}
+      #game-neonjump .nj-controls .btn {min-height:40px;padding:6px 10px;}
+    }
+    @media(max-height:650px){
+      #game-neonjump .controls-hint {font-size:.7rem;}
+      #game-neonjump .nj-stage .overlay-badge {display:none;}
+      #game-neonjump .nj-legend {font-size:.69rem;}
+    }
+    @media(max-height:540px) and (min-width:520px){
+      .app:has(#game-neonjump.active) .topbar .brand {display:none;}
+      .app:has(#game-neonjump.active) .topbar {display:flex;justify-content:space-between;}
+      #game-neonjump.active {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);align-content:start;}
+      #game-neonjump .game-header {grid-area:1/1;align-self:start;}
+      #game-neonjump .controls-hint {grid-area:2/1;}
+      #game-neonjump .nj-legend {grid-area:3/1;}
+      #game-neonjump .nj-controls {grid-area:4/1;align-self:start;}
+      #game-neonjump .play-space {grid-area:1/2/5/3;height:100%;}
+    }
+
 </style>
   <script>
 
@@ -1435,6 +1490,7 @@
         <button class="game-card" onclick="openGame('wpm')"><div class="game-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div><div class="game-name">WPM – Gépelési teszt</div><div class="game-desc">Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!</div></button>
         <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">City Runner</div><div class="game-desc">Száguldj a város háromsávos utcáin! Ugorj, csússz és válts sávot az egyre gyorsabb, kiszámíthatatlan akadálysorok között.</div></button>
         <button class="game-card" type="button" onclick="openGame('slope')"><div class="game-icon"><i class="fa-solid fa-circle"></i></div><div class="game-name">Neon Slope</div><div class="game-desc">Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!</div></button>
+        <button class="game-card" type="button" onclick="openGame('neonjump')"><div class="game-icon"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div><div class="game-name">Neon Jump</div><div class="game-desc">Ugrálj egyre magasabbra a kiszámíthatatlan neonplatformokon! Kerüld a pirosakat, használd a kék rugókat, és döntsd meg a rekordodat!</div></button>
         <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
       </div>
       <div class="feedback-footer"><button class="btn" type="button" id="feedback-open" disabled>Hibajelentés / ötlet</button><p id="feedback-hint">A visszajelzéshez jelentkezz be.</p></div>
@@ -1731,6 +1787,13 @@
       <div class="pio-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-pio-dir="2" aria-label="Balra">←</button><button class="btn" type="button" data-pio-dir="3" aria-label="Fel">↑</button><button class="btn" type="button" data-pio-dir="1" aria-label="Le">↓</button><button class="btn" type="button" data-pio-dir="0" aria-label="Jobbra">→</button></div>
     </section>
 
+    <section class="game-view" id="game-neonjump">
+      <div class="game-header"><div class="game-title-group"><h2>Neon Jump</h2><span class="stat-pill">Pont: <span id="nj-score">0</span></span><span class="stat-pill">Rekord: <span id="nj-best">0</span></span><span class="stat-pill">Szint: <span id="nj-level">1</span></span></div><button class="btn btn-primary" type="button" id="nj-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="nj-pause">Szünet</button></div>
+      <p class="controls-hint">← → / A D: irányítás · SPACE / P: indítás vagy szünet. Automatikus ugrás. Mobilon tartsd nyomva a bal/jobb gombot vagy érintsd meg a játéktér megfelelő felét.</p>
+      <div class="nj-legend" aria-label="Platformtípusok"><span><i style="--nj-color:#5be5a1"></i> Tartós</span><span><i style="--nj-color:#fbbf55"></i> Egyszeri</span><span><i class="nj-danger-icon" aria-hidden="true">▲</i> Tüskés – veszélyes</span><span><i class="nj-boost-icon" style="--nj-color:#52d9ff" aria-hidden="true">+</i> Szuperugrás – biztonságos</span></div>
+      <div class="nj-stage"><canvas id="nj-canvas" width="400" height="600" aria-label="Neon Jump játéktér"></canvas><div class="board-overlay active" id="nj-overlay"><div class="overlay-badge"><i class="fa-solid fa-arrow-up"></i></div><h3 class="overlay-title" id="nj-title">Neon Jump</h3><p class="overlay-desc" id="nj-description">Ugrálj egyre magasabbra!</p><button class="btn btn-primary" type="button" id="nj-start">Indítás</button></div></div>
+      <div class="nj-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-nj-dir="-1" aria-label="Balra">← Balra</button><button class="btn" type="button" data-nj-dir="1" aria-label="Jobbra">Jobbra →</button></div>
+    </section>
     <section class="game-view" id="game-slope">
       <div class="game-header">
         <div class="game-title-group"><h2>Neon Slope</h2><span class="stat-pill">Pont: <span id="slope-score">0</span></span><span class="stat-pill">Rekord: <span id="slope-best">0</span></span><span class="stat-pill">Sebesség: <span id="slope-speed">54</span> km/h</span></div>
@@ -1807,6 +1870,7 @@ try {
       if (typeof stopWpm === 'function') stopWpm();
       if (typeof stopRunner === 'function') stopRunner();
       if (typeof stopSlope === 'function') stopSlope();
+      if (typeof stopNeonJump === 'function') stopNeonJump();
       if (typeof stopSnakeIO === 'function') stopSnakeIO();
       if (typeof stopPaperIO === 'function') stopPaperIO();
       if (typeof stopArena === 'function') stopArena();
@@ -1830,11 +1894,12 @@ try {
     function activateGame(name) {
       if (window.MandokiGames?.blocked(name)) return;
       if (name === 'arena' && mobileGameView.matches) return;
-      if (mobileGameView.matches) window.scrollTo(0, 0);
+      if (name === "neonjump" || mobileGameView.matches) window.scrollTo(0, 0);
       if (activeGame === "solitaire") solStopSession();
       if (activeGame === "wpm") stopWpm();
       if (activeGame === "runner") stopRunner();
       if (activeGame === "slope") stopSlope();
+      if (activeGame === "neonjump") stopNeonJump();
       if (activeGame === "snakeio") stopSnakeIO();
       if (activeGame === "paperio") stopPaperIO();
       if (activeGame === "arena") stopArena();
@@ -1858,18 +1923,19 @@ try {
       if (name === "wpm") initWpm(false);
       if (name === "runner") initRunner();
       if (name === "slope") initSlope();
+      if (name === "neonjump") initNeonJump();
       if (name === "arena") initArena();
     }
 
 
 /* On-demand loading; a game is loaded only once per page session. */
 let gameLoadEpoch=0;
-const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],snakeio:['snakeio'],paperio:['paperio']};
+const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],snakeio:['snakeio'],paperio:['paperio']};
 const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -1888,7 +1954,7 @@ async function openGame(name){
 }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -2191,7 +2257,7 @@ https://github.com/LexLuengas/chessnut-pieces
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.snakeio-stage,.paperio-stage,.arena-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -2273,7 +2339,7 @@ https://github.com/LexLuengas/chessnut-pieces
 <dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=23"></script>
+<script src="./account.js?v=25"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=21.1"></script>
 
