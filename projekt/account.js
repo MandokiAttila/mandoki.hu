@@ -1,4 +1,4 @@
-
+/* Mandoki account module: no server secrets, no email addresses in leaderboard. */
 (() => {
   const $ = id => document.getElementById('ac-'+id);
   let db, user=null, profile=null, records={}, mode='login', pendingEmail='', busy=false, loading=false, flushing=false, epoch=0;
@@ -11,6 +11,7 @@
   function writeQueue(id,q){try{store.setItem(queueKey(id),JSON.stringify(q));return true;}catch{return false;}}
   function showStatus(s){$('status').textContent=s;}
   function updateHeader(){
+    window.dispatchEvent(new CustomEvent('mandoki-auth',{detail:{signedIn:!!user&&!recovery}}));
     const xp=Number(profile?.xp)||0;
     // Each level costs 100 + 50*(level-1). Closed form + exact adjustment.
     let n=Math.max(0,Math.floor((-75+Math.sqrt(5625+100*xp))/50));
@@ -28,7 +29,7 @@
   }
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
-    const names={projekt_2048_best:'2048',projekt_snake_best:'Klasszikus Snake',projekt_snakeio_best:'Snake.io',projekt_paperio_best:'Paper.io',projekt_blast_best:'Block Blast',projekt_runner_best:'Neon Runner',projekt_slope_best:'Neon Slope',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
+    const names={pool:'8 Ball Pool',projekt_2048_best:'2048',projekt_snake_best:'Klasszikus Snake',projekt_snakeio_best:'Snake.io',projekt_paperio_best:'Paper.io',projekt_blast_best:'Block Blast',projekt_runner_best:'Neon Runner',projekt_slope_best:'Neon Slope',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
     for(const [k,v] of Object.entries(records).sort()){
       const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('projekt_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${k==='projekt_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':v}`;root.append(p);
     }
@@ -134,6 +135,7 @@
   $('rank-opt').onchange=()=>run(async()=>{if(!user||!profile)return;check(await db.rpc('set_game_rank',{p_visible:$('rank-opt').checked}));await refresh(user.id);});
   $('leaderboard').onclick=()=>run(async()=>{const rows=check(await db.rpc('game_leaderboard'));const root=$('rank-list');root.replaceChildren();rows.forEach((r,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${r.nickname} — ${r.xp} XP`;root.append(li);});if(!rows.length)root.textContent='Még nincs nyilvános résztvevő.';});
   window.addEventListener('online',()=>void flush());window.addEventListener('focus',()=>void flush());setInterval(()=>{if(user&&!document.hidden)void flush();},30000);
+  window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
   updateHeader();
   const config=window.GAME_ACCOUNT_CONFIG||{};
   if(!window.supabase||!config.url||!config.key||config.url.includes('PROJECT-REF')||config.key.includes('REPLACE_ME'))return;
