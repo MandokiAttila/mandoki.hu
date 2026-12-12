@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;};
-const versionLabel=document.querySelector('header .brand small');if(versionLabel)versionLabel.textContent='Központi weboldalkezelés · V22';
+const versionLabel=document.querySelector('header .brand small');if(versionLabel)versionLabel.textContent='Központi weboldalkezelés · V22.1';
 const cfg=window.GAME_ACCOUNT_CONFIG, fixedEmail=String(window.MANDOKI_ADMIN_CONFIG?.email||'').trim();
 const v=$('view');let db,active=false,tab='overview',docs={},dirty=new Set(),busy=false,viewEpoch=0,offset=0,search='';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -39,10 +39,32 @@ async function popularity(epoch){
  }catch(e){if(epoch===viewEpoch)section.append(E('p','muted','A népszerűségi adatok nem érhetők el: '+fail(e)));}
 }
 async function overview(epoch){heading('Áttekintés','Éles adatbázis-statisztikák, nem példaadatok.');const data=await rpc('site_admin_stats');if(epoch!==viewEpoch)return;const grid=E('div','stats');for(const [k,l] of [['accounts','Regisztrált fiókok'],['profiles','Játékosprofilok'],['active_today','Ma befejezett játékot játszott'],['games','Befejezett játékok'],['wins','Győzelmek'],['records','Mentett rekordok']]){const e=E('div','stat');e.append(E('small','',l),E('strong','',Number(data[k]||0).toLocaleString('hu-HU')));grid.append(e);}v.append(grid);try{const bytes=Number(await rpc('site_admin_db_size'));if(epoch!==viewEpoch)return;const box=E('div','stat');box.append(E('small','','Adatbázis mérete (PostgreSQL)'),E('strong','',(bytes/1048576).toLocaleString('hu-HU',{maximumFractionDigits:2})+' MiB'),E('small','','A Supabase csomag tényleges kerete a Dashboardon ellenőrizhető.'));grid.append(box);}catch(e){if(epoch===viewEpoch)grid.append(E('small','','Adatbázisméret nem érhető el: '+fail(e)));}if(epoch!==viewEpoch)return;const shortcuts=E('div','row');shortcuts.append(button('Főoldal szerkesztése',()=>render('home'),'primary'),button('Játékközpont szerkesztése',()=>render('games'),'primary'),button('Játékosok kezelése',()=>render('players')));v.append(shortcuts);await popularity(epoch);}
+let deletionCountTimer=null;
+function stopDeletionCounter(){if(deletionCountTimer!==null){clearInterval(deletionCountTimer);deletionCountTimer=null;}}
+function startDeletionCounter(epoch,badge){
+ let loading=false;
+ async function refresh(){
+  if(!active||epoch!==viewEpoch||tab!=='players'||loading)return;
+  loading=true;
+  try{
+   const {data,error,count}=await db.rpc('site_admin_deletion_requests_v22',{}, {count:'exact'});
+   if(error)throw error;
+   if(!Array.isArray(data))throw Error('Érvénytelen kérelemlista.');
+   if(!active||epoch!==viewEpoch||tab!=='players')return;
+   const n=Number.isInteger(count)&&count>=0?count:data.length;
+   const label=n===1000&&count==null?'1000+':String(n);
+   badge.textContent=label;badge.classList.toggle('has-pending',n>0);badge.classList.remove('count-error');
+   badge.title=label+' elbírálásra váró kérelem';badge.setAttribute('aria-label',badge.title);
+  }catch(e){if(active&&epoch===viewEpoch&&tab==='players'){badge.textContent='?';badge.classList.remove('has-pending');badge.classList.add('count-error');badge.title='A számláló nem érhető el. Később újrapróbálkozik.';badge.setAttribute('aria-label',badge.title);}}
+  finally{loading=false;}
+ }
+ void refresh();
+ deletionCountTimer=setInterval(()=>{if(!document.hidden)void refresh();},30000);
+}
 async function players(epoch){
  heading('Játékosok és rekordok','Fiókok, e-mail-címek, XP, ranglista-moderáció és felhőrekordok.');
- const bar=E('div','toolbar'),input=E('input');input.placeholder='Keresés becenévre vagy e-mailre';input.value=search;input.style.maxWidth='380px';
- const find=()=>{search=input.value;offset=0;render('players');};input.onkeydown=e=>{if(e.key==='Enter')find();};bar.append(input,button('Keresés',find));v.append(bar);
+ const bar=E('div','toolbar player-toolbar'),input=E('input');input.placeholder='Keresés becenévre vagy e-mailre';input.value=search;input.style.maxWidth='380px';
+ const find=()=>{search=input.value;offset=0;render('players');};input.onkeydown=e=>{if(e.key==='Enter')find();};const controls=E('div','row player-toolbar-actions'),requests=button('Fióktörlési kérelmek',()=>render('deletions'),'deletion-requests-button'),badge=E('span','deletion-count','…');badge.setAttribute('aria-live','polite');badge.setAttribute('aria-label','Kérelmek számának betöltése');badge.title='Kérelmek számának betöltése';requests.append(badge);controls.append(requests,button('Keresés',find));bar.append(input,controls);v.append(bar);startDeletionCounter(epoch,badge);
  const rows=await rpc('site_admin_players_v16',{p_search:search,p_offset:offset});if(epoch!==viewEpoch)return;
  const list=E('div','stack');
  for(const p of rows){
@@ -105,10 +127,10 @@ async function feedback(epoch){
  const actions=E('div','row');actions.append(button('Állapot mentése',()=>run(async()=>{await rpc('site_admin_feedback_status',{p_id:r.id,p_status:edit.status});await render('feedback');status('Állapot mentve.');}),'primary'),button('Végleges törlés',()=>run(async()=>{if(!confirm('Biztosan végleg törlöd ezt a visszajelzést (#'+r.id+')? A szöveg nem állítható vissza.'))return;await rpc('site_admin_feedback_delete_v20',{p_id:r.id});await render('feedback');status('A visszajelzés végleg törölve.');}),'danger'));card.append(actions);list.append(card);}
  v.append(list);const pager=E('div','toolbar'),prev=button('Előző oldal',()=>{feedbackOffset=Math.max(0,feedbackOffset-50);render('feedback');}),next=button('Következő oldal',()=>{feedbackOffset+=50;render('feedback');});prev.disabled=feedbackOffset===0;next.disabled=!hasNext;pager.append(prev,E('small','',rows.length?`${feedbackOffset+1}–${feedbackOffset+rows.length}`:'0 találat'),next);v.append(pager);
 }
-async function deletions(epoch){heading('Fióktörlési kérelmek','A játékosok függőben lévő kérelmei. Jóváhagyáskor a fiók és a kapcsolódó felhőadatok végleg törlődnek.');v.append(button('Frissítés',()=>render('deletions')));const rows=await rpc('site_admin_deletion_requests_v22');if(epoch!==viewEpoch)return;if(!rows.length){v.append(E('p','muted','Nincs függőben lévő kérelem.'));return;}const list=E('div','stack');for(const r of rows){const card=E('div','entry stack'),head=E('div','entry-head');head.append(E('strong','',r.nickname||'Profil nélküli fiók'),E('span','feedback-status status-new','Jóváhagyásra vár'));card.append(head,E('small','account-email',r.email||'—'),E('p','muted','Kérelem: '+new Date(r.requested_at).toLocaleString('hu-HU')));const actions=E('div','row');actions.append(button('Elfogadás és végleges törlés',()=>run(async()=>{const email=prompt('Végleges fióktörlés. A jóváhagyáshoz írd be pontosan a játékos e-mail-címét:\n'+r.email);if(email===null)return;if(email!==r.email)throw Error('A megerősítő e-mail nem egyezik.');await rpc('site_admin_resolve_deletion_v22',{p_user:r.user_id,p_request:r.request_id,p_approve:true,p_confirm_email:email});await render('deletions');status('Kérelem elfogadva, a fiók törölve.');}),'danger'),button('Elutasítás',()=>run(async()=>{if(!confirm('Elutasítod a kérelmet? A játékos fiókja megmarad.'))return;await rpc('site_admin_resolve_deletion_v22',{p_user:r.user_id,p_request:r.request_id,p_approve:false,p_confirm_email:null});await render('deletions');status('Kérelem elutasítva.');})));card.append(actions);list.append(card);}v.append(list);}
-async function render(next){if(!active)return;const epoch=++viewEpoch;tab=next;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));v.replaceChildren(E('p','muted','Betöltés…'));try{if(tab==='home'||tab==='games')editor(tab);else if(tab==='overview')await overview(epoch);else if(tab==='players')await players(epoch);else if(tab==='feedback')await feedback(epoch);else if(tab==='deletions')await deletions(epoch);else await audit(epoch);}catch(e){if(epoch===viewEpoch){v.replaceChildren(E('p','','Nem sikerült betölteni.'));status(fail(e),true);}}}
+async function deletions(epoch){heading('Fióktörlési kérelmek','A játékosok függőben lévő kérelmei. Jóváhagyáskor a fiók és a kapcsolódó felhőadatok végleg törlődnek.');const tools=E('div','toolbar');tools.append(button('Vissza a játékosokhoz',()=>render('players')),button('Frissítés',()=>render('deletions')));v.append(tools);const rows=await rpc('site_admin_deletion_requests_v22');if(epoch!==viewEpoch)return;if(!rows.length){v.append(E('p','muted','Nincs függőben lévő kérelem.'));return;}const list=E('div','stack');for(const r of rows){const card=E('div','entry stack'),head=E('div','entry-head');head.append(E('strong','',r.nickname||'Profil nélküli fiók'),E('span','feedback-status status-new','Jóváhagyásra vár'));card.append(head,E('small','account-email',r.email||'—'),E('p','muted','Kérelem: '+new Date(r.requested_at).toLocaleString('hu-HU')));const actions=E('div','row');actions.append(button('Elfogadás és végleges törlés',()=>run(async()=>{const email=prompt('Végleges fióktörlés. A jóváhagyáshoz írd be pontosan a játékos e-mail-címét:\n'+r.email);if(email===null)return;if(email!==r.email)throw Error('A megerősítő e-mail nem egyezik.');await rpc('site_admin_resolve_deletion_v22',{p_user:r.user_id,p_request:r.request_id,p_approve:true,p_confirm_email:email});await render('deletions');status('Kérelem elfogadva, a fiók törölve.');}),'danger'),button('Elutasítás',()=>run(async()=>{if(!confirm('Elutasítod a kérelmet? A játékos fiókja megmarad.'))return;await rpc('site_admin_resolve_deletion_v22',{p_user:r.user_id,p_request:r.request_id,p_approve:false,p_confirm_email:null});await render('deletions');status('Kérelem elutasítva.');})));card.append(actions);list.append(card);}v.append(list);}
+async function render(next){if(!active)return;stopDeletionCounter();const epoch=++viewEpoch;tab=next;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===(tab==='deletions'?'players':tab)));v.replaceChildren(E('p','muted','Betöltés…'));try{if(tab==='home'||tab==='games')editor(tab);else if(tab==='overview')await overview(epoch);else if(tab==='players')await players(epoch);else if(tab==='feedback')await feedback(epoch);else if(tab==='deletions')await deletions(epoch);else await audit(epoch);}catch(e){if(epoch===viewEpoch){v.replaceChildren(E('p','','Nem sikerült betölteni.'));status(fail(e),true);}}}
 async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){status(fail(e),true);}finally{busy=false;}}
-function locked(){active=false;++viewEpoch;docs={};dirty.clear();v.replaceChildren();$('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;}
+function locked(){active=false;stopDeletionCounter();++viewEpoch;docs={};dirty.clear();v.replaceChildren();$('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;}
 if(fixedEmail){$('email').value=fixedEmail;$('email-wrap').hidden=true;}
 if(!cfg||!window.supabase){status('A Supabase konfiguráció nem elérhető.',true,true);$('login-button').disabled=true;return;}
 db=supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mandoki-admin-only'}});
