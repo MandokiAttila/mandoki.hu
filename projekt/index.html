@@ -1290,6 +1290,15 @@
     #game-snakeio.expanded-game .snakeio-stage{width:100%;max-width:none;height:100%;aspect-ratio:auto;min-height:0}
     @media(max-width:640px),(pointer:coarse){#game-snakeio.active:not(.expanded-game){display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 60px);min-height:min-content}#game-snakeio.active:not(.expanded-game)>*{flex-shrink:0;margin:0}#game-snakeio.active:not(.expanded-game) .play-space{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);flex:1 0 0;min-height:200px;min-width:0;width:100%}#game-snakeio .snakeio-stage{width:100%;height:100%;aspect-ratio:auto;max-width:none}.sio-leader{font-size:.65rem;top:6px;right:6px;padding:5px 7px}.sio-controls button{min-height:40px}}
 
+  
+    /* Paper.io */
+    .paperio-stage{position:relative;width:100%;max-width:760px;aspect-ratio:16/10;overflow:hidden;border-radius:16px;margin:auto;background:#0a1020;touch-action:none}
+    .paperio-stage canvas{width:100%;height:100%;display:block;touch-action:none}
+    .paperio-stage .board-overlay{background:rgba(9,13,27,.82);backdrop-filter:blur(3px)}
+    .pio-controls{display:none;justify-content:center;gap:6px;margin-top:8px}.pio-controls button{flex:1;justify-content:center;min-height:44px;touch-action:none;max-width:120px}
+    #game-paperio.expanded-game .paperio-stage{width:100%;max-width:none;height:100%;aspect-ratio:auto;min-height:0}
+    @media(max-width:640px),(pointer:coarse){#game-paperio.active:not(.expanded-game){display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 60px);min-height:min-content}#game-paperio.active:not(.expanded-game)>*{flex-shrink:0;margin:0}#game-paperio.active:not(.expanded-game) .play-space{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;justify-items:center;container-type:size;flex:1 0 0;min-height:180px;width:100%}#game-paperio .paperio-stage{width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0}#game-paperio .pio-controls{display:flex}#game-paperio .sio-leader{font-size:.64rem;top:6px;right:6px;padding:5px 7px}#game-paperio .board-overlay{padding:10px;gap:6px}}
+
   </style>
   <script>
     // Közös megtekintésszámláló: a projektoldalon nem jelenik meg.
@@ -1357,6 +1366,7 @@
         </button>
 
         <button class="game-card" type="button" onclick="openGame('snakeio')"><div class="game-icon"><i class="fa-solid fa-worm"></i></div><div class="game-name">Snake.io</div><div class="game-desc">Növekedj egy hatalmas neon arénában, versenyezz különböző méretű és ügyességű botokkal!</div></button>
+        <button class="game-card" type="button" onclick="openGame('paperio')"><div class="game-icon"><i class="fa-solid fa-draw-polygon"></i></div><div class="game-name">Paper.io</div><div class="game-desc">Foglalj területet a neon arénában, zárd be a nyomvonalad, és előzd meg a botokat!</div></button>
 
         <button class="game-card" onclick="openGame('tetris')">
           <div class="game-icon"><i class="fa-solid fa-cubes-stacked"></i></div>
@@ -1668,6 +1678,13 @@
       <div class="sio-controls"><button class="btn btn-primary" id="sio-boost" type="button"><i class="fa-solid fa-bolt"></i> Gyorsítás</button></div>
     </section>
 
+    <section class="game-view" id="game-paperio">
+      <div class="game-header"><div class="game-title-group"><h2>Paper.io</h2><span class="stat-pill">Terület: <span id="pio-score">0%</span></span><span class="stat-pill">Rekord: <span id="pio-best">0%</span></span><span class="stat-pill">Helyezés: <span id="pio-rank">–</span></span></div><button class="btn btn-primary" type="button" id="pio-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="pio-pause">Szünet</button></div>
+      <p class="controls-hint">WASD / nyilak: fordulás · P: szünet · Mobilon húzd az ujjad vagy használd a nyilakat. Térj vissza a saját területedre, hogy új mezőket foglalj!</p>
+      <div class="paperio-stage"><canvas id="pio-canvas" width="760" height="475" aria-label="Paper.io területfoglaló aréna"></canvas><div class="sio-leader"><strong>Aréna ranglista</strong><ol id="pio-leaders"></ol></div><div id="pio-overlay" class="board-overlay active"><div class="overlay-badge"><i class="fa-solid fa-draw-polygon"></i></div><h3 id="pio-title" class="overlay-title">Paper.io</h3><p id="pio-description" class="overlay-desc">Foglalj területet!</p><button id="pio-start" class="btn btn-primary" type="button">Indítás</button></div></div>
+      <div class="pio-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-pio-dir="2" aria-label="Balra">←</button><button class="btn" type="button" data-pio-dir="3" aria-label="Fel">↑</button><button class="btn" type="button" data-pio-dir="1" aria-label="Le">↓</button><button class="btn" type="button" data-pio-dir="0" aria-label="Jobbra">→</button></div>
+    </section>
+
     <section class="game-view" id="game-slope">
       <div class="game-header">
         <div class="game-title-group"><h2>Neon Slope</h2><span class="stat-pill">Pont: <span id="slope-score">0</span></span><span class="stat-pill">Rekord: <span id="slope-best">0</span></span><span class="stat-pill">Sebesség: <span id="slope-speed">54</span> km/h</span></div>
@@ -1731,6 +1748,7 @@
       stopRunner();
       stopSlope();
       stopSnakeIO();
+      stopPaperIO();
       stopArena();
       cancel2048Motion();
       stopTwentyoneTimer();
@@ -1756,6 +1774,7 @@
       if (activeGame === "runner") stopRunner();
       if (activeGame === "slope") stopSlope();
       if (activeGame === "snakeio") stopSnakeIO();
+      if (activeGame === "paperio") stopPaperIO();
       if (activeGame === "arena") stopArena();
       activeGame = name;
       document.getElementById("menu-view").style.display = "none";
@@ -1767,6 +1786,7 @@
       if (name === "chess") resetChess();
       if (name === "snake") initSnake();
       if (name === "snakeio") initSnakeIO();
+      if (name === "paperio") initPaperIO();
       if (name === "tetris") initTetris();
       if (name === "dino") initDino();
       if (name === "reaction") resetReaction();
@@ -2782,7 +2802,7 @@
     }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="snakeio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -5474,7 +5494,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.snakeio-stage,.arena-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.snakeio-stage,.paperio-stage,.arena-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -6165,7 +6185,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
     for(let i=0;i<80;i++){x=random(220,SIZE-220);y=random(220,SIZE-220);if(snakes.every(s=>!s.alive||s.body.every(p=>Math.hypot(x-p.x,y-p.y)>145)))break;}
     if(isPlayer){x=SIZE/2;y=SIZE/2;}
     const body=[]; for(let d=0;d<=len;d+=8)body.push({x:clamp(x-Math.cos(a)*d,15,SIZE-15),y:clamp(y-Math.sin(a)*d,15,SIZE-15)});
-    return {id:++serial,slot,name:isPlayer?'Te':NAMES[slot%NAMES.length],x,y,a,target:a,mass,body,alive:true,skill:isPlayer?1:random(.16,.98),style:slot%3,color:isPlayer?'#60a5fa':COLORS[(slot+1)%COLORS.length],aiAt:0,boost:false,trail:0,respawn:0,grace:isPlayer?1.5:2};
+    return {id:++serial,slot,name:isPlayer?'Te':NAMES[slot%NAMES.length],x,y,a,target:a,mass,body,alive:true,skill:isPlayer?1:random(.38,.99),style:slot%3,color:isPlayer?'#60a5fa':COLORS[(slot+1)%COLORS.length],aiAt:0,boost:false,trail:0,respawn:0,grace:isPlayer?1.5:2};
   }
   function stop(){cancelAnimationFrame(raf);raf=0;last=0;acc=0;keys.clear();pointer=null;boostTouch=false;}
   function panel(t,d,b){$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
@@ -6176,21 +6196,57 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
   function resume(){if(phase!=='paused')return;phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
   function hud(){const sorted=snakes.filter(s=>s.alive).sort((a,b)=>b.mass-a.mass);$('score').textContent=Math.floor(player.mass);$('best').textContent=best;$('rank').textContent=player.alive?`${sorted.indexOf(player)+1}/${sorted.length}`:'–';const root=$('leaders');root.replaceChildren();sorted.slice(0,5).forEach((s,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${s.name} · ${Math.floor(s.mass)}`;if(s===player)li.className='sio-me';root.append(li);});$('boost').disabled=player.mass<=20;}
   function die(s,reason){if(!s.alive)return;s.alive=false;for(let i=0;i<s.body.length;i+=3){const p=s.body[i];pellet(p.x+random(-7,7),p.y+random(-7,7),3,s.color);}if(s===player){stop();phase='ended';const score=Math.floor(peak);best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=score>best;gameAccountResult(KEY,score);if(record){best=score;gameRecordSet(KEY,String(best));}hud();panel(record?'Új rekord!':'Játék vége',`${reason} Legnagyobb méreted: ${score}.`,'Új játék');}else s.respawn=clock+random(1.5,4);}
+  // A bot predicts its own turning arc and the movement of nearby heads.
   function steer(s){
-    if(clock<s.aiAt)return;s.aiAt=clock+(.08+(1-s.skill)*.32);let target=null,closest=Infinity;
-    for(let i=0;i<food.length;i++){const f=food[i],d=(f.x-s.x)**2+(f.y-s.y)**2;const cost=d/(1+f.value*.2);if(cost<closest){closest=cost;target=f;}}
-    let desired=target?Math.atan2(target.y-s.y,target.x-s.x):s.a;
-    if(s.style===1&&s.skill>.55&&player.alive&&dist(s,player)<380&&s.mass>45){desired=Math.atan2(player.y+Math.sin(player.a)*65-s.y,player.x+Math.cos(player.a)*65-s.x);}
-    desired+=random(-1,1)*(1-s.skill)*.65;
-    const look=35+s.skill*80, r=radius(s); let choice=desired, max=-Infinity;
-    for(const offset of [0,.38,-.38,.8,-.8,1.3,-1.3,1.9,-1.9]){
-      const a=desired+offset, x=s.x+Math.cos(a)*look,y=s.y+Math.sin(a)*look;
-      let val=80-Math.abs(delta(desired,a))*20-Math.abs(delta(s.a,a))*8;
-      if(x<40||x>SIZE-40||y<40||y>SIZE-40)val-=220;
-      if(s.skill>.28)for(const other of snakes){if(other===s||!other.alive)continue;const rr=r+radius(other)+9;for(let i=0;i<other.body.length;i+=3){const p=other.body[i],d=Math.hypot(p.x-x,p.y-y);if(d<rr+22)val-=(rr+22-d)*(1+s.skill*3);}}
-      if(val>max){max=val;choice=a;}
+    if(clock<s.aiAt)return;
+    const skill=s.skill, r=radius(s), turn=2.5+skill*2;
+    s.aiAt=clock+.045+(1-skill)*.22;
+    const nearby=[], foes=[];
+    for(const o of snakes){if(o===s||!o.alive||o.grace>0)continue;
+      const rr=r+radius(o)*.85;
+      if(dist(s,o)<500)foes.push({o,rr});
+      for(let j=0;j<o.body.length;j+=2){const p=o.body[j];if(Math.abs(p.x-s.x)<340&&Math.abs(p.y-s.y)<340)nearby.push({x:p.x,y:p.y,rr});}
     }
-    s.target=choice;s.boost=s.mass>30&&s.skill>.5&&max>30&&((s.style===1&&dist(s,player)<240)||Math.random()<.035);
+    let desired=s.a, foodQuality=-Infinity;
+    for(const f of food){const dx=f.x-s.x,dy=f.y-s.y,d=Math.hypot(dx,dy);if(d>520)continue;
+      const angle=Math.atan2(dy,dx), q=(f.value*26+25)/(1+d*.009)-Math.abs(delta(s.a,angle))*4;
+      if(q>foodQuality){foodQuality=q;desired=angle;}
+    }
+    if(foodQuality===-Infinity)desired=Math.atan2(SIZE/2-s.y,SIZE/2-s.x);
+    // Stronger bots choose an interception point beside and ahead of a rival, not its head.
+    let hunt=null,huntQuality=-Infinity;
+    if(skill>.56&&s.mass>30){for(const {o,rr} of foes){const d=dist(s,o);if(d<rr+24||d>430||o.mass>s.mass*2.7&&s.style!==1)continue;
+      const v=(o.boost&&o.mass>20?225:128)-Math.min(26,o.mass*.05);
+      const lead=clamp(d/200,.35,1.35)*v+rr*2.0;
+      const side=Math.sign((s.x-o.x)*-Math.sin(o.a)+(s.y-o.y)*Math.cos(o.a))||1;
+      const tx=o.x+Math.cos(o.a)*lead-Math.sin(o.a)*side*rr*.65,ty=o.y+Math.sin(o.a)*lead+Math.cos(o.a)*side*rr*.65;
+      if(tx<45||tx>SIZE-45||ty<45||ty>SIZE-45)continue;
+      const angle=Math.atan2(ty-s.y,tx-s.x),q=skill*35+(s.style===1?13:0)-d*.045-Math.abs(delta(s.a,angle))*9+(o===player?4:0);
+      if(q>huntQuality){huntQuality=q;hunt={angle,d};}
+    }}
+    if(hunt&&huntQuality>Math.max(3,foodQuality*.55))desired=hunt.angle;else hunt=null;
+    desired+=random(-1,1)*(1-skill)*.55;
+    let choice=s.a, useBoost=false, max=-Infinity;
+    const headings=[desired,s.a,...Array.from({length:16},(_,i)=>s.a+i*TAU/16)];
+    const horizon=.63+skill*.49, steps=9, dt=horizon/steps;
+    for(const target of headings){for(const fast of (s.mass>34&&skill>.57?[false,true]:[false])){
+      let x=s.x,y=s.y,a=s.a, risk=0, fatal=false;
+      const speed=(fast?225:128)-Math.min(26,s.mass*.05);
+      for(let k=1;k<=steps;k++){
+        a+=clamp(delta(a,target),-turn*dt,turn*dt);x+=Math.cos(a)*speed*dt;y+=Math.sin(a)*speed*dt;
+        const edge=Math.min(x,y,SIZE-x,SIZE-y)-r;
+        if(edge<4){fatal=true;risk+=400+(4-edge)*8;}else if(edge<55)risk+=(55-edge)*.75;
+        for(const p of nearby){const dx=x-p.x,dy=y-p.y,margin=p.rr+18;if(Math.abs(dx)>margin||Math.abs(dy)>margin)continue;const clearance=Math.hypot(dx,dy)-p.rr;if(clearance<1){fatal=true;risk+=280;}else if(clearance<18)risk+=(18-clearance)*2.1;}
+        for(const {o,rr} of foes){const v=(o.boost&&o.mass>20?225:128)-Math.min(26,o.mass*.05),t=k*dt;
+          const ox=o.x+Math.cos(o.a)*v*t,oy=o.y+Math.sin(o.a)*v*t;
+          const clearance=Math.hypot(x-ox,y-oy)-rr;if(clearance<4){fatal=true;risk+=320;}else if(clearance<25)risk+=(25-clearance)*1.6;
+        }
+      }
+      let val=95-Math.abs(delta(desired,target))*23-Math.abs(delta(s.a,target))*8-risk*(.68+skill*.52)-(fatal?500:0);
+      if(fast)val+=hunt?12:-12;
+      if(val>max){max=val;choice=target;useBoost=fast&&!fatal;}
+    }}
+    s.target=choice;s.boost=useBoost&&max>25;
   }
   function controls(){const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy)player.target=Math.atan2(dy,dx);else if(aim!==null)player.target=aim;player.boost=(boostTouch||keys.has(' '))&&player.mass>20;}
   function move(s,dt){s.grace=Math.max(0,s.grace-dt);const turn=s===player?4.6:2.5+s.skill*2; s.a+=clamp(delta(s.a,s.target),-turn*dt,turn*dt);const speed=(s.boost&&s.mass>20?225:128)-Math.min(26,s.mass*.05);s.x+=Math.cos(s.a)*speed*dt;s.y+=Math.sin(s.a)*speed*dt;
@@ -6224,6 +6280,115 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
 
 </script>
 
+<script>
+(() => {
+  'use strict';
+  const $=s=>document.getElementById('pio-'+s), canvas=$('canvas'), ctx=canvas.getContext('2d');
+  const KEY='projekt_paperio_best', N=84, TOTAL=N*N, DIR=[[1,0],[0,1],[-1,0],[0,-1]], STEP=.115;
+  const COLORS=['#60a5fa','#a78bfa','#2dd4bf','#f59e0b','#f472b6','#818cf8','#fb7185','#34d399','#e879f9','#facc15','#38bdf8','#fb923c'];
+  const NAMES=['Nova','Pixel','Orbit','Echo','Comet','Vortex','Luna','Byte','Glitch','Atlas','Pulse'];
+  let owner=new Int16Array(TOTAL), trail=new Int16Array(TOTAL), agents=[], player, phase='ready', raf=0,last=0,acc=0,peak=0,best=0,camX=N/2,camY=N/2,clock=0,gesture=null;
+  const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const idx=(x,y)=>y*N+x, inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+  const pct=n=>(n/100).toFixed(2).replace('.',',')+'%', score=a=>Math.round(a.area*10000/TOTAL);
+  function recount(){for(const a of agents)a.area=0;for(const id of owner)if(id&&agents[id-1])agents[id-1].area++;if(player?.alive)peak=Math.max(peak,score(player));}
+  function spawn(a,initial=false){const size=a===player?2:initial?rand(1,4):2;let x,y,found=false;
+    for(let i=0;i<180;i++){x=rand(size+2,N-size-3);y=rand(size+2,N-size-3);if(a===player){x=Math.floor(N/2);y=Math.floor(N/2);}
+      found=true;for(let yy=y-size-1;yy<=y+size+1&&found;yy++)for(let xx=x-size-1;xx<=x+size+1;xx++)if(owner[idx(xx,yy)]||trail[idx(xx,yy)]){found=false;break;}
+      if(found&&agents.every(b=>b===a||!b.alive||Math.hypot(x-b.x,y-b.y)>size+6))break;found=false;
+    }
+    if(!found)return false;Object.assign(a,{x,y,px:x,py:y,d:rand(0,3),next:null,alive:true,path:[],plan:[],respawn:0});for(let yy=y-size;yy<=y+size;yy++)for(let xx=x-size;xx<=x+size;xx++)owner[idx(xx,yy)]=a.id;return true;
+  }
+  function build(){stop();owner.fill(0);trail.fill(0);clock=peak=0;best=Number(gameRecordGet(KEY))||0;agents=Array.from({length:12},(_,i)=>({id:i+1,name:i?NAMES[i-1]:'Te',color:COLORS[i],skill:i? .38+Math.random()*.61:1,alive:false,area:0,respawn:1,path:[],plan:[]}));player=agents[0];spawn(player,true);for(const a of agents.slice(1))spawn(a,true);recount();camX=player.x;camY=player.y;hud();}
+  function capture(a){if(!a.path.length)return;for(const p of a.path){if(trail[p]===a.id){owner[p]=a.id;trail[p]=0;}}a.path=[];
+    const seen=new Uint8Array(TOTAL), q=new Int32Array(TOTAL);let head=0,tail=0;function add(p){if(!seen[p]&&owner[p]!==a.id){seen[p]=1;q[tail++]=p;}}
+    for(let i=0;i<N;i++){add(i);add((N-1)*N+i);add(i*N);add(i*N+N-1);}
+    while(head<tail){const p=q[head++],x=p%N,y=Math.floor(p/N);if(x>0)add(p-1);if(x<N-1)add(p+1);if(y>0)add(p-N);if(y<N-1)add(p+N);}
+    for(let p=0;p<TOTAL;p++)if(!seen[p])owner[p]=a.id;
+  }
+  // Only a surviving cutter inherits a defeated rival's already owned tiles.
+  function eliminate(a,winner=null){if(!a.alive)return;a.alive=false;a.respawn=1.5+Math.random()*2;for(let i=0;i<TOTAL;i++){if(owner[i]===a.id)owner[i]=winner?winner.id:0;if(trail[i]===a.id)trail[i]=0;}a.path=[];a.plan=[];}
+  const md=(x,y,b)=>Math.abs(x-b.x)+Math.abs(y-b.y);
+  function safe(a,d){const [dx,dy]=DIR[d],x=a.x+dx,y=a.y+dy;return inside(x,y)&&trail[idx(x,y)]!==a.id;}
+  function dangerAt(a,x,y){let v=Infinity;for(const b of agents){if(b!==a&&b.alive)v=Math.min(v,md(x,y,b));}return v;}
+  // Bounded BFS finds real traversable routes rather than steering blindly.
+  function route(a,goal,limit=24,avoidHeads=false){
+    const start=idx(a.x,a.y), seen=new Uint8Array(TOTAL), first=new Int8Array(TOTAL), depth=new Uint8Array(TOTAL), q=[start];seen[start]=1;first[start]=-1;
+    for(let j=0;j<q.length&&j<2400;j++){const pos=q[j],x=pos%N,y=Math.floor(pos/N);if(depth[pos]>=limit)continue;
+      for(let d=0;d<4;d++){if(pos===start&&d===(a.d+2)%4)continue;const nx=x+DIR[d][0],ny=y+DIR[d][1];if(!inside(nx,ny))continue;const k=idx(nx,ny);if(seen[k]||trail[k]===a.id)continue;
+        if(avoidHeads&&depth[pos]<2&&dangerAt(a,nx,ny)<=1)continue;
+        seen[k]=1;first[k]=pos===start?d:first[pos];depth[k]=depth[pos]+1;
+        if(goal(k,depth[k]))return {d:first[k],dist:depth[k],p:k};q.push(k);
+      }
+    }return null;
+  }
+  function routeHome(a){return route(a,k=>owner[k]===a.id,55,true)||route(a,k=>owner[k]===a.id,65);}
+  function trailDanger(a){let risk=Infinity;for(const k of a.path){const x=k%N,y=Math.floor(k/N);risk=Math.min(risk,dangerAt(a,x,y));if(risk<=1)break;}return risk;}
+  function planLoop(a){let bestPlan=[],quality=-Infinity;const skill=a.skill;
+    for(let t=0;t<24+Math.floor(skill*24);t++){
+      const d=rand(0,3),side=(d+(Math.random()<.5?1:3))%4;if(d===(a.d+2)%4)continue;
+      const w=rand(3,Math.round(6+8*skill)),h=rand(3,Math.round(5+7*skill));
+      const plan=[...Array(w).fill(d),...Array(h).fill(side),...Array(w).fill((d+2)%4),...Array(h).fill((side+2)%4)];
+      let x=a.x,y=a.y,out=0,enemy=0,ok=true,exposed=false,closest=Infinity;const visited=new Set(),accepted=[];
+      for(const v of plan){x+=DIR[v][0];y+=DIR[v][1];if(!inside(x,y)){ok=false;break;}const k=idx(x,y);if(trail[k]===a.id||visited.has(k)&&owner[k]!==a.id){ok=false;break;}accepted.push(v);
+        if(owner[k]!==a.id){exposed=true;visited.add(k);out++;if(owner[k])enemy++;closest=Math.min(closest,dangerAt(a,x,y));}
+        else if(exposed)break;
+      }
+      if(!ok||!out||owner[idx(x,y)]!==a.id)continue;
+      const area=w*h, danger=Math.max(0,Math.min(accepted.length,16)-closest);
+      const q=out+Math.min(area,out*out*.18)*.22+enemy*.55-danger*(.65+skill*1.4)-accepted.length*.15+Math.random()*7*(1-skill);
+      if(q>quality){quality=q;bestPlan=accepted;}
+    }return bestPlan;}
+  function botDirection(a){const outside=owner[idx(a.x,a.y)]!==a.id, skill=a.skill;
+    const options=[a.d,(a.d+1)%4,(a.d+3)%4].filter(d=>safe(a,d));if(!options.length)return a.d;
+    const home=outside?routeHome(a):null;
+    const threat=outside?trailDanger(a):Infinity;
+    if(outside&&home&&(threat<=Math.max(3,home.dist+1+skill*3)||a.path.length>12+skill*13)) {a.plan=[];return home.d;}
+    // Opportunistic cuts: evaluate enemy trails, including those of other bots.
+    if(skill>.45&&(!outside||threat>6)&&agents.some(b=>b!==a&&b.alive&&b.path.length)){
+      const attack=route(a,(k,d)=>{const id=trail[k];if(!id||id===a.id)return false;const victim=agents[id-1];if(!victim?.alive)return false;
+        const x=k%N,y=Math.floor(k/N);return d<=2||md(x,y,victim)>d*.6||victim.path.length>d+2;
+      },Math.floor(4+skill*9),true);
+      if(attack&&(!outside||attack.dist<=Math.min(threat-2,(home?.dist??3)+3))){a.plan=[];return attack.d;}
+    }
+    if(!outside&&!a.plan.length)a.plan=planLoop(a);
+    if(a.plan.length){const d=a.plan.shift();if(options.includes(d)){const x=a.x+DIR[d][0],y=a.y+DIR[d][1];if(dangerAt(a,x,y)>1||skill<.55)return d;}a.plan=[];}
+    if(outside&&home)return home.d;
+    let bestDir=options[0],quality=-Infinity;for(const d of options){const x=a.x+DIR[d][0],y=a.y+DIR[d][1],k=idx(x,y);let q=Math.min(12,dangerAt(a,x,y))*1.5+(owner[k]===a.id?5:1)+(trail[k]&&trail[k]!==a.id?12:0)+Math.random()*4*(1-skill);if(q>quality){quality=q;bestDir=d;}}return bestDir;
+  }
+  function hud(){if(!player)return;const ranking=agents.filter(a=>a.alive).sort((a,b)=>b.area-a.area);$('score').textContent=pct(score(player));$('best').textContent=pct(Math.max(best,peak));$('rank').textContent=player.alive?`${ranking.indexOf(player)+1}/${ranking.length}`:'–';const root=$('leaders');root.replaceChildren();for(const a of ranking.slice(0,5)){const li=document.createElement('li');li.textContent=`${a.name} · ${pct(score(a))}`;li.style.color=a.color;root.append(li);}}
+  function finish(win,reason){if(phase!=='playing')return;stop();phase='ended';best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=peak>best;gameAccountResult(KEY,peak,win);if(record){best=peak;gameRecordSet(KEY,String(best));}hud();panel(win?'Arénagyőzelem!':record?'Új rekord!':'Játék vége!',`${reason} Legnagyobb területed: ${pct(peak)}.`,'Új játék');draw();}
+  function step(){clock+=STEP;for(const a of agents)if(!a.alive&&a!==player){a.respawn-=STEP;if(a.respawn<=0)spawn(a);}
+    const moves=[],dead=new Set(), cutters=new Map();for(const a of agents){if(!a.alive)continue;let d=a===player?(a.next??a.d):botDirection(a);if(d===(a.d+2)%4)d=a.d;a.next=null;a.d=d;const x=a.x+DIR[d][0],y=a.y+DIR[d][1];if(!inside(x,y)){dead.add(a);continue;}const p=idx(x,y),hit=trail[p];if(hit===a.id)dead.add(a);else if(hit){const victim=agents[hit-1];dead.add(victim);if(!cutters.has(victim))cutters.set(victim,[]);cutters.get(victim).push(a);}moves.push({a,x,y,p});}
+    for(let i=0;i<moves.length;i++)for(let j=i+1;j<moves.length;j++){const m=moves[i],n=moves[j];if(m.p===n.p||(m.x===n.a.x&&m.y===n.a.y&&n.x===m.a.x&&n.y===m.a.y)){dead.add(m.a);dead.add(n.a);}}
+    for(const a of dead){const winner=(cutters.get(a)||[]).filter(b=>b.alive&&!dead.has(b)).sort((x,y)=>x.id-y.id)[0]||null;eliminate(a,winner);}
+    if(!player.alive){recount();finish(false,'Elvágták a nyomvonalad, vagy ütköztél!');return;}
+    for(const m of moves){const a=m.a;if(!a.alive)continue;a.px=a.x;a.py=a.y;a.x=m.x;a.y=m.y;if(owner[m.p]===a.id){capture(a);}else{trail[m.p]=a.id;a.path.push(m.p);}}
+    recount();hud();if(score(player)>=7500)finish(true,'Elfoglaltad az aréna legalább 75%-át!');
+  }
+  function panel(t,d,b){$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
+  function stop(){cancelAnimationFrame(raf);raf=last=acc=0;gesture=null;}
+  function reset(){build();phase='ready';panel('Paper.io','Hódíts meg új területeket! Vágd el egy ellenfél nyomvonalát, és megszerzed az összes területét, ha túléled a támadást.','Indítás');resize();}
+  function start(){build();phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function pause(){if(phase!=='playing')return;stop();phase='paused';panel('Szünet','A játék megállt.','Folytatás');}
+  function resume(){if(phase!=='paused')return;phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function frame(t){if(phase!=='playing'||activeGame!=='paperio'){stop();return;}acc+=last?Math.min(.25,(t-last)/1000):0;last=t;while(acc>=STEP&&phase==='playing'){acc-=STEP;step();}draw();if(phase==='playing')raf=requestAnimationFrame(frame);}
+  function draw(){const w=canvas.width,h=canvas.height;if(!w||!h||!player)return;const s=Math.min(w,h)/29, alpha=phase==='playing'?clamp(acc/STEP,0,1):1, px=player.px+(player.x-player.px)*alpha,py=player.py+(player.y-player.py)*alpha;camX=px;camY=py;const ox=w/2-(camX+.5)*s,oy=h/2-(camY+.5)*s;ctx.fillStyle='#080d1b';ctx.fillRect(0,0,w,h);const x0=Math.max(0,Math.floor(-ox/s)),y0=Math.max(0,Math.floor(-oy/s)),x1=Math.min(N-1,Math.ceil((w-ox)/s)),y1=Math.min(N-1,Math.ceil((h-oy)/s));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y),xx=ox+x*s,yy=oy+y*s,id=owner[i],tr=trail[i];ctx.fillStyle=id?agents[id-1].color+ '70':(x+y)%2?'#111a30':'#131e35';ctx.fillRect(xx,yy,s+.5,s+.5);if(tr){ctx.fillStyle=agents[tr-1].color;ctx.fillRect(xx+s*.19,yy+s*.19,s*.62,s*.62);} }
+    ctx.strokeStyle='#6578ad';ctx.lineWidth=2;ctx.strokeRect(ox,oy,N*s,N*s);
+    for(const a of agents){if(!a.alive)continue;const x=ox+(a.px+(a.x-a.px)*alpha+.5)*s,y=oy+(a.py+(a.y-a.py)*alpha+.5)*s;ctx.save();ctx.translate(x,y);ctx.shadowBlur=s*.5;ctx.shadowColor=a.color;ctx.fillStyle=a.color;ctx.fillRect(-s*.44,-s*.44,s*.88,s*.88);ctx.shadowBlur=0;ctx.strokeStyle=a===player?'#fff':'#ffffff88';ctx.lineWidth=1.5;ctx.strokeRect(-s*.44,-s*.44,s*.88,s*.88);ctx.fillStyle='#0b1021';ctx.rotate(a.d*Math.PI/2);ctx.fillRect(s*.06,-s*.23,s*.12,s*.13);ctx.fillRect(s*.06,s*.10,s*.12,s*.13);ctx.restore();ctx.font=`600 ${Math.max(10,s*.62)}px Inter, sans-serif`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(a.name,x,y-s*.65);}
+  }
+  function resize(){const r=canvas.getBoundingClientRect();if(r.width<2||r.height<2)return;const d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);draw();}
+  function turn(d){if(phase==='playing'&&d!==(player.d+2)%4)player.next=d;}
+  const map={arrowright:0,d:0,arrowdown:1,s:1,arrowleft:2,a:2,arrowup:3,w:3};
+  window.addEventListener('keydown',e=>{if(activeGame!=='paperio'||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k in map){e.preventDefault();turn(map[k]);}else if(k==='p'&&!e.repeat){e.preventDefault();phase==='paused'?resume():pause();}else if(e.code==='Space'&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();phase==='paused'?resume():phase==='playing'?pause():start();}});
+  canvas.addEventListener('pointerdown',e=>{if(phase!=='playing')return;const r=canvas.getBoundingClientRect();if(e.pointerType==='mouse'){const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;turn(Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3);return;}e.preventDefault();canvas.setPointerCapture(e.pointerId);gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
+  canvas.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.max(Math.abs(dx),Math.abs(dy))>=13){turn(Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3);gesture.x=e.clientX;gesture.y=e.clientY;}});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(gesture?.id===e.pointerId)gesture=null;});
+  document.querySelectorAll('[data-pio-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(Number(b.dataset.pioDir));}));window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});$('start').onclick=()=>phase==='paused'?resume():start();$('restart').onclick=start;$('pause').onclick=()=>phase==='paused'?resume():pause();window.initPaperIO=reset;window.stopPaperIO=stop;if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);reset();
+})();
+</script>
+
 <dialog id="ac-dialog" aria-labelledby="ac-title">
   <div class="account-dialog-head"><h2 id="ac-title">Bejelentkezés</h2><button type="button" class="btn" id="ac-close" aria-label="Bezárás">✕</button></div>
   <form id="ac-auth-form">
@@ -6244,7 +6409,7 @@ blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');
 </dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=7"></script>
+<script src="./account.js?v=8"></script>
 
 </body>
 </html>
