@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mandoki.hu/games</title>
-  <meta name="description" content="Unatkozol a szünetben, lyukasórán vagy otthon? Nézz fel a mandoki.hu/games oldalra! 17 ingyenes játék, rekordok és XP-ranglista vár!">
+  <meta name="description" content="Unatkozol a szünetben, lyukasórán vagy otthon? Nézz fel a mandoki.hu/games oldalra! 18 ingyenes játék, rekordok és XP-ranglista vár!">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1454,6 +1454,17 @@
 #game-wordle.expanded-game .play-space{min-height:0;display:block;overflow:visible;container-type:normal}
 @media (max-height:520px) and (orientation:landscape){#game-wordle .wl-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 12px;width:100%;max-width:760px;align-items:center}#game-wordle .wl-tools{grid-column:2;grid-row:1}#game-wordle .wl-grid{grid-column:1;grid-row:1/5;width:min(100%,calc((100dvh - 105px)*.8),245px);justify-self:center;gap:3px}#game-wordle .wl-message{grid-column:2;grid-row:2;min-height:1.2em;font-size:.78rem}#game-wordle .wl-keyboard{grid-column:2;grid-row:3}#game-wordle .wl-legend{grid-column:2;grid-row:4}#game-wordle .wl-key{min-height:28px}#game-wordle .controls-hint{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){#game-wordle .wl-cell.reveal{animation:none}}
+
+/* Neon Dash V28 */
+#game-neondash .nd-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;font-size:.85rem}
+#game-neondash .nd-tools label{display:flex;gap:6px;align-items:center;min-width:0}#nd-level{max-width:100%;min-width:0}#game-neondash select{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);padding:7px;border-radius:8px}
+#game-neondash .nd-progress{height:8px;overflow:hidden;border-radius:20px;background:#62718a40;margin:4px 0 8px}#nd-bar{height:100%;width:0;background:linear-gradient(90deg,#35d9ff,#9b75ff);border-radius:20px}
+#game-neondash .nd-stage{position:relative;width:min(100%,1040px);aspect-ratio:16/9;min-height:0;margin:auto;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:#11182d;touch-action:none}
+#nd-canvas{display:block;width:100%;height:100%;touch-action:none}#game-neondash .board-overlay{padding:10px;overflow:auto}#game-neondash .nd-caption{color:var(--muted);font-size:.77rem;margin:6px 0 0;text-align:center}
+#game-neondash.expanded-game .play-space{flex:1 1 0;min-height:0}#game-neondash.expanded-game .nd-stage{width:min(100cqw,177.78cqh,1300px);height:auto;max-height:100cqh;aspect-ratio:16/9}
+@media(max-height:520px) and (orientation:landscape){#game-neondash.expanded-game .controls-hint,#game-neondash.expanded-game .nd-caption{display:none}#game-neondash.expanded-game .nd-tools{margin:0;gap:3px 12px;font-size:.74rem}#game-neondash.expanded-game .nd-progress{margin:0;height:5px}#game-neondash.expanded-game .play-space{min-height:0}#game-neondash .board-overlay .overlay-badge{display:none}#game-neondash .board-overlay .overlay-title{font-size:1.15rem}#game-neondash .board-overlay .overlay-desc{font-size:.78rem;margin:3px 0}}
+@media(max-width:480px) and (orientation:portrait){#game-neondash .nd-stage{aspect-ratio:4/3}#game-neondash .nd-tools{font-size:.75rem;gap:6px 10px}#game-neondash .board-overlay .overlay-badge{display:none}}
+
 </style>
   <script>
 
@@ -1572,6 +1583,7 @@
         <button class="game-card" type="button" onclick="openGame('slope')"><div class="game-icon"><i class="fa-solid fa-circle"></i></div><div class="game-name">Neon Slope</div><div class="game-desc">Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!</div></button>
         <button class="game-card" type="button" onclick="openGame('neonjump')"><div class="game-icon"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div><div class="game-name">Neon Jump</div><div class="game-desc">Ugrálj egyre magasabbra a kiszámíthatatlan neonplatformokon! Kerüld a pirosakat, használd a kék rugókat, és döntsd meg a rekordodat!</div></button>
         <button class="game-card" type="button" onclick="openGame('wordle')"><div class="game-icon"><i class="fa-solid fa-font" aria-hidden="true"></i></div><div class="game-name">Word.le</div><div class="game-desc">Találd ki az ötkarakteres magyar vagy angol szót hat próbálkozásból! A színek segítenek.</div></button>
+        <button class="game-card" type="button" onclick="openGame('neondash')"><div class="game-icon"><i class="fa-solid fa-cube" aria-hidden="true"></i></div><div class="game-name">Neon Dash</div><div class="game-desc">Nyolc ritmusos pálya, öt játékmód, repülés, gravitációs portálok és gyakorlómód. Juss el a pálya végéig!</div></button>
         <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
       </div>
       <div class="feedback-footer"><button class="btn" type="button" id="feedback-open" disabled>Hibajelentés / ötlet</button><p id="feedback-hint">A visszajelzéshez jelentkezz be.</p></div>
@@ -1892,6 +1904,14 @@
 <div id="wl-keyboard" class="wl-keyboard" aria-label="Játékbillentyűzet"></div>
 <div class="wl-legend"><span><i style="background:#397c42"></i>Jó helyen</span><span><i style="background:#9a761c"></i>Rossz helyen</span><span><i style="background:#50535b"></i>Nincs / többlet</span></div>
 </div></section>
+    <section class="game-view" id="game-neondash">
+      <div class="game-header"><div class="game-title-group"><h2>Neon Dash</h2><span class="stat-pill">Haladás: <span id="nd-progress">0%</span></span><span class="stat-pill">Rekord: <span id="nd-best">0%</span></span><span class="stat-pill">Próba: <span id="nd-attempt">0</span></span></div><button class="btn btn-primary" type="button" id="nd-restart">Új menet</button><button class="btn" type="button" id="nd-pause">Szünet</button></div>
+      <p class="controls-hint">SPACE / ↑ / W / érintés: kocka – ugrás; űrhajó és wave – nyomva emelkedik, elengedve süllyed; golyó – gravitációváltás a talajon; UFO – újabb ugrás gombnyomásra. Fordított gravitációban az irányok megfordulnak. P: szünet. Gyakorlás: XP és rekord nélkül.</p>
+      <div class="nd-tools"><label>Pálya: <select id="nd-level"><option value="0">Electric Dawn – Klasszikus · normál</option><option value="1">Pulse Circuit – Klasszikus · nehéz</option><option value="2">Aftershock – Klasszikus · extrém</option><option value="3" selected>Neon Horizon – Könnyű · 85 mp</option><option value="4">Skyline Rush – Normál · 99 mp</option><option value="5">Voltage Rift – Nehéz · 100 mp</option><option value="6">Gravity Breaker – Nagyon nehéz · 105 mp</option><option value="7">Overdrive – Extrém · 121 mp</option></select></label><label><input id="nd-practice" type="checkbox"> Gyakorlómód</label><label><input id="nd-auto" type="checkbox" checked> Automatikus újrapróbálás</label><span id="nd-checkpoint">Normál menet</span><strong id="nd-form" aria-live="off">Kocka</strong></div>
+      <div class="nd-progress" aria-hidden="true"><div id="nd-bar"></div></div>
+      <div class="nd-stage"><canvas id="nd-canvas" width="960" height="540" aria-label="Neon Dash – érintsd meg az ugráshoz"></canvas><div class="board-overlay active" id="nd-overlay"><div class="overlay-badge"><i class="fa-solid fa-cube"></i></div><h3 class="overlay-title" id="nd-title">Neon Dash</h3><p class="overlay-desc" id="nd-description">Juss el a pálya végéig!</p><button class="btn btn-primary" type="button" id="nd-start">Indítás</button></div></div>
+      <p class="nd-caption">Piros tüskék és fűrészek: veszély · Sárga pad/gömb: ugrás · Színes portálok: játékmód, méret, gravitáció vagy sebesség váltása</p>
+    </section>
     <section class="game-view" id="game-slope">
       <div class="game-header">
         <div class="game-title-group"><h2>Neon Slope</h2><span class="stat-pill">Pont: <span id="slope-score">0</span></span><span class="stat-pill">Rekord: <span id="slope-best">0</span></span><span class="stat-pill">Sebesség: <span id="slope-speed">54</span> km/h</span></div>
@@ -1969,6 +1989,7 @@ try {
       if (typeof stopRunner === 'function') stopRunner();
       if (typeof stopSlope === 'function') stopSlope();
       if (typeof stopNeonJump === 'function') stopNeonJump();
+      if (typeof stopNeonDash === 'function') stopNeonDash();
       if (typeof stopSnakeIO === 'function') stopSnakeIO();
       if (typeof stopPaperIO === 'function') stopPaperIO();
       if (typeof stopArena === 'function') stopArena();
@@ -1998,6 +2019,7 @@ try {
       if (activeGame === "runner") stopRunner();
       if (activeGame === "slope") stopSlope();
       if (activeGame === "neonjump") stopNeonJump();
+      if (activeGame === "neondash") stopNeonDash();
       if (activeGame === "snakeio") stopSnakeIO();
       if (activeGame === "paperio") stopPaperIO();
       if (activeGame === "arena") stopArena();
@@ -2023,18 +2045,19 @@ try {
       if (name === "slope") initSlope();
       if (name === "neonjump") initNeonJump();
       if (name === "wordle") initWordle();
+      if (name === "neondash") initNeonDash();
       if (name === "arena") initArena();
     }
 
 
 /* On-demand loading; a game is loaded only once per page session. */
 let gameLoadEpoch=0;
-const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],snakeio:['snakeio'],paperio:['paperio']};
+const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],neondash:['neondash'],snakeio:['snakeio'],paperio:['paperio']};
 const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -2053,7 +2076,7 @@ async function openGame(name){
 }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="wordle" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="wordle" || activeGame==="neondash" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -2356,7 +2379,7 @@ https://github.com/LexLuengas/chessnut-pieces
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage,.nd-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -2438,7 +2461,7 @@ https://github.com/LexLuengas/chessnut-pieces
 <dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=27"></script>
+<script src="./account.js?v=28.1"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=21.1"></script>
 

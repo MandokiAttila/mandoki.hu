@@ -29,9 +29,9 @@
   }
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
-    const names={games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',games_wordle_best_hu:'Word.le (magyar, pont)',games_wordle_best_en:'Word.le (angol, pont)',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
+    const names={games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',games_wordle_best_hu:'Word.le (magyar, pont)',games_wordle_best_en:'Word.le (angol, pont)',games_neondash_best_0:'Neon Dash – Electric Dawn',games_neondash_best_1:'Neon Dash – Pulse Circuit',games_neondash_best_2:'Neon Dash – Aftershock',games_neondash_best_3:'Neon Dash – Neon Horizon',games_neondash_best_4:'Neon Dash – Skyline Rush',games_neondash_best_5:'Neon Dash – Voltage Rift',games_neondash_best_6:'Neon Dash – Gravity Breaker',games_neondash_best_7:'Neon Dash – Overdrive',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
     for(const [k,v] of Object.entries(records).sort()){
-      const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':v}`;root.append(p);
+      const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':k.startsWith('games_neondash_best_')?v+'%':v}`;root.append(p);
     }
     if(!root.childElementCount)root.textContent='Még nincs elmentett rekord.';
   }
