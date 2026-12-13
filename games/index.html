@@ -1496,6 +1496,112 @@
 @media(max-width:640px){.v19-dialog{padding:14px}.v19-dialog textarea,.v19-dialog select{font-size:16px}}
 
 </style>
+<style>
+
+/* V28.2: only active games lock the document. Menus and dialogs remain scrollable. */
+html:has(.game-view.active),body:has(.game-view.active){height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body:has(.game-view.active){height:100dvh;padding:6px;min-height:0}
+body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
+#game-wpm.active.expanded-game{height:min(100dvh,var(--game-visible-height,100dvh))}
+.app:has(.game-view.active){display:flex;flex-direction:column;height:100%;min-height:0;max-width:1000px;gap:5px}
+.app:has(.game-view.active) .topbar{flex:none;display:flex;flex-wrap:nowrap;justify-content:space-between;margin:0;gap:6px}
+.app:has(.game-view.active) .topbar .brand,.app:has(.game-view.active) .corner-btn{display:none}
+.app:has(.game-view.active) .topbar .btn{min-height:34px;padding:5px 10px}
+.game-view.active:not(.expanded-game){display:flex;flex-direction:column;flex:1 1 0;height:auto;min-height:0;gap:5px;padding:8px;overflow:hidden;overscroll-behavior:none;animation:none;backdrop-filter:none}
+.game-view.active.expanded-game{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;gap:5px;padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));border:0}
+.game-view.active .controls-hint,.game-view.active .nj-legend,.game-view.active .nd-caption,.game-view.active .wl-legend{display:none!important}
+.game-view.active .game-header{flex:none;gap:5px;margin:0;align-items:center;width:100%;max-width:none}
+.game-view.active .game-title-group{flex:1 1 auto;min-width:0;gap:4px;max-width:100%}
+.game-view.active .game-title-group h2{flex:0 0 auto;font-size:clamp(.95rem,3.8vw,1.3rem);line-height:1.15;margin:0}
+.game-view.active .stat-pill{font-size:.73rem;line-height:1.1;padding:4px 7px;white-space:nowrap}
+.game-view.active .game-header .btn{min-height:34px;padding:5px 9px;font-size:.78rem;line-height:1.15}
+.game-view.active .game-screen-button{margin-left:0}
+.game-view.active .game-info-button{width:34px;height:34px;min-width:34px;padding:0!important;justify-content:center;border-radius:10px;font-size:1.05rem!important}
+.game-view.active .play-space{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;justify-items:center;container-type:size;flex:1 1 0;min-height:0!important;min-width:0;width:100%;position:relative;margin:0;max-height:none}
+.game-view.active .play-space>.stage-wrap{width:min(100cqw,100cqh);height:auto;min-height:0;max-width:100%;margin:0}
+.game-view.active .play-space>.tetris-stage{width:min(100cqw,50cqh)}
+.game-view.active .play-space>.dino-stage{width:min(100cqw,300cqh)}
+.game-view.active .reaction-stage{width:100%;height:100%;min-height:0;padding:12px;max-width:none}
+.game-view.active :is(.mobile-pad,.game-subcontrols,.sio-controls,.pio-controls,.slope-controls,.runner-controls,.nj-controls){margin:0;flex-shrink:0;gap:5px}
+.game-view.active :is(.mobile-pad,.game-subcontrols,.sio-controls,.pio-controls,.slope-controls,.runner-controls,.nj-controls) .btn{min-height:34px;padding:5px 9px}
+.game-view.active :is(.snakeio-stage,.paperio-stage,.slope-stage){width:100%;height:100%;min-height:0;max-width:none;aspect-ratio:auto;margin:0}
+.game-view.active .runner-stage{width:min(100cqw,80cqh,720px);max-width:100%;margin:0}
+.game-view.active .arena-stage{width:min(100cqw,177.78cqh,1280px);min-height:0;margin:0}
+.game-view.active .nj-stage{width:min(100cqw,66.6667cqh,540px);margin:0}
+.game-view.active .nd-stage{width:min(100cqw,177.78cqh,1300px);aspect-ratio:16/9;height:auto;max-height:100cqh;margin:0}
+#game-neondash.active .nd-tools{margin:0;gap:4px 10px;font-size:.76rem}
+#game-neondash.active .nd-progress{margin:0;height:5px;flex:none}
+.game-view.active .blast-stage{width:min(100cqw,75cqh,640px);margin:0}
+#game-chess.active .chess-area{display:flex;flex-direction:column;flex:1 1 0;min-height:0;width:100%;max-width:none;gap:4px}
+#game-chess.active #chess-match:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0;width:100%;gap:3px;justify-content:center}
+#game-chess.active .chess-frame{width:min(100cqw,100cqh);max-width:100%;margin:0}
+#game-chess.active .chess-tray{min-height:22px;padding:2px 3px;margin:0 auto}
+#game-chess.active #chess-status{margin:0;font-size:.8rem}
+#game-chess.active .chess-lobby{max-height:none;overflow:visible}
+#game-chess.active #chess-choose:not([hidden]){margin:auto}
+#game-solitaire.active .play-space{order:1;align-items:stretch;justify-items:stretch}
+#game-solitaire.active .solitaire-wrap{width:100%;height:100%;max-width:none;min-height:0;min-width:0;margin:0;--table-pad:clamp(4px,1.2cqw,20px);--gap:clamp(2px,.7cqw,10px);--row-gap:clamp(4px,1.7cqh,18px);--row-inset:0px;--card-w:min(100px,calc((100cqw - 2 * var(--table-pad) - 6 * var(--gap) - 2px)/7),calc((100cqh - 2 * var(--table-pad) - var(--row-gap) - 24px - 3px)/6.1));--face-step:max(calc(var(--card-w)*.34),calc(clamp(7px,var(--card-w)*.28,25px) + 2px));--back-step:calc(var(--card-w)*.085);padding:var(--table-pad)}
+#game-solitaire.active .solitaire-board{width:100%;height:100%;display:flex;flex-direction:column}
+#game-solitaire.active .solitaire-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--gap);flex:none;margin:0;padding:0 0 calc(var(--row-gap)/2)}
+#game-solitaire.active .solitaire-top-left{grid-template-columns:repeat(2,var(--card-w))}
+#game-solitaire.active .solitaire-foundations{grid-template-columns:repeat(4,var(--card-w))}
+#game-solitaire.active .solitaire-row{grid-template-columns:repeat(7,var(--card-w));justify-content:space-between;flex:1 1 0;min-height:0;padding:calc(var(--row-gap)/2) 0 0;align-items:stretch}
+#game-solitaire.active .solitaire-column{min-height:0;min-width:0}
+#game-solitaire.active .solitaire-status{margin:0;flex:none;font-size:.74rem;order:2}
+#game-wordle.active .play-space{display:grid;container-type:size}
+#game-wordle.active .wl-stage{margin:0;gap:5px;padding:2px;max-width:100%}
+#game-wordle.active .wl-grid{width:min(100%,310px,calc(max(100px,100cqh - 210px)*.8));gap:4px}
+#game-wordle.active .wl-key{min-height:32px}
+#game-wordle.active .wl-message{min-height:1.3em;font-size:.8rem}
+#game-wordle.active .wl-tools select{padding:4px}
+#game-wpm.active .wpm-stage{gap:7px;padding:9px;margin:0}
+#game-wpm.active .wpm-word-window{height:calc(3 * 1.65em + 18px);padding:8px;overflow-y:hidden}
+#game-wpm.active #wpm-input{padding:8px;font-size:16px}
+#game-wpm.active .wpm-stage>p:last-child{display:none}
+#game-21.active .twentyone-stage{margin:0;--card-w:clamp(24px,min(10cqw,11cqh,60px),60px);gap:4px;padding:7px}
+#game-21.active .twentyone-cards{gap:3px}
+#game-21.active .twentyone-actions .btn{min-height:34px;padding:5px 9px}
+#game-neonjump.active:not(.expanded-game){display:flex}
+@media (max-width:640px),(pointer:coarse){
+ .game-view.active .game-screen-button{font-size:0!important;width:34px;min-width:34px;justify-content:center;padding:0!important}
+ .game-view.active .game-screen-button::before{content:'⛶';font-size:1.35rem;line-height:1}
+ .game-view.active.expanded-game .game-screen-button::before{content:'↙';font-size:1.35rem}
+ .game-view.active .game-header .btn{min-height:34px}
+ .game-view.active.expanded-game .game-title-group{flex:1 1 auto}
+ .game-view.active.expanded-game .game-title-group h2{flex:0 0 auto}
+}
+@media (max-height:540px) and (orientation:landscape){
+ .game-view.active .game-title-group h2{font-size:1rem}
+ .game-view.active .game-header .btn{min-height:30px;padding:4px 7px}
+ .game-view.active .stat-pill{padding:3px 5px;font-size:.69rem}
+ .game-view.active :is(.mobile-pad,.game-subcontrols,.sio-controls,.pio-controls,.slope-controls,.runner-controls,.nj-controls) .btn{min-height:32px;padding:4px 8px}
+ :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-runner,#game-snakeio,#game-paperio,#game-slope,#game-neonjump).active{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(78px,17%);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+ :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-runner,#game-snakeio,#game-paperio,#game-slope,#game-neonjump).active .game-header{grid-area:1/1/2/3}
+ :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-runner,#game-snakeio,#game-paperio,#game-slope,#game-neonjump).active .play-space{grid-area:2/1;height:100%;min-height:0}
+ :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-runner,#game-snakeio,#game-paperio,#game-slope,#game-neonjump).active>:is(.mobile-pad,.game-subcontrols,.runner-controls,.sio-controls,.pio-controls,.slope-controls,.nj-controls){grid-area:2/2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;margin:0;align-self:stretch;gap:4px}
+ :is(#game-g2048,#game-snake,#game-tetris,#game-dino,#game-runner,#game-snakeio,#game-paperio,#game-slope,#game-neonjump).active>:is(.mobile-pad,.game-subcontrols,.runner-controls,.sio-controls,.pio-controls,.slope-controls,.nj-controls) .btn{width:100%;max-width:none;flex:none;min-height:30px}
+ #game-blast.active .blast-stage{width:min(100cqw,130cqh,760px);grid-template-columns:minmax(0,1fr) minmax(0,.35fr);align-items:center}
+ #game-blast.active .blast-tray{grid-template-columns:1fr;gap:4px}
+ #game-blast.active .blast-piece{aspect-ratio:auto;min-height:0;height:26cqh;padding:3px}
+ #game-chess.active #chess-match:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:3px}
+ #game-chess.active #chess-match .play-space{grid-column:1;grid-row:1/6;height:100%;max-height:none}
+ #game-chess.active #chess-match>:not(.play-space){grid-column:2;width:100%}
+ #game-wordle.active .wl-grid{width:min(100%,calc(100cqh*.8),245px)}
+ #game-wordle.active .wl-key{min-height:26px}
+ #game-21.active .twentyone-stage{grid-template-columns:1fr 1fr;--card-w:clamp(22px,min(8cqw,13cqh),56px)}
+ #game-21.active .twentyone-robot-zone{grid-column:1;grid-row:1}#game-21.active .twentyone-player-zone{grid-column:2;grid-row:1}#game-21.active .twentyone-pool-zone{grid-column:1/-1;grid-row:2}#game-21.active .twentyone-actions,#game-21.active .twentyone-status{grid-column:1/-1}
+ #game-21.active .twentyone-status{min-height:1.3em}
+}
+.game-info-dialog{color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:16px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:16px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 18px 70px #0007}
+.game-info-dialog::backdrop{background:#0009;backdrop-filter:blur(7px)}
+.game-info-dialog .gi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.game-info-dialog h3{font-size:1.15rem}.game-info-dialog h4{font-size:.92rem;margin:14px 0 7px}.game-info-dialog p{font-size:.88rem;line-height:1.5;color:var(--muted)}
+.game-info-dialog .gi-list{display:grid;gap:6px}.game-info-dialog .gi-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:.83rem}
+.game-info-dialog .gi-keys{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:65%}
+.game-info-dialog kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:27px;padding:3px 7px;border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;background:var(--card);font:inherit;font-weight:700;font-size:.78rem;line-height:1.1;color:var(--text);white-space:nowrap;box-shadow:0 1px 2px #0002}
+.game-info-dialog .gi-admin{margin-top:10px;white-space:pre-line}.game-info-dialog .gi-close{min-width:36px;justify-content:center}
+
+</style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
@@ -2013,7 +2119,7 @@ try {
     function activateGame(name) {
       if (window.MandokiGames?.blocked(name)) return;
       if (name === 'arena' && mobileGameView.matches) return;
-      if (name === "neonjump" || mobileGameView.matches) window.scrollTo(0, 0);
+      window.scrollTo(0, 0);
       if (activeGame === "solitaire") solStopSession();
       if (activeGame === "wpm") stopWpm();
       if (activeGame === "runner") stopRunner();
@@ -2436,6 +2542,64 @@ https://github.com/LexLuengas/chessnut-pieces
 
 
 
+
+
+<script>
+/* V28.2: accessible per-game information; existing admin hints remain in the DOM. */
+(()=>{
+const info={"g2048": ["Csúsztasd össze az azonos értékű lapkákat. A cél a 2048-as lapka elérése, majd a lehető legmagasabb pontszám.", [["Mozgatás", "↑", "←", "↓", "→", "W", "A", "S", "D"], ["Újrakezdés a játék végén", "Space"]], "Húzd az ujjad a táblán vagy használd a nyílgombokat."], "snake": ["Gyűjtsd az élelmet, növeld a kígyót, és kerüld a falat és a saját testedet.", [["Irányítás", "↑", "←", "↓", "→", "W", "A", "S", "D"], ["Újrakezdés a játék végén", "Space"]], "Húzd az ujjad a pályán, vagy használd a nyílgombokat."], "snakeio": ["Gyűjts energiát a neon arénában, növekedj, és kerüld a többi kígyó testét. A gyorsítás a méretedből fogyaszt, a kezdőméretnél leáll.", [["Irányítás", "Egér", "W", "A", "S", "D", "↑", "←", "↓", "→"], ["Gyorsítás", "Space", "Egérgomb"], ["Szünet", "P"]], "Húzd az ujjad a pályán; a villám gombbal gyorsíthatsz."], "paperio": ["Zárj körbe új területeket, majd térj vissza a saját mezőidre. Védd a nyomvonalad, és kerüld a többi játékost.", [["Fordulás", "W", "A", "S", "D", "↑", "←", "↓", "→"], ["Szünet", "P"]], "Húzd az ujjad a kívánt irányba, vagy használd a nyílgombokat."], "tetris": ["Rendezd az eső alakzatokat teljes vízszintes sorokba. A megtelt sorok eltűnnek; ne engedd, hogy a pálya beteljen.", [["Mozgatás", "←", "→"], ["Forgatás", "↑"], ["Gyors leeresztés", "↓"], ["Azonnali leejtés / újrakezdés", "Space"]], "Csúsztasd az ujjad oldalra. A forgató és leejtő gombokkal alakíthatod a darabokat."], "dino": ["Ugorj át az egyre gyorsabban érkező akadályokon, és szerezz minél több pontot.", [["Ugrás", "↑", "W", "Space"], ["Újrakezdés a játék végén", "Space"]], "Koppints a pályára vagy az Ugrás gombra."], "reaction": ["Várd meg, míg a mező zöldre vált, majd reagálj a lehető leggyorsabban. A túl korai kattintás érvénytelen próbát eredményez.", [["Indítás / reakció / új próba", "Space", "Kattintás"]], "Koppints a színváltó mezőre."], "chess": ["Játssz a gép ellen vagy online szobakóddal. A cél a matt. A lépéselőzményekben visszanézheted a partit, az aktuális állás módosítása nélkül.", [["Figura kiválasztása, célmező", "Kattintás"], ["Lépéselőzmények", "⏮", "◀", "▶", "⏭"]], "Koppints a figurára, majd a célmezőre. A visszajátszás alatt az online óra tovább jár."], "solitaire": ["Építs négy azonos színű, ásztól királyig tartó alapot. Az oszlopokban csökkenő sorrendben és váltakozó színnel rakd a lapokat.", [["Lap mozgatása", "Húzás"], ["Automatikus lépés", "Kattintás"]], "Húzd a lapokat vagy koppints rájuk; az alsó és felső paklikat is érintéssel kezelheted."], "blast": ["Tölts ki teljes sorokat vagy oszlopokat a rendelkezésre álló alakzatokból. A megtelt vonalak eltűnnek.", [["Alakzat elhelyezése", "Húzás"], ["Kiválasztás és célmező", "Kattintás"]], "Húzd az alakzatot a táblára, vagy válassz egy alakzatot és koppints a helyére."], "21": ["A meglévő kártyapárbaj szabályai szerint a nyílt lapokból választasz. A menet eredményét a játék jelzi.", [["Kiválasztás", "Kattintás"]], "A képernyőn lévő lapok és gombok kezelhetők érintéssel."], "wpm": ["Gépeld le a kijelölt szavakat minél pontosabban. A WPM a helyesen rögzített karakterek számából számított percenkénti szósebesség. Választható nyelv és időtartam.", [["Betűk beírása", "A–Z"], ["Következő szó", "Space"], ["Hibajavítás", "Backspace"]], "Használd a telefon billentyűzetét a beviteli mezőben."], "runner": ["Három sávban haladsz egyre gyorsabban. Válts sávot, ugorj vagy csússz át az akadályok között. A fel/le gomb nyomva tartása ismétli a mozdulatot.", [["Sávváltás", "←", "→", "A", "D"], ["Ugrás", "↑", "W", "Space"], ["Csúszás / gyors leérkezés", "↓", "S"]], "Húzd az ujjad a megfelelő irányba vagy használd a képernyőn lévő gombokat."], "slope": ["Gurulj végig a neonpályán, kerüld a piros akadályokat, használd az ugratókat és a gyorsítókat.", [["Kormányzás", "←", "→", "A", "D"], ["Ugrás", "↑", "W"], ["Szünet", "Space", "P"]], "Tartsd nyomva a bal vagy jobb gombot; a középső gombbal ugorhatsz."], "neonjump": ["Automatikusan ugrálsz egyre magasabbra. Zöld: tartós. Sárga: egy ugrás után eltűnik. Piros tüskés: veszélyes. Kék pluszjeles: biztonságos szuperugrás.", [["Mozgatás", "←", "→", "A", "D"], ["Indítás / szünet", "Space", "P"]], "Tartsd nyomva a bal vagy jobb gombot, vagy a játéktér megfelelő felét."], "wordle": ["Találd ki az ötkarakteres magyar vagy angol szót hat próbálkozásból. Zöld: jó helyen. Sárga: rossz helyen. Szürke: nincs ilyen betű vagy minden előfordulását megtaláltad. Magyarul az ékezetek számítanak, a cs, sz és más betűkapcsolatok két mezőt foglalnak el.", [["Tipp beírása", "A–Z", "Á", "É", "Í", "Ó", "Ö", "Ő", "Ú", "Ü", "Ű"], ["Tipp ellenőrzése", "Enter"], ["Törlés", "Backspace"]], "Használd a játékon belüli billentyűzetet."], "neondash": ["Juss el a pálya végéig. A piros tüskék és fűrészek veszélyesek. A sárga padok és gömbök ugrást adnak, a portálok játékmódot, méretet, sebességet vagy gravitációt váltanak. A gyakorlómód nem ad XP-t vagy rekordot.", [["Kocka / ugrógömb", "Space", "↑", "W"], ["Űrhajó / Wave: nyomva fel, elengedve le", "Space", "↑", "W"], ["Golyó: gravitációváltás; UFO: új ugrás", "Space", "↑", "W"], ["Szünet", "P"]], "Koppints a játéktérre, illetve tartsd nyomva repüléshez. Fordított gravitációban az irányok megfordulnak."], "arena": ["Fedezd fel a virtuális neon arénákat, és teljesítsd a robothullámokat.", [["Mozgás", "W", "A", "S", "D"], ["Nézelődés", "Egér"], ["Fényimpulzus", "Kattintás", "Space"], ["Szünet", "Esc", "P"]], "Ez a játék telefonon nem elérhető."]};
+const initial=new Map(),initialDescriptions=new Map();
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const keys=(parent,items)=>{for(const key of items)parent.append(el('kbd','',key));};
+const formatHint=(target,text)=>{const pattern=/(\b(?:SPACE|Space|ENTER|Enter|BACKSPACE|Backspace|ESC|Esc|WASD|[WASDP])\b|[←→↑↓])/g;let last=0;for(const m of text.matchAll(pattern)){target.append(document.createTextNode(text.slice(last,m.index)));if(m[0]==='WASD')keys(target,['W','A','S','D']);else keys(target,[m[0]]);last=m.index+m[0].length;}target.append(document.createTextNode(text.slice(last)));};
+let currentDialog=null;
+window.addEventListener('keydown',e=>{if(!currentDialog?.open)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();currentDialog.close();}else if(!['Tab','Enter',' '].includes(e.key))e.preventDefault();},true);
+// Key-up must still reach the game to release any held movement key.
+for(const game of document.querySelectorAll('.game-view')){
+ const id=game.id.slice(5),data=info[id];if(!data)continue;
+ const header=game.querySelector('.game-header'), old=game.querySelector('.controls-hint');
+ initial.set(id,old?.textContent.trim()||'');
+ const card=[...document.querySelectorAll('.game-card')].find(c=>c.getAttribute('onclick')===`openGame('${id}')`);
+ initialDescriptions.set(id,card?.querySelector('.game-desc')?.textContent.trim()||'');
+ const btn=el('button','btn game-info-button','ⓘ');btn.type='button';btn.title='Játékleírás és irányítás';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-haspopup','dialog');
+ const dialog=el('dialog','game-info-dialog');dialog.setAttribute('aria-labelledby','gi-title-'+id);
+ const head=el('div','gi-head'),title=el('h3','','Információ');title.id='gi-title-'+id;
+ const close=el('button','btn gi-close','✕');close.type='button';close.setAttribute('aria-label','Bezárás');head.append(title,close);dialog.append(head);
+ const content=el('div');dialog.append(content);game.append(dialog);header.insertBefore(btn,header.querySelector('.game-screen-button'));
+ close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(currentDialog===dialog)currentDialog=null;if(game.classList.contains('active'))btn.focus({preventScroll:true});});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ btn.onclick=()=>{
+  const name=game.querySelector('h2')?.textContent||'Játék';title.textContent=name+' – Információ';content.replaceChildren();
+  content.append(el('h4','','Játékleírás'),el('p','',data[0]));
+  const liveDesc=card?.querySelector('.game-desc')?.textContent.trim();if(liveDesc&&liveDesc!==initialDescriptions.get(id))content.append(el('p','gi-admin',liveDesc));
+  content.append(el('h4','','Irányítás – számítógép'));
+  const list=el('div','gi-list');for(const row of data[1]){const r=el('div','gi-row'),k=el('span','gi-keys');keys(k,row.slice(1));r.append(el('span','',row[0]),k);list.append(r);}content.append(list,el('h4','','Irányítás – telefon'),el('p','',data[2]));
+  const live=game.querySelector('.controls-hint')?.textContent.trim();if(live&&live!==initial.get(id)){content.append(el('h4','','További útmutató'));const p=el('p','gi-admin');formatHint(p,live);content.append(p);}
+  if(id==='chess'||id==='wpm')content.append(el('p','gi-admin','Az időmérő az információs ablak megnyitásakor is tovább járhat.'));
+  currentDialog=dialog;dialog.showModal();close.focus({preventScroll:true});
+ };
+ new MutationObserver(()=>{if(!game.classList.contains('active')&&dialog.open)dialog.close();}).observe(game,{attributes:true,attributeFilter:['class']});
+}
+/* Fit intrinsically sized panels without hiding their controls on small viewports. */
+const fitTargets='.wl-stage,.wpm-stage,.twentyone-stage,.chess-lobby,.chess-setting,#chess-choose';
+let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(fit);}};
+function fit(){queued=false;const game=document.querySelector('.game-view.active');if(!game)return;
+ for(const panel of game.querySelectorAll(fitTargets)){
+  if(panel.hidden||!panel.getClientRects().length)continue;
+  const parent=panel.closest('.play-space')||panel.parentElement;if(!parent||parent.clientHeight<=0)continue;
+  // Use measured unscaled height; avoid repeated zoom reset/layout oscillations.
+  const current=Number(panel.style.zoom)||1, natural=panel.offsetHeight;
+  const siblings=parent.classList.contains('play-space')?0:[...parent.children].filter(x=>x!==panel&&!x.hidden&&getComputedStyle(x).display!=='none'&&x.getClientRects().length).reduce((a,x)=>a+x.getBoundingClientRect().height+4,0);
+  const h=Math.max(40,parent.clientHeight-siblings),w=parent.clientWidth;
+  const z=Math.min(1,h/Math.max(1,natural),w/Math.max(1,panel.offsetWidth));
+  if(Math.abs(current-z)>.025)panel.style.zoom=String(Math.max(.30,z));
+ }
+}
+const observer=new MutationObserver(schedule);for(const g of document.querySelectorAll('.game-view'))observer.observe(g,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
+window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',()=>{document.documentElement.style.setProperty('--game-visible-height',Math.round(window.visualViewport.height)+'px');schedule();});document.addEventListener('fullscreenchange',schedule);
+const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('.game-view,.play-space,.game-header'))ro.observe(g);
+})();
+</script>
 
 <dialog id="ac-dialog" aria-labelledby="ac-title">
   <div class="account-dialog-head"><h2 id="ac-title">Bejelentkezés</h2><button type="button" class="btn" id="ac-close" aria-label="Bezárás">✕</button></div>
