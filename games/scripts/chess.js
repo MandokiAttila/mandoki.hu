@@ -79,7 +79,7 @@ function beginChess(color){
   playerColor=color;
   const black=playerColor==='b';
   for(const [selector,labels] of [['.chess-files',black?'hgfedcba':'abcdefgh'],['.chess-ranks',black?'12345678':'87654321']]){
-    document.querySelectorAll(selector+' span').forEach((el,i)=>el.textContent=labels[i]);
+    chessBoard.parentElement.querySelectorAll(selector+' span').forEach((el,i)=>el.textContent=labels[i]);
   }
   document.getElementById('chess-taken-player').classList.toggle('dark-captures',!black);
   document.getElementById('chess-taken-robot').classList.toggle('dark-captures',black);
@@ -89,6 +89,7 @@ function beginChess(color){
   renderChess();
 }
 function resetChess(){
+  chessReviewClose();
   accountChessFinished=false;
   chessOnlineStop();
   chessLobbyShow('mode');
@@ -107,6 +108,7 @@ function resetChess(){
   renderChess();
 }
 function renderChess(){
+  chessReviewRefresh();
   const check=chessGame.in_check();
   const myTurn=chessGame.turn()===playerColor;
   const status=document.getElementById('chess-status');
@@ -184,7 +186,7 @@ async function playChessMove(move){
   if(chessGame.turn()!==playerColor && !chessGame.game_over()) startChessRobot();
 }
 function startChessRobot(){
-  const code='importScripts('+JSON.stringify(new URL('./games/chess-rules.js?v=21',location.href).href)+');\n'+chooseChessMove.toString()+'\nonmessage=e=>postMessage(chooseChessMove(...e.data));';
+  const code='importScripts('+JSON.stringify(new URL('./scripts/chess-rules.js?v=21.1',location.href).href)+');\n'+chooseChessMove.toString()+'\nonmessage=e=>postMessage(chooseChessMove(...e.data));';
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
   const fen=chessGame.fen(), level=Number(chessLevel.value);
   const fallback=()=>playChessMove(chooseChessMove(fen,Math.min(level,2)));
@@ -461,3 +463,47 @@ async function chessOnlineMove(move){
 }
 
 
+
+// V26: independent read-only replay. Never sends moves, rewinds clocks, or writes records.
+const chessReviewDialog=chessEl('chess-review');
+let chessReviewMoves=[], chessReviewFrames=[], chessReviewPly=0;
+function chessReviewClose(){if(chessReviewDialog.open)chessReviewDialog.close();}
+function chessReviewRefresh(force=false){
+  if(!force&&!chessReviewDialog.open)return;
+  const moves=chessGame.history({verbose:true});
+  if(!force&&moves.length===chessReviewMoves.length)return;
+  const follow=force||chessReviewPly===chessReviewMoves.length;
+  const position=new Chess();const frames=[position.fen()];
+  for(const move of moves){if(!position.move({from:move.from,to:move.to,promotion:move.promotion}))return;frames.push(position.fen());}
+  chessReviewMoves=moves;chessReviewFrames=frames;
+  chessReviewPly=follow?moves.length:Math.min(chessReviewPly,moves.length);
+  chessReviewRender();
+}
+function chessReviewRender(){
+  const pos=new Chess(chessReviewFrames[chessReviewPly]);const move=chessReviewMoves[chessReviewPly-1];
+  const board=chessEl('chess-review-board');board.replaceChildren();
+  const black=playerColor==='b';
+  const squares=black?[...pos.SQUARES].reverse():pos.SQUARES;
+  for(const [i,square] of squares.entries()){
+    const piece=pos.get(square);const cell=document.createElement('div');cell.dataset.square=square;
+    cell.className='chess-cell '+((Math.floor(i/8)+i)%2?'olive':'cream');
+    if(move?.from===square)cell.classList.add('review-from');if(move?.to===square)cell.classList.add('review-to');
+    if(piece){const img=document.createElement('img');img.className='chess-piece';img.src=chessArt[piece.color+piece.type.toUpperCase()];img.alt=(piece.color==='w'?'Világos ':'Sötét ')+pieceNames[piece.type];img.draggable=false;cell.append(img);}
+    board.append(cell);
+  }
+  for(const [id,labels] of [['chess-review-files',black?'hgfedcba':'abcdefgh'],['chess-review-ranks',black?'12345678':'87654321']]){
+    chessEl(id).replaceChildren(...Array.from(labels,letter=>{const s=document.createElement('span');s.textContent=letter;return s;}));
+  }
+  const total=chessReviewMoves.length;
+  chessEl('chess-review-info').textContent=chessReviewPly+' / '+total+' fél-lépés · '+(move?(move.color==='w'?'Világos':'Sötét')+': '+pieceNames[move.piece]+' '+move.from+' → '+move.to+(move.san?' ('+move.san+')':''):'Kezdőállás');
+  const range=chessEl('chess-review-range');range.max=String(total);range.value=String(chessReviewPly);range.disabled=!total;
+  for(const btn of chessReviewDialog.querySelectorAll('[data-review]'))btn.disabled=['first','prev'].includes(btn.dataset.review)?chessReviewPly===0:chessReviewPly===total;
+}
+function chessReviewOpen(){if(!playerColor||matchArea.hidden)return;chessReviewRefresh(true);if(!chessReviewDialog.open)chessReviewDialog.showModal();}
+chessEl('chess-history-open').onclick=chessReviewOpen;
+chessEl('chess-history-end').onclick=chessReviewOpen;
+chessEl('chess-review-close').onclick=chessReviewClose;
+chessEl('chess-review-range').oninput=e=>{chessReviewPly=Number(e.target.value);chessReviewRender();};
+chessReviewDialog.addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const n=chessReviewMoves.length;chessReviewPly=({first:0,prev:Math.max(0,chessReviewPly-1),next:Math.min(n,chessReviewPly+1),last:n})[b.dataset.review];chessReviewRender();});
+chessReviewDialog.addEventListener('keydown',e=>{if(e.target.type==='range')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();chessReviewPly=Math.min(chessReviewMoves.length,Math.max(0,chessReviewPly+(e.key==='ArrowLeft'?-1:1)));chessReviewRender();}});
+new MutationObserver(()=>{if(!chessEl('game-chess').classList.contains('active'))chessReviewClose();}).observe(chessEl('game-chess'),{attributes:true,attributeFilter:['class']});

@@ -1375,6 +1375,64 @@
       #game-neonjump .play-space {grid-area:1/2/5/3;height:100%;}
     }
 
+
+/* V26: review is a separate, read-only board, including in native fullscreen. */
+#chess-review {position:fixed;inset:0;margin:auto;width:min(94vw,540px);max-width:94vw;max-height:94dvh;padding:14px;overflow:auto;background:#202b24;color:#eef3e8;border:1px solid #718268;border-radius:14px;box-shadow:0 12px 50px #0008;overscroll-behavior:contain;}
+#chess-review::backdrop {background:#080e18b8;backdrop-filter:blur(7px);}
+#chess-review .review-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+#chess-review .review-layout {display:grid;gap:8px;min-width:0;}
+#game-chess #chess-review .chess-frame {width:min(100%,48dvh,420px);margin:auto;}
+#chess-review-board {display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));aspect-ratio:1;overflow:hidden;border-radius:3px;}
+#chess-review-board .chess-cell {cursor:default;}
+#chess-review-board .review-from {box-shadow:inset 0 0 0 3px #d97706;}
+#chess-review-board .review-to {box-shadow:inset 0 0 0 3px #2563eb;}
+#chess-review .review-tools {display:grid;gap:7px;min-width:0;align-content:center;}
+#chess-review .review-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+#chess-review .review-nav .btn {justify-content:center;min-height:40px;padding:5px;}
+#chess-review .btn {color:#eef3e8;background:#35463a;border-color:#637966;}
+#chess-review .btn:disabled {opacity:.4;cursor:default;}
+#chess-review-range {width:100%;accent-color:#b3ca8e;}
+#chess-review-info {font-size:.9rem;min-height:2.4em;line-height:1.35;}
+#chess-review-note {font-size:.75rem;color:#cbd5c5;line-height:1.4;}
+#chess-history-open {margin:3px auto;justify-content:center;flex:none;}
+#chess-end .btn + .btn {margin-top:5px;}
+@media (orientation:landscape) and (max-height:550px) {
+  #chess-review {width:min(96vw,800px);max-width:96vw;padding:9px;max-height:96dvh;}
+  #chess-review .review-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;}
+  #game-chess #chess-review .chess-frame {width:min(100%,calc(86dvh - 45px));}
+  #chess-review .review-head {margin-bottom:4px;}
+  /* Compact shared chrome in landscape. Let complex screens scroll inside their own view. */
+  .game-view.expanded-game:not(#game-neonjump) {height:100dvh;padding: max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:4px;overflow:auto;}
+  .game-view:is(.expanded-game,.active) .game-header {gap:4px;margin:0;}
+  .game-view:is(.expanded-game,.active) .game-title-group {flex:1 1 auto;gap:4px;}
+  .game-view:is(.expanded-game,.active) .game-title-group h2 {flex:0 0 auto;font-size:1rem;}
+  .game-view:is(.expanded-game,.active) .stat-pill {padding:3px 6px;font-size:.7rem;}
+  .game-view:is(.expanded-game,.active) .game-header .btn {min-height:32px;padding:5px 8px;font-size:.74rem;}
+  .game-view.expanded-game .play-space {min-height:100px;}
+  .game-view.expanded-game .controls-hint {font-size:.68rem;line-height:1.2;margin:0;}
+  .game-view.expanded-game :is(.mobile-pad,.game-subcontrols,.sio-controls,.pio-controls,.slope-controls,.runner-controls) {margin:0;gap:5px;}
+  .game-view.expanded-game :is(.mobile-pad,.game-subcontrols,.sio-controls,.pio-controls,.slope-controls,.runner-controls) .btn {min-height:36px;padding:5px 9px;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).active:not(.expanded-game) {min-height:0;height:calc(100dvh - 68px);}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).active .play-space {min-height:90px;flex:1 1 0;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game {display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,18%);grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game .game-header {grid-area:1/1/2/3;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game .controls-hint {display:none;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game .play-space {grid-area:2/1;min-height:0;height:100%;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game :is(.sio-controls,.pio-controls,.slope-controls,.runner-controls) {grid-area:2/2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;margin:0;}
+  :is(#game-snakeio,#game-paperio,#game-slope,#game-runner).expanded-game :is(.sio-controls,.pio-controls,.slope-controls,.runner-controls) .btn {width:100%;max-width:none;flex:none;min-height:40px;}
+  #game-snakeio.expanded-game .sio-controls .btn {min-height:64px;}
+  #game-snakeio.expanded-game .snakeio-stage,#game-paperio.expanded-game .paperio-stage,#game-slope.expanded-game .slope-stage {width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0;}
+  #game-runner.expanded-game .runner-stage {width:min(100cqw,80cqh,720px);}
+  #game-chess.expanded-game .chess-area {flex:1 1 0;}
+  #game-chess.expanded-game #chess-match:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:4px;flex:1 1 0;}
+  #game-chess.expanded-game #chess-match .play-space {grid-column:1;grid-row:1/6;min-height:0;height:100%;max-height:none;}
+  #game-chess.expanded-game #chess-match > :not(.play-space) {grid-column:2;width:100%;}
+  #game-chess.expanded-game #chess-match > .chess-tray {min-width:0;}
+  #game-chess.expanded-game #chess-history-open {width:auto;justify-self:center;}
+  #game-chess.expanded-game .chess-frame {width:min(100cqw,100cqh);}
+  #game-chess.expanded-game .chess-lobby {max-height:100%;overflow:auto;}
+  #game-tetris.expanded-game .play-space,#game-dino.expanded-game .play-space,#game-reaction.expanded-game .play-space {min-height:110px;}
+}
 </style>
   <script>
 
@@ -1649,9 +1707,16 @@
         <button class="btn" data-side="w">Fehér</button><button class="btn" data-side="b">Fekete</button><button class="btn" data-side="random">Véletlen</button></div>
       <div id="chess-match" hidden><div class="chess-tray"><span id="chess-opponent-name">Gép</span><span id="chess-taken-robot" aria-label="Az ellenfél által leütött figurák"></span><span class="chess-clock" id="chess-clock-opponent" hidden>∞</span></div><div class="chess-frame"><div id="chess-board" aria-label="Sakktábla"></div><section id="chess-end" aria-labelledby="chess-end-title" hidden>
         <div role="status"><h3 id="chess-end-title">Vége a partinak</h3><p id="chess-result"></p></div>
-        <button type="button" class="btn btn-primary" onclick="resetChess()">Új játék</button>
-      </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span><span class="chess-clock" id="chess-clock-player" hidden>∞</span></div><p id="chess-status" role="status"></p><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
+        <button type="button" class="btn btn-primary" onclick="resetChess()">Új játék</button><button type="button" class="btn" id="chess-history-end">Lépések visszanézése</button>
+      </section><div aria-hidden="true" class="chess-files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div aria-hidden="true" class="chess-ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div><div class="chess-tray">Te<span id="chess-taken-player" aria-label="Az általad leütött figurák"></span><span class="chess-clock" id="chess-clock-player" hidden>∞</span></div><p id="chess-status" role="status"></p><button type="button" class="btn" id="chess-history-open">↶ Lépéselőzmények</button><div id="chess-promotion" hidden><button class="btn" data-piece="q">Vezér</button><button class="btn" data-piece="r">Bástya</button><button class="btn" data-piece="b">Futó</button><button class="btn" data-piece="n">Huszár</button></div>
       </div></div>
+      <dialog id="chess-review" aria-labelledby="chess-review-title">
+        <div class="review-head"><h3 id="chess-review-title">Lépéselőzmények</h3><button type="button" class="btn" id="chess-review-close" aria-label="Bezárás">✕</button></div>
+        <div class="review-layout">
+          <div class="chess-frame"><div id="chess-review-board" role="img" aria-label="Visszajátszott sakktábla"></div><div class="chess-files" id="chess-review-files" aria-hidden="true"></div><div class="chess-ranks" id="chess-review-ranks" aria-hidden="true"></div></div>
+          <div class="review-tools"><p id="chess-review-info" aria-live="polite"></p><input id="chess-review-range" type="range" min="0" max="0" value="0" aria-label="Játszma lépései"><div class="review-nav"><button type="button" class="btn" data-review="first" aria-label="Kezdőállás">⏮</button><button type="button" class="btn" data-review="prev" aria-label="Előző lépés">◀</button><button type="button" class="btn" data-review="next" aria-label="Következő lépés">▶</button><button type="button" class="btn" data-review="last" aria-label="Legutóbbi állás">⏭</button></div><p id="chess-review-note">Narancs: kiinduló mező · Kék: célmező. Csak visszanézés, a játszma nem változik. Online az óra tovább jár.</p></div>
+        </div>
+      </dialog>
     </section>
 
 
@@ -1936,7 +2001,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
