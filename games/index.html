@@ -1657,6 +1657,33 @@ body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
 }
 @media (max-width:640px),(pointer:coarse){.game-view.active .game-header{gap:4px}.game-view.active .game-title-group{gap:4px}.game-view.active .game-title-group h2{font-size:.94rem}.game-view.active .game-header .btn{padding:4px 7px}.game-view.active.expanded-game .game-header{flex-wrap:wrap}.game-view.active.expanded-game .game-title-group{flex:1 1 50%;}.game-view.active .stat-pill{font-size:.69rem}}
 
+
+/* V29.1 – compact normal view, full area only in fullscreen. */
+body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:not(.expanded-game)){padding-bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px))}
+@media (min-width:760px) and (min-height:550px) and (pointer:fine){
+ .app:has(.game-view.active:not(.expanded-game)){justify-content:flex-start;padding-top:clamp(8px,2vh,20px);gap:10px}
+ .game-view.active:not(.expanded-game){height:min(var(--normal-game-height,720px),calc(100dvh - 94px));flex:0 1 auto;min-height:0}
+ .app:has(:is(#game-g2048,#game-snake).active:not(.expanded-game)){--normal-game-width:520px;--normal-game-height:535px}
+ .app:has(#game-tetris.active:not(.expanded-game)){--normal-game-width:440px;--normal-game-height:595px}
+ .app:has(#game-reaction.active:not(.expanded-game)){--normal-game-width:620px;--normal-game-height:355px}
+ .app:has(#game-chess.active:not(.expanded-game)){--normal-game-width:630px;--normal-game-height:650px}
+ .app:has(#game-chess.active:not(.expanded-game) #chess-match[hidden]){max-width:560px}
+ #game-chess.active:not(.expanded-game):has(#chess-match[hidden]){height:auto;max-height:calc(100dvh - 94px)}
+ .app:has(#game-blast.active:not(.expanded-game)){--normal-game-width:600px;--normal-game-height:600px}
+ .app:has(#game-wpm.active:not(.expanded-game)){--normal-game-width:740px;--normal-game-height:390px}
+ .app:has(#game-wordle.active:not(.expanded-game)){--normal-game-width:535px;--normal-game-height:610px}
+ .app:has(#game-runner.active:not(.expanded-game)){--normal-game-width:480px;--normal-game-height:650px}
+ .app:has(#game-neonjump.active:not(.expanded-game)){--normal-game-width:465px;--normal-game-height:640px}
+ #game-neonjump.active:not(.expanded-game){flex:0 1 auto;height:min(640px,calc(100dvh - 94px));padding:14px;gap:10px}
+}
+@media (pointer:coarse) and (min-width:641px) and (orientation:portrait){
+ .app:has(:is(#game-g2048,#game-snake,#game-tetris,#game-runner,#game-neonjump,#game-wordle,#game-chess,#game-blast).active:not(.expanded-game)){max-width:600px}
+}
+@media (max-width:759px) and (orientation:portrait){
+ :is(#game-g2048,#game-snake,#game-reaction,#game-wpm).active:not(.expanded-game){flex:0 1 auto;height:min(560px,calc(100dvh - 70px))}
+ :is(#game-tetris,#game-blast,#game-wordle,#game-runner,#game-neonjump).active:not(.expanded-game){flex:0 1 auto;height:min(680px,calc(100dvh - 70px))}
+}
+@media (max-height:540px){body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:not(.expanded-game)){padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
