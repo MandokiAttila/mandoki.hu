@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;};
 const versionLabel=document.querySelector('header .brand small');
 function showVersion(version){if(!/^\d+(?:\.\d+){0,3}$/.test(version))return;document.title='Mandoki • Admin V'+version;if(versionLabel)versionLabel.textContent='Központi weboldalkezelés · V'+version;}
-showVersion('29.1');fetch('/version.json?check='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('version');return r.json();}).then(x=>showVersion(String(x.version))).catch(()=>{});
+showVersion('29.2');fetch('/version.json?check='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('version');return r.json();}).then(x=>showVersion(String(x.version))).catch(()=>{});
 const cfg=window.GAME_ACCOUNT_CONFIG, fixedEmail=String(window.MANDOKI_ADMIN_CONFIG?.email||'').trim();
 const v=$('view');let db,active=false,tab='overview',docs={},dirty=new Set(),busy=false,viewEpoch=0,offset=0,search='';
 const clone=x=>JSON.parse(JSON.stringify(x));
