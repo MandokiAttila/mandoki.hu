@@ -1601,6 +1601,62 @@ body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
 .game-info-dialog kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:27px;padding:3px 7px;border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;background:var(--card);font:inherit;font-weight:700;font-size:.78rem;line-height:1.1;color:var(--text);white-space:nowrap;box-shadow:0 1px 2px #0002}
 .game-info-dialog .gi-admin{margin-top:10px;white-space:pre-line}.game-info-dialog .gi-close{min-width:36px;justify-content:center}
 
+
+/* V28.3: compact chess setup, full available space only during a match. */
+.game-view.active .game-screen-button{font-size:0!important;width:34px;min-width:34px;justify-content:center;padding:0!important}
+.game-view.active .game-screen-button::before{content:'⛶';font-size:1.35rem;line-height:1}
+.game-view.active.expanded-game .game-screen-button::before{content:'↙';font-size:1.35rem}
+.app:has(#game-chess.active:not(.expanded-game) #chess-match[hidden]){max-width:560px;justify-content:center;gap:12px}
+#game-chess.active:not(.expanded-game):has(#chess-match[hidden]){flex:0 1 auto;width:100%;padding:clamp(12px,3vw,24px);gap:14px}
+#game-chess.active:has(#chess-match[hidden]) .game-header{max-width:510px;margin-inline:auto}
+#game-chess.active:not(.expanded-game):has(#chess-match[hidden]) .chess-area{flex:0 1 auto;max-width:510px;gap:8px}
+#game-chess.active:has(#chess-match[hidden]) .chess-lobby{margin:0 auto;width:100%;border:0;background:transparent;padding:0;box-shadow:none}
+#game-chess.active:has(#chess-match[hidden]) .chess-lobby h3{margin:6px 0 14px}
+#game-chess.active:has(#chess-match[hidden]) .chess-mode-description{min-height:0;margin:12px 0;padding:12px}
+#game-chess.active:has(#chess-match[hidden]) .chess-setting{margin:8px 0}
+#game-chess.active:has(#chess-match[hidden]) #chess-choose:not([hidden]){margin:0 auto;padding:10px 0;width:100%}
+#game-chess.active.expanded-game:has(#chess-match[hidden]) .chess-area{justify-content:center;max-width:510px;margin-inline:auto}
+@media(max-height:540px){
+ .app:has(#game-chess.active:not(.expanded-game) #chess-match[hidden]){justify-content:flex-start;gap:5px}
+ #game-chess.active:not(.expanded-game):has(#chess-match[hidden]){flex:1 1 0;padding:8px;gap:5px}
+ #game-chess.active:not(.expanded-game):has(#chess-match[hidden]) .chess-area{flex:1 1 0;justify-content:center;gap:3px}
+ #game-chess.active:has(#chess-match[hidden]) .chess-mode-card{min-height:60px;padding:5px;gap:3px}
+ #game-chess.active:has(#chess-match[hidden]) .chess-mode-card i{font-size:1.1rem}
+ #game-chess.active:has(#chess-match[hidden]) .chess-mode-description{margin:5px 0;padding:6px;font-size:.75rem;line-height:1.3}
+ #game-chess.active:has(#chess-match[hidden]) .chess-lobby h3{margin:3px 0 6px;font-size:1rem}
+ #game-chess.active:has(#chess-match[hidden]) .chess-setting{margin:3px 0}
+ #game-chess.active:has(#chess-match[hidden]) #chess-choose:not([hidden]){padding:3px 0}
+ #game-chess.active:has(#chess-match[hidden]) #chess-choose h3{margin:0 0 6px}
+}
+
+.site-login-note{display:block;color:var(--text);font-size:.73rem;font-weight:650;margin-top:8px;opacity:.85}
+/* V29: content-sized panels on larger screens; actual fullscreen unchanged. */
+.game-info-dialog .gi-copy{white-space:pre-line;overflow-wrap:anywhere}.game-info-dialog .gi-row{align-items:flex-start}.game-info-dialog .gi-keys{max-width:62%}.game-info-dialog kbd{overflow-wrap:anywhere;max-width:100%}
+.game-view.active .game-header{column-gap:8px;row-gap:6px}.game-view.active .game-title-group{column-gap:7px;row-gap:5px}
+.game-view.active .game-title-group h2{flex-shrink:1;overflow-wrap:anywhere}
+.game-view.active .game-header .btn{flex-shrink:0}
+@media (min-width:760px) and (min-height:550px) and (pointer:fine){
+ .app:has(.game-view.active:not(.expanded-game)){max-width:var(--normal-game-width,1000px);gap:10px;justify-content:center}
+ .game-view.active:not(.expanded-game){flex:0 1 auto;width:100%;height:min(var(--normal-game-height,720px),calc(100dvh - 60px));padding:14px;gap:10px}
+ .app:has(:is(#game-g2048,#game-snake,#game-tetris).active:not(.expanded-game)){--normal-game-width:640px;--normal-game-height:640px}
+ .app:has(#game-dino.active:not(.expanded-game)){--normal-game-width:840px;--normal-game-height:420px}
+ .app:has(#game-reaction.active:not(.expanded-game)){--normal-game-width:660px;--normal-game-height:440px}
+ .app:has(#game-chess.active:not(.expanded-game)){--normal-game-width:720px;--normal-game-height:720px}
+ .app:has(#game-chess.active:not(.expanded-game) #chess-match[hidden]){max-width:560px}
+ #game-chess.active:not(.expanded-game):has(#chess-match[hidden]){height:auto;max-height:calc(100dvh - 64px)}
+ .app:has(#game-solitaire.active:not(.expanded-game)){--normal-game-width:920px;--normal-game-height:680px}
+ .app:has(#game-blast.active:not(.expanded-game)){--normal-game-width:740px;--normal-game-height:680px}
+ .app:has([id="game-21"].active:not(.expanded-game)){--normal-game-width:840px;--normal-game-height:600px}
+ .app:has(#game-wpm.active:not(.expanded-game)){--normal-game-width:800px;--normal-game-height:470px}
+ .app:has(#game-wordle.active:not(.expanded-game)){--normal-game-width:600px;--normal-game-height:700px}
+ .app:has(:is(#game-runner,#game-neonjump).active:not(.expanded-game)){--normal-game-width:660px;--normal-game-height:760px}
+ .app:has(:is(#game-neondash,#game-arena).active:not(.expanded-game)){--normal-game-width:1000px;--normal-game-height:680px}
+ .app:has(:is(#game-snakeio,#game-paperio,#game-slope).active:not(.expanded-game)){--normal-game-width:1000px;--normal-game-height:720px}
+ .game-view.active:not(.expanded-game) .game-header .btn{min-height:36px;padding:7px 10px}
+ .game-view.active:not(.expanded-game) .game-info-button,.game-view.active:not(.expanded-game) .game-screen-button{width:36px;min-width:36px}
+}
+@media (max-width:640px),(pointer:coarse){.game-view.active .game-header{gap:4px}.game-view.active .game-title-group{gap:4px}.game-view.active .game-title-group h2{font-size:.94rem}.game-view.active .game-header .btn{padding:4px 7px}.game-view.active.expanded-game .game-header{flex-wrap:wrap}.game-view.active.expanded-game .game-title-group{flex:1 1 50%;}.game-view.active .stat-pill{font-size:.69rem}}
+
 </style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
@@ -1914,12 +1970,12 @@ body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
 
     <section class="game-view" id="game-21">
       <div class="game-header">
-        <div class="game-title-group"><h2>21 – Kártyapárbaj</h2><span class="stat-pill">Te: <span id="twentyone-total">0</span></span><span class="stat-pill">Gép: <span id="twentyone-machine-total">0</span></span></div>
+        <div class="game-title-group"><h2>21 – Kártyapárbaj</h2><span class="stat-pill">Te: <span id="twentyone-total">0</span></span><span class="stat-pill"><span data-21-bot-name>Gép</span>: <span id="twentyone-machine-total">0</span></span></div>
         <button class="btn btn-primary" type="button" onclick="nextTwentyone()">Új párbaj</button>
       </div>
       <p class="controls-hint">Felváltva válasszatok a közös, nyílt lapokból. Megállhatsz, amikor szeretnél. A 21-et meg nem haladó, ahhoz legközelebbi összeg nyer. Ha mindketten túllépik, döntetlen. Az ász értéke 1.</p>
       <div class="twentyone-stage">
-        <div class="twentyone-zone twentyone-robot-zone"><div class="twentyone-label">Gép</div><div class="twentyone-cards" id="twentyone-machine" aria-label="A gép lapjai"></div></div>
+        <div class="twentyone-zone twentyone-robot-zone"><div class="twentyone-label" data-21-bot-name>Gép</div><div class="twentyone-cards" id="twentyone-machine" aria-label="A gép lapjai"></div></div>
         <div class="twentyone-zone twentyone-pool-zone"><div class="twentyone-label">Közös, választható lapok</div><div class="twentyone-cards" id="twentyone-pool" aria-label="Választható lapok"></div></div>
         <div class="twentyone-zone twentyone-player-zone"><div class="twentyone-label">A lapjaid</div><div class="twentyone-cards" id="twentyone-hand" aria-label="A lapjaid"></div></div>
         <div class="twentyone-actions">
@@ -1933,7 +1989,7 @@ body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
             <h3 id="twentyone-end-title">Vége a párbajnak!</h3>
             <div class="twentyone-result-scores">
               <div>Te<strong id="twentyone-end-player">0</strong></div>
-              <div>Gép<strong id="twentyone-end-machine">0</strong></div>
+              <div><span data-21-bot-name>Gép</span><strong id="twentyone-end-machine">0</strong></div>
             </div>
             <button type="button" class="btn btn-primary" id="twentyone-end-new" onclick="nextTwentyone()">Új játék</button>
           </div>
@@ -2039,7 +2095,7 @@ body:has(#game-wpm.active){height:min(100dvh,var(--game-visible-height,100dvh))}
         <div class="arena-hud"><div class="arena-health"><div class="arena-health-label"><i class="fa-solid fa-heart" aria-hidden="true"></i> ÉLETERŐ <strong id="arena-energy">100</strong><small>/100</small></div><div class="arena-health-track" role="progressbar" aria-label="Életerő" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="arena-health-track"><div id="arena-health-fill"></div></div></div><span id="arena-mode">HANGÁR</span></div>
         <div id="arena-panel" class="arena-panel"><div class="arena-panel-inner">
           <h3 id="arena-title">Neon Arena</h3><p id="arena-description">Teljesíts három robothullámot! Válassz arénát és nehézséget.</p>
-          <div id="arena-settings"><p>Pálya</p><div class="arena-options"><button class="btn" data-arena-map="0" aria-pressed="true">Hangár</button><button class="btn" data-arena-map="1" aria-pressed="false">Labor</button><button class="btn" data-arena-map="2" aria-pressed="false">Raktár</button><button class="btn" data-arena-map="3" aria-pressed="false">Átrium</button></div><p id="arena-map-desc" class="arena-map-desc"></p><p style="margin-top:8px">Nehézség</p><div class="arena-options"><button class="btn" data-arena-level="0" aria-pressed="false">Könnyű</button><button class="btn" data-arena-level="1" aria-pressed="true">Normál</button><button class="btn" data-arena-level="2" aria-pressed="false">Nehéz</button></div></div>
+          <div id="arena-settings"><p id="arena-bot-names" class="gi-copy" style="font-size:.75rem;overflow-wrap:anywhere"></p><p>Pálya</p><div class="arena-options"><button class="btn" data-arena-map="0" aria-pressed="true">Hangár</button><button class="btn" data-arena-map="1" aria-pressed="false">Labor</button><button class="btn" data-arena-map="2" aria-pressed="false">Raktár</button><button class="btn" data-arena-map="3" aria-pressed="false">Átrium</button></div><p id="arena-map-desc" class="arena-map-desc"></p><p style="margin-top:8px">Nehézség</p><div class="arena-options"><button class="btn" data-arena-level="0" aria-pressed="false">Könnyű</button><button class="btn" data-arena-level="1" aria-pressed="true">Normál</button><button class="btn" data-arena-level="2" aria-pressed="false">Nehéz</button></div></div>
           <button class="btn btn-primary" id="arena-start" type="button">Indítás</button><button class="btn" id="arena-menu" type="button" hidden>Beállítások</button>
         </div></div>
       </div>
@@ -2118,6 +2174,7 @@ try {
 
     function activateGame(name) {
       if (window.MandokiGames?.blocked(name)) return;
+      if(window.MandokiGames?.needsLogin(name)){document.getElementById('ac-profile-btn')?.click();return;}
       if (name === 'arena' && mobileGameView.matches) return;
       window.scrollTo(0, 0);
       if (activeGame === "solitaire") solStopSession();
@@ -2163,7 +2220,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(['snakeio','paperio','chess','21','arena'].includes(file)?'29':file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -2172,6 +2229,10 @@ async function openGame(name){
  const epoch=++gameLoadEpoch,notice=document.getElementById('game-load-status');
  notice.hidden=false;notice.textContent='Játék betöltése…';
  try{
+  await window.MandokiGames?.ready;
+  if(epoch!==gameLoadEpoch)return;
+  if(window.MandokiGames?.blocked(name)){notice.hidden=true;return;}
+  if(window.MandokiGames?.needsLogin(name)){notice.hidden=true;document.getElementById('ac-profile-btn')?.click();return;}
   for(const file of gameFiles[name])await loadGameScript(file);
   if(epoch!==gameLoadEpoch)return;
   notice.hidden=true;
@@ -2548,6 +2609,7 @@ https://github.com/LexLuengas/chessnut-pieces
 /* V28.2: accessible per-game information; existing admin hints remain in the DOM. */
 (()=>{
 const info={"g2048": ["Csúsztasd össze az azonos értékű lapkákat. A cél a 2048-as lapka elérése, majd a lehető legmagasabb pontszám.", [["Mozgatás", "↑", "←", "↓", "→", "W", "A", "S", "D"], ["Újrakezdés a játék végén", "Space"]], "Húzd az ujjad a táblán vagy használd a nyílgombokat."], "snake": ["Gyűjtsd az élelmet, növeld a kígyót, és kerüld a falat és a saját testedet.", [["Irányítás", "↑", "←", "↓", "→", "W", "A", "S", "D"], ["Újrakezdés a játék végén", "Space"]], "Húzd az ujjad a pályán, vagy használd a nyílgombokat."], "snakeio": ["Gyűjts energiát a neon arénában, növekedj, és kerüld a többi kígyó testét. A gyorsítás a méretedből fogyaszt, a kezdőméretnél leáll.", [["Irányítás", "Egér", "W", "A", "S", "D", "↑", "←", "↓", "→"], ["Gyorsítás", "Space", "Egérgomb"], ["Szünet", "P"]], "Húzd az ujjad a pályán; a villám gombbal gyorsíthatsz."], "paperio": ["Zárj körbe új területeket, majd térj vissza a saját mezőidre. Védd a nyomvonalad, és kerüld a többi játékost.", [["Fordulás", "W", "A", "S", "D", "↑", "←", "↓", "→"], ["Szünet", "P"]], "Húzd az ujjad a kívánt irányba, vagy használd a nyílgombokat."], "tetris": ["Rendezd az eső alakzatokat teljes vízszintes sorokba. A megtelt sorok eltűnnek; ne engedd, hogy a pálya beteljen.", [["Mozgatás", "←", "→"], ["Forgatás", "↑"], ["Gyors leeresztés", "↓"], ["Azonnali leejtés / újrakezdés", "Space"]], "Csúsztasd az ujjad oldalra. A forgató és leejtő gombokkal alakíthatod a darabokat."], "dino": ["Ugorj át az egyre gyorsabban érkező akadályokon, és szerezz minél több pontot.", [["Ugrás", "↑", "W", "Space"], ["Újrakezdés a játék végén", "Space"]], "Koppints a pályára vagy az Ugrás gombra."], "reaction": ["Várd meg, míg a mező zöldre vált, majd reagálj a lehető leggyorsabban. A túl korai kattintás érvénytelen próbát eredményez.", [["Indítás / reakció / új próba", "Space", "Kattintás"]], "Koppints a színváltó mezőre."], "chess": ["Játssz a gép ellen vagy online szobakóddal. A cél a matt. A lépéselőzményekben visszanézheted a partit, az aktuális állás módosítása nélkül.", [["Figura kiválasztása, célmező", "Kattintás"], ["Lépéselőzmények", "⏮", "◀", "▶", "⏭"]], "Koppints a figurára, majd a célmezőre. A visszajátszás alatt az online óra tovább jár."], "solitaire": ["Építs négy azonos színű, ásztól királyig tartó alapot. Az oszlopokban csökkenő sorrendben és váltakozó színnel rakd a lapokat.", [["Lap mozgatása", "Húzás"], ["Automatikus lépés", "Kattintás"]], "Húzd a lapokat vagy koppints rájuk; az alsó és felső paklikat is érintéssel kezelheted."], "blast": ["Tölts ki teljes sorokat vagy oszlopokat a rendelkezésre álló alakzatokból. A megtelt vonalak eltűnnek.", [["Alakzat elhelyezése", "Húzás"], ["Kiválasztás és célmező", "Kattintás"]], "Húzd az alakzatot a táblára, vagy válassz egy alakzatot és koppints a helyére."], "21": ["A meglévő kártyapárbaj szabályai szerint a nyílt lapokból választasz. A menet eredményét a játék jelzi.", [["Kiválasztás", "Kattintás"]], "A képernyőn lévő lapok és gombok kezelhetők érintéssel."], "wpm": ["Gépeld le a kijelölt szavakat minél pontosabban. A WPM a helyesen rögzített karakterek számából számított percenkénti szósebesség. Választható nyelv és időtartam.", [["Betűk beírása", "A–Z"], ["Következő szó", "Space"], ["Hibajavítás", "Backspace"]], "Használd a telefon billentyűzetét a beviteli mezőben."], "runner": ["Három sávban haladsz egyre gyorsabban. Válts sávot, ugorj vagy csússz át az akadályok között. A fel/le gomb nyomva tartása ismétli a mozdulatot.", [["Sávváltás", "←", "→", "A", "D"], ["Ugrás", "↑", "W", "Space"], ["Csúszás / gyors leérkezés", "↓", "S"]], "Húzd az ujjad a megfelelő irányba vagy használd a képernyőn lévő gombokat."], "slope": ["Gurulj végig a neonpályán, kerüld a piros akadályokat, használd az ugratókat és a gyorsítókat.", [["Kormányzás", "←", "→", "A", "D"], ["Ugrás", "↑", "W"], ["Szünet", "Space", "P"]], "Tartsd nyomva a bal vagy jobb gombot; a középső gombbal ugorhatsz."], "neonjump": ["Automatikusan ugrálsz egyre magasabbra. Zöld: tartós. Sárga: egy ugrás után eltűnik. Piros tüskés: veszélyes. Kék pluszjeles: biztonságos szuperugrás.", [["Mozgatás", "←", "→", "A", "D"], ["Indítás / szünet", "Space", "P"]], "Tartsd nyomva a bal vagy jobb gombot, vagy a játéktér megfelelő felét."], "wordle": ["Találd ki az ötkarakteres magyar vagy angol szót hat próbálkozásból. Zöld: jó helyen. Sárga: rossz helyen. Szürke: nincs ilyen betű vagy minden előfordulását megtaláltad. Magyarul az ékezetek számítanak, a cs, sz és más betűkapcsolatok két mezőt foglalnak el.", [["Tipp beírása", "A–Z", "Á", "É", "Í", "Ó", "Ö", "Ő", "Ú", "Ü", "Ű"], ["Tipp ellenőrzése", "Enter"], ["Törlés", "Backspace"]], "Használd a játékon belüli billentyűzetet."], "neondash": ["Juss el a pálya végéig. A piros tüskék és fűrészek veszélyesek. A sárga padok és gömbök ugrást adnak, a portálok játékmódot, méretet, sebességet vagy gravitációt váltanak. A gyakorlómód nem ad XP-t vagy rekordot.", [["Kocka / ugrógömb", "Space", "↑", "W"], ["Űrhajó / Wave: nyomva fel, elengedve le", "Space", "↑", "W"], ["Golyó: gravitációváltás; UFO: új ugrás", "Space", "↑", "W"], ["Szünet", "P"]], "Koppints a játéktérre, illetve tartsd nyomva repüléshez. Fordított gravitációban az irányok megfordulnak."], "arena": ["Fedezd fel a virtuális neon arénákat, és teljesítsd a robothullámokat.", [["Mozgás", "W", "A", "S", "D"], ["Nézelődés", "Egér"], ["Fényimpulzus", "Kattintás", "Space"], ["Szünet", "Esc", "P"]], "Ez a játék telefonon nem elérhető."]};
+const legacyDefaults={"chess": {"description": "Játssz a gép ellen, öt nehézségi fokozaton.", "controls": "", "controlsMobile": ""}, "g2048": {"description": "Csúsztasd és egyesítsd az azonos számokat, érd el a 2048-at és döntsd meg a rekordod.", "controls": "Irányítás: Nyilak vagy WASD (mobilon húzás vagy gombok).", "controlsMobile": ""}, "snake": {"description": "Gyűjtsd össze a pontokat, gyorsulj egyre jobban, és ne ütközz falnak vagy önmagadba.", "controls": "Irányítás: Nyilak vagy WASD (mobilon húzás vagy gombok).", "controlsMobile": ""}, "snakeio": {"description": "Növekedj egy hatalmas neon arénában, versenyezz különböző méretű és ügyességű botokkal!", "controls": "Egér / WASD / nyilak: irányítás · SPACE vagy egérgomb: gyorsítás (méretbe kerül) · P: szünet. Telefonon húzd az ujjad a pályán!", "controlsMobile": ""}, "paperio": {"description": "Foglalj területet a neon arénában, zárd be a nyomvonalad, és előzd meg a botokat!", "controls": "WASD / nyilak: fordulás · P: szünet · Mobilon húzd az ujjad vagy használd a nyilakat. Térj vissza a saját területedre, hogy új mezőket foglalj!", "controlsMobile": ""}, "tetris": {"description": "Forgasd és illeszd egymáshoz az alakzatokat, tüntesd el a sorokat és gyűjts pontokat.", "controls": "Irányítás: ← → mozgatás, ↑ forgatás, ↓ gyorsítás, SPACE leejtés. Játék vége után SPACE: újrakezdés.", "controlsMobile": "Csúsztasd az ujjad a pályán jobbra vagy balra. Forgatáshoz és leejtéshez használd az alsó gombokat."}, "dino": {"description": "Ugorj át az akadályokon, és próbálj minél tovább életben maradni!", "controls": "Ugrás: ↑, W vagy koppintás a pályára. Játék vége után SPACE: újrakezdés.", "controlsMobile": ""}, "reaction": {"description": "Várd meg a zöld jelzést, majd nyomd meg a SPACE-t, és mérd le a reakcióidődet.", "controls": "SPACE vagy kattintás: indítás, reakciómérés és újrapróbálás. Várd meg, amíg pirosról zöldre vált! Ha túl korán nyomsz, a próba érvénytelen lesz.", "controlsMobile": ""}, "solitaire": {"description": "Klasszikus Klondike pasziánsz, időmérővel", "controls": "Húzd a lapot a helyére, vagy kattints rá az automatikus lépéshez.", "controlsMobile": ""}, "blast": {"description": "Helyezd el a színes blokkokat, töltsd ki a sorokat és oszlopokat, és döntsd meg a rekordod!", "controls": "Húzd az alakzatokat a táblára, vagy válassz egy elemet és koppints a helyére. A teljes sorok és oszlopok eltűnnek.", "controlsMobile": ""}, "21": {"description": "Versenyezz a géppel a nyílt lapokból: kerülj minél közelebb a 21-hez anélkül, hogy túllépnéd!", "controls": "Felváltva válasszatok a közös, nyílt lapokból. Megállhatsz, amikor szeretnél. A 21-et meg nem haladó, ahhoz legközelebbi összeg nyer. Ha mindketten túllépik, döntetlen. Az ász értéke 1.", "controlsMobile": ""}, "wpm": {"description": "Gépeld le a szavakat minél gyorsabban és pontosabban, és döntsd meg a rekordodat!", "controls": "Írd le a kijelölt szót, majd nyomj szóközt a következőhöz. Az idő az első betűnél indul. A hibákat visszatörléssel javíthatod.", "controlsMobile": ""}, "runner": {"description": "Száguldj a város háromsávos utcáin! Ugorj, csússz és válts sávot az egyre gyorsabb, kiszámíthatatlan akadálysorok között.", "controls": "← → / A D: sávváltás · ↑ / W / SPACE: ugrás · ↓ / S: csúszás vagy gyors leérkezés. Tartsd nyomva a fel/le gombot az ismétléshez. Mobilon húzd az ujjad vagy használd a gombokat.", "controlsMobile": ""}, "slope": {"description": "Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!", "controls": "← → / A D: kormányzás · ↑ / W: ugrás · SPACE / P: szünet. Telefonon tartsd nyomva a bal vagy jobb gombot, a középső gombbal pedig ugorj.", "controlsMobile": ""}, "arena": {"description": "Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!", "controls": "WASD: mozgás · Egér: nézelődés minden irányba · Kattintás / Space: fényimpulzus · Szenzor: dupla találati érték · Esc / P: szünet. Mobilon joystick és húzás.", "controlsMobile": ""}, "neonjump": {"description": "Ugrálj egyre magasabbra a kiszámíthatatlan neonplatformokon! Kerüld a pirosakat, használd a kék rugókat, és döntsd meg a rekordodat!", "controls": "← → / A D: irányítás · SPACE / P: indítás vagy szünet. Automatikus ugrás. Mobilon tartsd nyomva a bal/jobb gombot vagy érintsd meg a játéktér megfelelő felét.", "controlsMobile": ""}, "wordle": {"description": "Találd ki az ötkarakteres magyar vagy angol szót hat próbálkozásból! A színek segítenek.", "controls": "Írd be az ötkarakteres szót, majd Enter. Zöld: jó helyen · sárga: rossz helyen · szürke: nincs több ilyen betű. Magyar módban az ékezetek számítanak; a cs, sz stb. két mező.", "controlsMobile": ""}, "neondash": {"description": "Nyolc ritmusos pálya, öt játékmód, repülés, gravitációs portálok és gyakorlómód. Juss el a pálya végéig!", "controls": "SPACE / ↑ / W / érintés: kocka – ugrás; űrhajó és wave – nyomva emelkedik, elengedve süllyed; golyó – gravitációváltás a talajon; UFO – újabb ugrás gombnyomásra. Fordított gravitációban az irányok megfordulnak. P: szünet. Gyakorlás: XP és rekord nélkül.", "controlsMobile": ""}};
 const initial=new Map(),initialDescriptions=new Map();
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const keys=(parent,items)=>{for(const key of items)parent.append(el('kbd','',key));};
@@ -2570,12 +2632,16 @@ for(const game of document.querySelectorAll('.game-view')){
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
  btn.onclick=()=>{
   const name=game.querySelector('h2')?.textContent||'Játék';title.textContent=name+' – Információ';content.replaceChildren();
-  content.append(el('h4','','Játékleírás'),el('p','',data[0]));
-  const liveDesc=card?.querySelector('.game-desc')?.textContent.trim();if(liveDesc&&liveDesc!==initialDescriptions.get(id))content.append(el('p','gi-admin',liveDesc));
+  const settings=window.MandokiGames?.settings(id)||{}, legacy=legacyDefaults[id]||{};
+  const has=k=>typeof settings[k]==='string';
+  const desc=has('infoDescription')?settings.infoDescription:[data[0],settings.description&&settings.description!==legacy.description?settings.description:''].filter(Boolean).join('\n\n');
+  const desktop=has('infoControls')?settings.infoControls.split(/\r?\n/).map(line=>line.split('|').map(x=>x.trim()).filter(Boolean)).filter(row=>row.length):data[1];
+  const mobile=has('infoMobile')?settings.infoMobile:settings.controlsMobile&&settings.controlsMobile!==legacy.controlsMobile?settings.controlsMobile:data[2];
+  const note=has('infoNote')?settings.infoNote:[id==='chess'||id==='wpm'?'Az időmérő az információs ablak megnyitásakor is tovább járhat.':'',settings.controls&&settings.controls!==legacy.controls?settings.controls:''].filter(Boolean).join('\n');
+  content.append(el('h4','','Játékleírás'),el('p','gi-copy',desc));
   content.append(el('h4','','Irányítás – számítógép'));
-  const list=el('div','gi-list');for(const row of data[1]){const r=el('div','gi-row'),k=el('span','gi-keys');keys(k,row.slice(1));r.append(el('span','',row[0]),k);list.append(r);}content.append(list,el('h4','','Irányítás – telefon'),el('p','',data[2]));
-  const live=game.querySelector('.controls-hint')?.textContent.trim();if(live&&live!==initial.get(id)){content.append(el('h4','','További útmutató'));const p=el('p','gi-admin');formatHint(p,live);content.append(p);}
-  if(id==='chess'||id==='wpm')content.append(el('p','gi-admin','Az időmérő az információs ablak megnyitásakor is tovább járhat.'));
+  const list=el('div','gi-list');for(const row of desktop){const r=el('div','gi-row'),k=el('span','gi-keys');keys(k,row.slice(1));r.append(el('span','',row[0]),k);list.append(r);}content.append(list,el('h4','','Irányítás – telefon'),el('p','gi-copy',mobile));
+  if(note.trim()){content.append(el('h4','','További megjegyzés'));const p=el('p','gi-admin');formatHint(p,note);content.append(p);}
   currentDialog=dialog;dialog.showModal();close.focus({preventScroll:true});
  };
  new MutationObserver(()=>{if(!game.classList.contains('active')&&dialog.open)dialog.close();}).observe(game,{attributes:true,attributeFilter:['class']});
@@ -2586,6 +2652,7 @@ let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFra
 function fit(){queued=false;const game=document.querySelector('.game-view.active');if(!game)return;
  for(const panel of game.querySelectorAll(fitTargets)){
   if(panel.hidden||!panel.getClientRects().length)continue;
+  if(game.id==='game-chess'&&!game.classList.contains('expanded-game')&&window.innerHeight>540&&document.getElementById('chess-match').hidden){panel.style.zoom='';continue;}
   const parent=panel.closest('.play-space')||panel.parentElement;if(!parent||parent.clientHeight<=0)continue;
   // Use measured unscaled height; avoid repeated zoom reset/layout oscillations.
   const current=Number(panel.style.zoom)||1, natural=panel.offsetHeight;
@@ -2627,7 +2694,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./account.js?v=28.1"></script>
 <script src="/site-content.js?v=21.1"></script>
-<script src="/games/games-content.js?v=21.1"></script>
+<script src="/games/games-content.js?v=29"></script>
 
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
 <script>

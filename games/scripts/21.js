@@ -35,7 +35,9 @@
     twentyoneEl('check').disabled=!twentyoneCanChoose();
   }
   function stopTwentyoneTimer(){if(twentyoneTimer!==null){clearTimeout(twentyoneTimer);twentyoneTimer=null;}}
+  const twentyoneBotName=()=> (window.MandokiGames?.botNames('21',['Gép'])||['Gép'])[0];
   function initTwentyone(){
+    for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=twentyoneBotName();
     stopTwentyoneTimer();
     twentyoneEl('end').hidden=true;
     delete twentyoneEl('end').dataset.result;
@@ -63,7 +65,7 @@
     const result=a<b?'win':a>b?'loss':'draw';
     gameAccountResult('cards21',0,result==='win');
     const title=result==='win'?'Te nyertél!':result==='loss'?'A gép nyert!':'Döntetlen!';
-    renderTwentyone();twentyoneMessage(`${title} Te: ${twentyoneSum(twentyoneHand)} · Gép: ${twentyoneSum(twentyoneMachine)}.`,result);
+    renderTwentyone();twentyoneMessage(`${title} Te: ${twentyoneSum(twentyoneHand)} · ${twentyoneBotName()}: ${twentyoneSum(twentyoneMachine)}.`,result);
     twentyoneEl('end-title').textContent=title;
     twentyoneEl('end-symbol').textContent=result==='win'?'✓':result==='loss'?'×':'=';
     twentyoneEl('end-player').textContent=twentyoneSum(twentyoneHand);

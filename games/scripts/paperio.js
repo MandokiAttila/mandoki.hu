@@ -4,7 +4,7 @@
   const $=s=>document.getElementById('pio-'+s), canvas=$('canvas'), ctx=canvas.getContext('2d');
   const KEY='games_paperio_best', N=84, TOTAL=N*N, DIR=[[1,0],[0,1],[-1,0],[0,-1]], STEP=.115;
   const COLORS=['#60a5fa','#a78bfa','#2dd4bf','#f59e0b','#f472b6','#818cf8','#fb7185','#34d399','#e879f9','#facc15','#38bdf8','#fb923c'];
-  const NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse'];
+  const DEFAULT_NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse'];
   let owner=new Int16Array(TOTAL), trail=new Int16Array(TOTAL), agents=[], player, phase='ready', raf=0,last=0,acc=0,peak=0,best=0,camX=N/2,camY=N/2,clock=0,gesture=null;
   const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const idx=(x,y)=>y*N+x, inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
@@ -17,7 +17,7 @@
     }
     if(!found)return false;Object.assign(a,{x,y,px:x,py:y,d:rand(0,3),next:null,alive:true,path:[],plan:[],respawn:0});for(let yy=y-size;yy<=y+size;yy++)for(let xx=x-size;xx<=x+size;xx++)owner[idx(xx,yy)]=a.id;return true;
   }
-  function build(){stop();owner.fill(0);trail.fill(0);clock=peak=0;best=Number(gameRecordGet(KEY))||0;agents=Array.from({length:12},(_,i)=>({id:i+1,name:i?NAMES[i-1]:'Te',color:COLORS[i],skill:i? .38+Math.random()*.61:1,alive:false,area:0,respawn:1,path:[],plan:[]}));player=agents[0];spawn(player,true);for(const a of agents.slice(1))spawn(a,true);recount();camX=player.x;camY=player.y;hud();}
+  function build(){const names=window.MandokiGames?.botNames('paperio',DEFAULT_NAMES)||DEFAULT_NAMES;stop();owner.fill(0);trail.fill(0);clock=peak=0;best=Number(gameRecordGet(KEY))||0;agents=Array.from({length:12},(_,i)=>({id:i+1,name:i?names[(i-1)%names.length]:'Te',color:COLORS[i],skill:i? .38+Math.random()*.61:1,alive:false,area:0,respawn:1,path:[],plan:[]}));player=agents[0];spawn(player,true);for(const a of agents.slice(1))spawn(a,true);recount();camX=player.x;camY=player.y;hud();}
   function capture(a){if(!a.path.length)return;for(const p of a.path){if(trail[p]===a.id){owner[p]=a.id;trail[p]=0;}}a.path=[];
     const seen=new Uint8Array(TOTAL), q=new Int32Array(TOTAL);let head=0,tail=0;function add(p){if(!seen[p]&&owner[p]!==a.id){seen[p]=1;q[tail++]=p;}}
     for(let i=0;i<N;i++){add(i);add((N-1)*N+i);add(i*N);add(i*N+N-1);}

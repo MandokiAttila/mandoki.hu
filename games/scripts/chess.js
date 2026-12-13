@@ -93,7 +93,7 @@ function resetChess(){
   accountChessFinished=false;
   chessOnlineStop();
   chessLobbyShow('mode');
-  document.getElementById('chess-opponent-name').textContent='Gép';
+  document.getElementById('chess-opponent-name').textContent=(window.MandokiGames?.botNames('chess',['Gép'])||['Gép'])[0];
   document.getElementById('chess-restart').textContent='Új parti';
   document.getElementById('chess-clock-opponent').hidden=true;
   document.getElementById('chess-clock-player').hidden=true;

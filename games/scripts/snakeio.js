@@ -7,7 +7,7 @@
   const minMass=s=>s===player?PLAYER_START_MASS:BOT_MIN_MASS;
   const canBoost=s=>s.mass>minMass(s);
   const moveSpeed=(s,fast=s.boost)=>(fast&&canBoost(s)?(s===player?PLAYER_BOOST_SPEED:BOT_BOOST_SPEED):128)-Math.min(26,s.mass*.05);
-  const NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse','Cosmo','Nexus','Spark','Drift','Zen','Flux','Iris'];
+  const DEFAULT_NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse','Cosmo','Nexus','Spark','Drift','Zen','Flux','Iris'];
   let phase='ready', raf=0,last=0,acc=0, clock=0, snakes=[], food=[], player=null, peak=0,best=0,camX=SIZE/2,camY=SIZE/2,zoom=1,aim=null,pointer=null,boostTouch=false, nextHud=0, serial=0;
   const keys=new Set();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), random=(a,b)=>a+Math.random()*(b-a), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -20,7 +20,8 @@
     for(let i=0;i<80;i++){x=random(220,SIZE-220);y=random(220,SIZE-220);if(snakes.every(s=>!s.alive||s.body.every(p=>Math.hypot(x-p.x,y-p.y)>145)))break;}
     if(isPlayer){x=SIZE/2;y=SIZE/2;}
     const body=[]; for(let d=0;d<=len;d+=8)body.push({x:clamp(x-Math.cos(a)*d,15,SIZE-15),y:clamp(y-Math.sin(a)*d,15,SIZE-15)});
-    return {id:++serial,slot,name:isPlayer?'Te':NAMES[slot%NAMES.length],x,y,a,target:a,mass,body,alive:true,skill:isPlayer?1:random(.38,.99),style:slot%3,color:isPlayer?'#60a5fa':COLORS[(slot+1)%COLORS.length],aiAt:0,boost:false,trail:0,respawn:0,grace:isPlayer?1.5:2};
+    const names=window.MandokiGames?.botNames('snakeio',DEFAULT_NAMES)||DEFAULT_NAMES;
+    return {id:++serial,slot,name:isPlayer?'Te':names[slot%names.length],x,y,a,target:a,mass,body,alive:true,skill:isPlayer?1:random(.38,.99),style:slot%3,color:isPlayer?'#60a5fa':COLORS[(slot+1)%COLORS.length],aiAt:0,boost:false,trail:0,respawn:0,grace:isPlayer?1.5:2};
   }
   function stop(){cancelAnimationFrame(raf);raf=0;last=0;acc=0;keys.clear();pointer=null;boostTouch=false;}
   function panel(t,d,b){$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
