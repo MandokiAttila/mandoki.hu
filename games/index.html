@@ -2629,12 +2629,15 @@ https://github.com/LexLuengas/chessnut-pieces
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage,.nd-stage');
-      const space = document.createElement('div');
-      space.className = 'play-space';
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage,.nd-stage,#football-host');
       if (!board) continue;
-      board.before(space);
-      space.append(board);
+      // Football already has a play-space; do not nest or resize it twice.
+      if (!board.classList.contains('play-space')) {
+        const space = document.createElement('div');
+        space.className = 'play-space';
+        board.before(space);
+        space.append(board);
+      }
       if (board.classList.contains('chess-frame') && typeof ResizeObserver !== 'undefined') {
         const match = document.getElementById('chess-match');
         new ResizeObserver(() => {
