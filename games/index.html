@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mandoki.hu/games</title>
-  <meta name="description" content="Unatkozol a szünetben, lyukasórán vagy otthon? Nézz fel a mandoki.hu/games oldalra! 16 ingyenes játék, rekordok és XP-ranglista vár!">
+  <meta name="description" content="Unatkozol a szünetben, lyukasórán vagy otthon? Nézz fel a mandoki.hu/games oldalra! 17 ingyenes játék, rekordok és XP-ranglista vár!">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1433,6 +1433,27 @@
   #game-chess.expanded-game .chess-lobby {max-height:100%;overflow:auto;}
   #game-tetris.expanded-game .play-space,#game-dino.expanded-game .play-space,#game-reaction.expanded-game .play-space {min-height:110px;}
 }
+
+/* Word.le V27 */
+#game-wordle .wl-stage{width:min(100%,560px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px;min-width:0}
+#game-wordle .wl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(100%,310px)}
+#game-wordle .wl-cell{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--border);border-radius:7px;background:var(--card);font-weight:800;font-size:clamp(1.05rem,5vw,1.75rem);color:var(--text);line-height:1}
+#game-wordle .wl-cell[data-filled="true"]{border-color:var(--accent)}
+#game-wordle .wl-cell[data-state],#game-wordle .wl-key[data-state]{color:#fff;border-color:transparent}
+#game-wordle [data-state="correct"]{background:#397c42!important}#game-wordle [data-state="present"]{background:#9a761c!important}#game-wordle [data-state="absent"]{background:#50535b!important}
+#game-wordle .wl-keyboard{display:grid;gap:5px;width:100%;touch-action:manipulation}
+#game-wordle .wl-keyrow{display:flex;justify-content:center;gap:3px}
+#game-wordle .wl-key{flex:1;min-width:0;max-width:48px;min-height:39px;padding:4px 1px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-weight:700;font-size:clamp(.65rem,2.7vw,.95rem);border-radius:5px;cursor:pointer;touch-action:manipulation}
+#game-wordle .wl-key.special{max-width:90px;flex:1.75;font-size:.73rem}
+#game-wordle .wl-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+#game-wordle select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit}
+#game-wordle .wl-message{min-height:2.6em;text-align:center;line-height:1.3;font-size:.9rem;color:var(--text);margin:0}
+#game-wordle .wl-legend{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center;font-size:.75rem;color:var(--muted)}
+#game-wordle .wl-legend span{display:inline-flex;align-items:center;gap:4px}#game-wordle .wl-legend i{width:12px;height:12px;display:inline-block;border-radius:3px}
+#game-wordle .wl-cell.reveal{animation:wlFlip .24s ease both}@keyframes wlFlip{0%{transform:rotateX(75deg)}100%{transform:rotateX(0)}}
+#game-wordle.expanded-game .play-space{min-height:0;display:block;overflow:visible;container-type:normal}
+@media (max-height:520px) and (orientation:landscape){#game-wordle .wl-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 12px;width:100%;max-width:760px;align-items:center}#game-wordle .wl-tools{grid-column:2;grid-row:1}#game-wordle .wl-grid{grid-column:1;grid-row:1/5;width:min(100%,calc((100dvh - 105px)*.8),245px);justify-self:center;gap:3px}#game-wordle .wl-message{grid-column:2;grid-row:2;min-height:1.2em;font-size:.78rem}#game-wordle .wl-keyboard{grid-column:2;grid-row:3}#game-wordle .wl-legend{grid-column:2;grid-row:4}#game-wordle .wl-key{min-height:28px}#game-wordle .controls-hint{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){#game-wordle .wl-cell.reveal{animation:none}}
 </style>
   <script>
 
@@ -1550,6 +1571,7 @@
         <button class="game-card" onclick="openGame('runner')"><div class="game-icon"><i class="fa-solid fa-person-running" aria-hidden="true"></i></div><div class="game-name">City Runner</div><div class="game-desc">Száguldj a város háromsávos utcáin! Ugorj, csússz és válts sávot az egyre gyorsabb, kiszámíthatatlan akadálysorok között.</div></button>
         <button class="game-card" type="button" onclick="openGame('slope')"><div class="game-icon"><i class="fa-solid fa-circle"></i></div><div class="game-name">Neon Slope</div><div class="game-desc">Gurulj végig a neonpályán, használd a gyorsítókat és ugratókat, ugorj át a piros akadályokon!</div></button>
         <button class="game-card" type="button" onclick="openGame('neonjump')"><div class="game-icon"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div><div class="game-name">Neon Jump</div><div class="game-desc">Ugrálj egyre magasabbra a kiszámíthatatlan neonplatformokon! Kerüld a pirosakat, használd a kék rugókat, és döntsd meg a rekordodat!</div></button>
+        <button class="game-card" type="button" onclick="openGame('wordle')"><div class="game-icon"><i class="fa-solid fa-font" aria-hidden="true"></i></div><div class="game-name">Word.le</div><div class="game-desc">Találd ki az ötkarakteres magyar vagy angol szót hat próbálkozásból! A színek segítenek.</div></button>
         <button class="game-card" id="arena-menu-card" type="button" onclick="openGame('arena')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">Neon Arena – FPS</div><div class="game-desc arena-desktop-desc">Fedezz fel négy nagy arénát, teljesíts robothullámokat és döntsd meg a rekordodat!</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
       </div>
       <div class="feedback-footer"><button class="btn" type="button" id="feedback-open" disabled>Hibajelentés / ötlet</button><p id="feedback-hint">A visszajelzéshez jelentkezz be.</p></div>
@@ -1860,6 +1882,16 @@
       <div class="nj-stage"><canvas id="nj-canvas" width="400" height="600" aria-label="Neon Jump játéktér"></canvas><div class="board-overlay active" id="nj-overlay"><div class="overlay-badge"><i class="fa-solid fa-arrow-up"></i></div><h3 class="overlay-title" id="nj-title">Neon Jump</h3><p class="overlay-desc" id="nj-description">Ugrálj egyre magasabbra!</p><button class="btn btn-primary" type="button" id="nj-start">Indítás</button></div></div>
       <div class="nj-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-nj-dir="-1" aria-label="Balra">← Balra</button><button class="btn" type="button" data-nj-dir="1" aria-label="Jobbra">Jobbra →</button></div>
     </section>
+    <section class="game-view" id="game-wordle">
+<div class="game-header"><div class="game-title-group"><h2>Word.le</h2><span class="stat-pill">Próbálkozás: <span id="wl-attempt">0/6</span></span><span class="stat-pill">Rekordpont: <span id="wl-best">0</span>/6</span></div><button class="btn btn-primary" type="button" id="wl-new">Új szó</button></div>
+<p class="controls-hint">Írd be az ötkarakteres szót, majd Enter. Zöld: jó helyen · sárga: rossz helyen · szürke: nincs több ilyen betű. Magyar módban az ékezetek számítanak; a cs, sz stb. két mező.</p>
+<div class="wl-stage">
+<div class="wl-tools"><label for="wl-language">Nyelv:</label><select id="wl-language"><option value="hu">Magyar 🇭🇺</option><option value="en">English 🇬🇧</option></select></div>
+<div id="wl-grid" class="wl-grid" role="group" aria-label="Hat próbálkozás, öt karakter"></div>
+<p id="wl-message" class="wl-message" role="status" aria-live="polite"></p>
+<div id="wl-keyboard" class="wl-keyboard" aria-label="Játékbillentyűzet"></div>
+<div class="wl-legend"><span><i style="background:#397c42"></i>Jó helyen</span><span><i style="background:#9a761c"></i>Rossz helyen</span><span><i style="background:#50535b"></i>Nincs / többlet</span></div>
+</div></section>
     <section class="game-view" id="game-slope">
       <div class="game-header">
         <div class="game-title-group"><h2>Neon Slope</h2><span class="stat-pill">Pont: <span id="slope-score">0</span></span><span class="stat-pill">Rekord: <span id="slope-best">0</span></span><span class="stat-pill">Sebesség: <span id="slope-speed">54</span> km/h</span></div>
@@ -1990,18 +2022,19 @@ try {
       if (name === "runner") initRunner();
       if (name === "slope") initSlope();
       if (name === "neonjump") initNeonJump();
+      if (name === "wordle") initWordle();
       if (name === "arena") initArena();
     }
 
 
 /* On-demand loading; a game is loaded only once per page session. */
 let gameLoadEpoch=0;
-const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],snakeio:['snakeio'],paperio:['paperio']};
+const gameFiles={g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],snakeio:['snakeio'],paperio:['paperio']};
 const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -2020,7 +2053,7 @@ async function openGame(name){
 }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="wordle" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -2323,7 +2356,7 @@ https://github.com/LexLuengas/chessnut-pieces
       if (expanded && !nativeGame() && e.key === 'Escape') setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage');
       const space = document.createElement('div');
       space.className = 'play-space';
       if (!board) continue;
@@ -2405,7 +2438,7 @@ https://github.com/LexLuengas/chessnut-pieces
 <dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./account.js?v=25.2"></script>
+<script src="./account.js?v=27"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=21.1"></script>
 

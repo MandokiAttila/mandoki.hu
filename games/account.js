@@ -29,7 +29,7 @@
   }
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
-    const names={games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
+    const names={games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',games_wordle_best_hu:'Word.le (magyar, pont)',games_wordle_best_en:'Word.le (angol, pont)',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
     for(const [k,v] of Object.entries(records).sort()){
       const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':v}`;root.append(p);
     }

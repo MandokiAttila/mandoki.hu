@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;};
-const versionLabel=document.querySelector('header .brand small');if(versionLabel)versionLabel.textContent='Központi weboldalkezelés · V22.1';
+const versionLabel=document.querySelector('header .brand small');if(versionLabel)versionLabel.textContent='Központi weboldalkezelés · V27';
 const cfg=window.GAME_ACCOUNT_CONFIG, fixedEmail=String(window.MANDOKI_ADMIN_CONFIG?.email||'').trim();
 const v=$('view');let db,active=false,tab='overview',docs={},dirty=new Set(),busy=false,viewEpoch=0,offset=0,search='';
 const clone=x=>JSON.parse(JSON.stringify(x));
