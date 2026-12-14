@@ -2303,7 +2303,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='football'?'30.4':['snakeio','paperio','chess','21','arena'].includes(file)?'29':file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='football'?'30.5':['snakeio','paperio','chess','21','arena'].includes(file)?'29':file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -2724,7 +2724,7 @@ for(const game of document.querySelectorAll('.game-view')){
   const desktop=has('infoControls')?settings.infoControls.split(/\r?\n/).map(line=>line.split('|').map(x=>x.trim()).filter(Boolean)).filter(row=>row.length):data[1];
   const mobile=has('infoMobile')?settings.infoMobile:settings.controlsMobile&&settings.controlsMobile!==legacy.controlsMobile?settings.controlsMobile:data[2];
   const note=has('infoNote')?settings.infoNote:[id==='chess'||id==='wpm'?'Az időmérő az információs ablak megnyitásakor is tovább járhat.':'',settings.controls&&settings.controls!==legacy.controls?settings.controls:''].filter(Boolean).join('\n');
-  const beta=window.MandokiGames?.isBeta(id)??(id==='football');content.append(el('h4','','Játékleírás'),el('p','gi-copy',(beta?'BÉTA – ':'')+desc.replace(/^BÉTA\s*[–—:-]\s*/i,'')));
+  content.append(el('h4','','Játékleírás'),el('p','gi-copy',desc.replace(/^BÉTA\s*[–—:-]\s*/i,'')));
   content.append(el('h4','','Irányítás – számítógép'));
   const list=el('div','gi-list');for(const row of desktop){const r=el('div','gi-row'),k=el('span','gi-keys');keys(k,row.slice(1));r.append(el('span','',row[0]),k);list.append(r);}content.append(list,el('h4','','Irányítás – telefon'),el('p','gi-copy',mobile));
   if(note.trim()){content.append(el('h4','','További megjegyzés'));const p=el('p','gi-admin');formatHint(p,note);content.append(p);}
