@@ -239,6 +239,30 @@
 
 </style>
   <link rel="stylesheet" href="/site-theme.css?v=21.1" />
+
+<style id="mandoki-mobile-v307">
+/* V30.7 – touch ergonomics; keep existing game touch-action:none rules. */
+@media (hover: none) and (pointer: coarse), (any-pointer: coarse) and (max-width: 1024px) {
+  html, body { touch-action: manipulation; }
+  :where(*) { touch-action: manipulation; }
+  *, *::before, *::after {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  /* Editing, password managers, paste and programmatic clipboard remain usable. */
+  :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
+  }
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]), textarea, select, [contenteditable]:not([contenteditable="false"])) {
+    font-size: max(16px, 1em) !important;
+  }
+  #wpm-input { font-size: 19px !important; }
+  img { -webkit-user-drag: none; }
+}
+</style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>

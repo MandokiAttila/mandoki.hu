@@ -1735,6 +1735,30 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 #football-host{width:100%;height:auto;min-height:0;flex:1 1 0;display:block!important;overflow:hidden}
 #football-host iframe{display:block;width:100%;height:100%;border:0;border-radius:12px;min-height:0;background:transparent}
 </style>
+
+<style id="mandoki-mobile-v307">
+/* V30.7 – touch ergonomics; keep existing game touch-action:none rules. */
+@media (hover: none) and (pointer: coarse), (any-pointer: coarse) and (max-width: 1024px) {
+  html, body { touch-action: manipulation; }
+  :where(*) { touch-action: manipulation; }
+  *, *::before, *::after {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  /* Editing, password managers, paste and programmatic clipboard remain usable. */
+  :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
+  }
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]), textarea, select, [contenteditable]:not([contenteditable="false"])) {
+    font-size: max(16px, 1em) !important;
+  }
+  #wpm-input { font-size: 19px !important; }
+  img { -webkit-user-drag: none; }
+}
+</style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
@@ -2303,7 +2327,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='football'?'30.6':['snakeio','paperio','chess','21','arena'].includes(file)?'29':file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(file==='football'?'30.7':['snakeio','paperio','chess','21','arena'].includes(file)?'29':file==='neondash'?'28.1':file==='wordle'?'27':file==='chess'?'26':file==='neonjump'?'25.1':file==='snakeio'?'24':file==='runner'?'23':'21.1');script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
