@@ -21,9 +21,9 @@
   function stop(){cancelAnimationFrame(raf);raf=0;last=0;clearInput();}
   function panel(title,desc,button){$('title').textContent=title;$('description').textContent=desc;$('start').textContent=button;$('overlay').classList.add('active');}
   function reset(){stop();phase='ready';z=x=vx=spin=score=fall=fallTimer=lift=vy=boost=0;jumpLock=false;speed=15;best=Number(gameRecordGet(KEY))||0;seed=1+Math.floor(Math.random()*1000000);hud();panel('Neon Slope','Használd a gyorsítókat és rámpákat, ugord át a piros akadályokat!','Indítás');resize();}
-  function start(){stop();z=x=vx=spin=score=fall=fallTimer=lift=vy=boost=0;jumpLock=false;speed=15;best=Number(gameRecordGet(KEY))||0;seed=1+Math.floor(Math.random()*1000000);phase='playing';$('overlay').classList.remove('active');hud();raf=requestAnimationFrame(frame);}
-  function pause(){if(phase!=='playing')return;stop();phase='paused';panel('Szünet','A játék megállt. Folytasd, amikor készen állsz.','Folytatás');}
-  function resume(){if(phase!=='paused')return;phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function start(){stop();z=x=vx=spin=score=fall=fallTimer=lift=vy=boost=0;jumpLock=false;speed=15;best=Number(gameRecordGet(KEY))||0;seed=1+Math.floor(Math.random()*1000000);phase='playing';window.MandokiSetGamePause?.('slope',false);$('overlay').classList.remove('active');hud();raf=requestAnimationFrame(frame);}
+  function pause(){if(phase!=='playing')return;stop();phase='paused';window.MandokiSetGamePause?.('slope',true);panel('Szünet','A játék megállt. Folytasd, amikor készen állsz.','Folytatás');}
+  function resume(){if(phase!=='paused')return;phase='playing';window.MandokiSetGamePause?.('slope',false);$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
   function end(why){if(phase!=='playing'&&phase!=='falling')return;stop();phase='ended';best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=score>best;gameAccountResult(KEY,score);if(record){best=score;gameRecordSet(KEY,String(best));}hud();panel(record?'Új rekord!':'Játék vége!',`${why} Pontszámod: ${score}.`,'Új játék');draw();}
   function requestJump(power=9.4){if(phase!=='playing')return false;if(lift>.03||vy>.12)return false;vy=power;return true;}
   function tick(dt){

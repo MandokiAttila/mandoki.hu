@@ -9,6 +9,7 @@
       [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]
     ];
     let tetrisBoard, tetrisPiece, tetrisScore=0, tetrisLines=0, tetrisOver=false, tetrisTimer=null;
+    let tetrisFourLines=false;
     let tetrisClearFrame=null, tetrisClearEffect=null;
     function cancelTetrisClear(){
       if(tetrisClearFrame!==null)cancelAnimationFrame(tetrisClearFrame);
@@ -19,7 +20,7 @@
       tetrisPiece={shape,x:Math.floor((TW-shape[0].length)/2),y:0,color:TCOLORS[type]};
       if(tetrisCollides(tetrisPiece.x,tetrisPiece.y,shape)) {
         tetrisOver=true; clearInterval(tetrisTimer);
-        gameAccountResult("tetris",tetrisScore);
+        gameAccountResult("tetris",tetrisScore,false,true,{four_lines:tetrisFourLines});
         document.getElementById("tetris-overlay").classList.add("active");
       }
     }
@@ -66,7 +67,7 @@
       tetrisPiece=null;
       const rows=[];for(let y=0;y<TH;y++)if(tetrisBoard[y].every(Boolean))rows.push(y);
       if(!rows.length){tetrisNewPiece();tetrisDraw();return;}
-      tetrisLines+=rows.length;tetrisScore+=[0,100,300,500,800][rows.length]||800;
+      if(rows.length===4)tetrisFourLines=true; tetrisLines+=rows.length;tetrisScore+=[0,100,300,500,800][rows.length]||800;
       const parts=[];
       for(const y of rows)for(let x=0;x<TW;x++)for(let k=0;k<4;k++)parts.push({
         x:x*TC+TC*(k%2?.72:.28),y:y*TC+TC*(k>1?.72:.28),
@@ -139,7 +140,7 @@
       cancelTetrisClear();
       clearTetrisTouch();
       clearInterval(tetrisTimer); tetrisBoard=Array.from({length:TH},()=>Array(TW).fill(0));
-      tetrisScore=0;tetrisLines=0;tetrisOver=false;tetrisPiece=null;
+      tetrisScore=0;tetrisLines=0;tetrisFourLines=false;tetrisOver=false;tetrisPiece=null;
       document.getElementById("tetris-overlay").classList.remove("active");
       tetrisNewPiece();tetrisDraw();tetrisTimer=setInterval(tetrisTick,520);
     }

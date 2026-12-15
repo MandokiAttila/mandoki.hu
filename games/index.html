@@ -1766,7 +1766,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
   img { -webkit-user-drag: none; }
 }
 </style>
-<link rel="stylesheet" href="/ui-v321.css?v=32.1"></head>
+<link rel="stylesheet" href="/ui-v321.css?v=32.1"><link rel="stylesheet" href="./achievements.css?v=33"></head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
 
@@ -2345,14 +2345,14 @@ function survivalRaceResult(source,score,win){if(activeGame!=='survivalrace'||so
 function survivalRaceRank(source){if(activeGame==='survivalrace'&&source===survivalRaceFrame?.contentWindow)window.showSurvivalRaceRank?.();}
 
 function stopSurvivalRace(){survivalRaceFrame?.remove();survivalRaceFrame=null;}
-function initSurvivalRace(){stopSurvivalRace();const frame=document.createElement('iframe');frame.title='Survival Race';frame.src='./survival-race/index.html?v=32.1';frame.allow='fullscreen';frame.allowFullscreen=true;survivalRaceFrame=frame;document.getElementById('survivalrace-host').replaceChildren(frame);}
+function initSurvivalRace(){stopSurvivalRace();const frame=document.createElement('iframe');frame.title='Survival Race';frame.src='./survival-race/index.html?v=33';frame.allow='fullscreen';frame.allowFullscreen=true;survivalRaceFrame=frame;document.getElementById('survivalrace-host').replaceChildren(frame);}
 function survivalRaceNew(){try{survivalRaceFrame?.contentWindow?.survivalRaceNew?.()}catch(e){initSurvivalRace()}}
 let neonTunnelFrame=null;
 function neonTunnelKey(category){return category==='cursor'?'games_neontunnel_best_cursor':'games_neontunnel_best_basic';}
 function neonTunnelBest(category){return window.gameRecordGet(neonTunnelKey(category));}
-function neonTunnelResult(source,category,score){if(activeGame!=='neontunnel'||source!==neonTunnelFrame?.contentWindow||!['basic','cursor'].includes(category)||!Number.isInteger(score)||score<0||score>10000000)return;window.gameAccountResult(neonTunnelKey(category),score,false,true);}
+function neonTunnelResult(source,category,score,maxSpeed=false){if(activeGame!=='neontunnel'||source!==neonTunnelFrame?.contentWindow||!['basic','cursor'].includes(category)||!Number.isInteger(score)||score<0||score>10000000)return;window.gameAccountResult(neonTunnelKey(category),score,false,true,{max_speed:maxSpeed===true});}
 function stopNeonTunnel(){neonTunnelFrame?.remove();neonTunnelFrame=null;}
-function initNeonTunnel(){stopNeonTunnel();const frame=document.createElement('iframe');frame.title='Neon Tunnel';frame.src='./neon-tunnel/index.html?v=32.1';frame.allow='fullscreen';frame.allowFullscreen=true;neonTunnelFrame=frame;document.getElementById('neontunnel-host').replaceChildren(frame);}
+function initNeonTunnel(){stopNeonTunnel();const frame=document.createElement('iframe');frame.title='Neon Tunnel';frame.src='./neon-tunnel/index.html?v=33';frame.allow='fullscreen';frame.allowFullscreen=true;neonTunnelFrame=frame;document.getElementById('neontunnel-host').replaceChildren(frame);}
 function neonTunnelNew(){try{neonTunnelFrame?.contentWindow?.neonTunnelNew?.()}catch(e){initNeonTunnel()}}
 function neonTunnelRank(source,category){if(activeGame==='neontunnel'&&source===neonTunnelFrame?.contentWindow)window.showGameRank?.('neontunnel',neonTunnelKey(category));}
 const gameFiles={neontunnel:[],survivalrace:[],football:['football'],g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],neondash:['neondash'],snakeio:['snakeio'],paperio:['paperio']};
@@ -2360,11 +2360,12 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v=32.1';script.async=false;
+  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v=33';script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
 async function openGame(name){
+ window.MandokiSetGamePause?.(name,false);
  if(!Object.hasOwn(gameFiles,name)||window.MandokiGames?.blocked(name)||(name==='arena'&&mobileGameView.matches))return;
  const epoch=++gameLoadEpoch,notice=document.getElementById('game-load-status');
  notice.hidden=false;notice.textContent='Játék betöltése…';
@@ -2850,7 +2851,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
     <div class="account-links"><button class="btn" id="ac-switch" type="button">Új fiók létrehozása</button><button class="btn" id="ac-forgot" type="button">Elfelejtett jelszó</button><button class="btn" id="ac-resume" type="button">Már van megerősítőkódom</button><button class="btn" id="ac-back" type="button" hidden>Vissza</button><button class="btn" id="ac-resend" type="button" hidden>Új kód küldése</button></div>
   </form>
   <div id="ac-profile-panel" hidden>
-    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><h4>Felhőben mentett rekordok</h4><div id="ac-records"></div>
+    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><section id="ac-achievements" class="ach-section" aria-label="Teljesítmények"></section><h4>Felhőben mentett rekordok</h4><div id="ac-records"></div>
     <label class="account-check"><input type="checkbox" id="ac-rank-opt"> Becenevem és XP-m megjelenhet a ranglistán</label>
     <button class="btn" type="button" id="ac-rename" aria-expanded="false">Felhasználónév módosítása</button>
     <form id="ac-rename-form" hidden><label>Új becenév<input id="ac-new-name" minlength="2" maxlength="24" autocomplete="nickname" required></label><div class="account-links"><button class="btn btn-primary" type="submit">Mentés</button><button class="btn" type="button" id="ac-rename-cancel">Mégse</button></div></form>
@@ -2865,7 +2866,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./rank-catalog.js?v=32"></script>
-<script src="./account.js?v=32.1"></script>
+<script src="./achievements.js?v=33"></script><script src="./account.js?v=33"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=30"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
@@ -2891,6 +2892,10 @@ if(location.hash==='#sakk') void openGame('chess');
 (()=>{window.addEventListener('keydown',e=>{if(document.getElementById('ac-rank-dialog')?.open){e.stopImmediatePropagation();}},true);for(const [id,g] of Object.entries(window.MandokiRanks||{})){const game=document.getElementById('game-'+id),bar=game?.querySelector('.game-actions');if(!bar)continue;const b=document.createElement('button');b.type='button';b.className='btn game-rank-button';b.title='Játék ranglistája';b.setAttribute('aria-label',g.name+' ranglistája');const i=document.createElement('i');i.className='fa-solid fa-trophy';i.setAttribute('aria-hidden','true');b.append(i);const info=bar.querySelector('.game-info-button');if(info)info.after(b);else bar.append(b);b.onclick=()=>{try{if(id==='survivalrace')survivalRaceFrame?.contentWindow?.survivalRacePause?.();if(id==='neontunnel')neonTunnelFrame?.contentWindow?.neonTunnelPause?.();}catch(e){}window.showGameRank?.(id);};}})();
 </script>
 <script>
-(()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='football'){window.footballTogglePause?.();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{pause.setAttribute('aria-label',pause.textContent.trim()||pause.title);});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
+window.MandokiPauseIcon=(button,paused=false)=>{if(!button)return;const cls='fa-solid fa-'+(paused?'play':'pause'),label=paused?'Folytatás':'Szünet';if(button.children.length!==1||button.firstElementChild?.className!==cls||button.textContent.trim()){const icon=document.createElement('i');icon.className=cls;icon.setAttribute('aria-hidden','true');button.replaceChildren(icon);}button.title=label;button.setAttribute('aria-label',label);};
+window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySelector('#game-'+id+' .game-pause-button'),paused);
+</script>
+<script>
+(()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='football'){window.footballTogglePause?.();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
 })();</script></body>
 </html>

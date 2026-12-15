@@ -52,7 +52,7 @@
     stopTwentyoneTimer();twentyoneFinished=true;twentyoneSelected=-1;twentyoneTurn='end';
     const a=twentyoneDistance(twentyoneHand),b=twentyoneDistance(twentyoneMachine);
     const result=a<b?'win':a>b?'loss':'draw';
-    gameAccountResult('cards21',0,result==='win');
+    gameAccountResult('cards21',0,result==='win',true,{total:twentyoneSum(twentyoneHand)});
     const title=result==='win'?'Te nyertél!':result==='loss'?'A gép nyert!':'Döntetlen!';
     renderTwentyone();twentyoneMessage(`${title} Te: ${twentyoneSum(twentyoneHand)} · ${twentyoneBotName()}: ${twentyoneSum(twentyoneMachine)}.`,result);
     twentyoneEl('end-title').textContent=title;

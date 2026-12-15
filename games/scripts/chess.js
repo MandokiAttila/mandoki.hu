@@ -66,7 +66,7 @@ function stopChessRobot(){
   if(chessWorker) chessWorker.terminate();
   chessWorker=null;
 }
-let chessMoving=false, playerColor=null, accountChessFinished=false;
+let chessMoving=false, playerColor=null, accountChessFinished=false, achievementBotLevel=0;
 const sidePicker=document.getElementById('chess-choose');
 const matchArea=document.getElementById('chess-match');
 sidePicker.onclick=e=>{
@@ -76,6 +76,7 @@ sidePicker.onclick=e=>{
   if(playerColor==='b') startChessRobot();
 };
 function beginChess(color){
+  achievementBotLevel=Number(chessLevel.value);
   playerColor=color;
   const black=playerColor==='b';
   for(const [selector,labels] of [['.chess-files',black?'hgfedcba':'abcdefgh'],['.chess-ranks',black?'12345678':'87654321']]){
@@ -114,7 +115,7 @@ function renderChess(){
   const status=document.getElementById('chess-status');
   const outcome=chessOnline.state ? chessOnlineOutcome() : (chessGame.in_checkmate()?(myTurn?'Sakk-matt. A gép nyert.':'Sakk-matt. Nyertél!'):
     chessGame.in_stalemate()?'Patt. Döntetlen.':chessGame.in_draw()?'Döntetlen.':'');
-  if(activeGame==='chess' && playerColor && outcome && !accountChessFinished){accountChessFinished=true;const win=outcome.includes('Nyertél!');gameAccountResult('chess',0,win);}
+  if(activeGame==='chess' && playerColor && outcome && !accountChessFinished){accountChessFinished=true;const win=outcome.includes('Nyertél!');gameAccountResult('chess',0,win,true,{bot_level:chessOnline.state?0:achievementBotLevel});}
   const panel=document.getElementById('chess-end');
   panel.hidden=!outcome;
   document.getElementById('chess-result').textContent=outcome;
@@ -189,7 +190,8 @@ function startChessRobot(){
   const code='importScripts('+JSON.stringify(new URL('./scripts/chess-rules.js?v=21.1',location.href).href)+');\n'+chooseChessMove.toString()+'\nonmessage=e=>postMessage(chooseChessMove(...e.data));';
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
   const fen=chessGame.fen(), level=Number(chessLevel.value);
-  const fallback=()=>playChessMove(chooseChessMove(fen,Math.min(level,2)));
+  achievementBotLevel=Math.min(achievementBotLevel,level);
+  const fallback=()=>{achievementBotLevel=Math.min(achievementBotLevel,2);playChessMove(chooseChessMove(fen,Math.min(level,2)));};
   try {
     const worker=new Worker(url);
     chessWorker=worker;

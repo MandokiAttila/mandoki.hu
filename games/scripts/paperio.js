@@ -87,9 +87,9 @@
   function panel(t,d,b){$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
   function stop(){cancelAnimationFrame(raf);raf=last=acc=0;gesture=null;}
   function reset(){build();phase='ready';panel('Paper.io','Hódíts meg új területeket! Vágd el egy ellenfél nyomvonalát, és megszerzed az összes területét, ha túléled a támadást.','Indítás');resize();}
-  function start(){build();phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
-  function pause(){if(phase!=='playing')return;stop();phase='paused';panel('Szünet','A játék megállt.','Folytatás');}
-  function resume(){if(phase!=='paused')return;phase='playing';$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function start(){build();phase='playing';window.MandokiSetGamePause?.('paperio',false);$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function pause(){if(phase!=='playing')return;stop();phase='paused';window.MandokiSetGamePause?.('paperio',true);panel('Szünet','A játék megállt.','Folytatás');}
+  function resume(){if(phase!=='paused')return;phase='playing';window.MandokiSetGamePause?.('paperio',false);$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
   function frame(t){if(phase!=='playing'||activeGame!=='paperio'){stop();return;}acc+=last?Math.min(.25,(t-last)/1000):0;last=t;while(acc>=STEP&&phase==='playing'){acc-=STEP;step();}draw();if(phase==='playing')raf=requestAnimationFrame(frame);}
   function draw(){const w=canvas.width,h=canvas.height;if(!w||!h||!player)return;const s=Math.min(w,h)/29, alpha=phase==='playing'?clamp(acc/STEP,0,1):1, px=player.px+(player.x-player.px)*alpha,py=player.py+(player.y-player.py)*alpha;camX=px;camY=py;const ox=w/2-(camX+.5)*s,oy=h/2-(camY+.5)*s;ctx.fillStyle='#080d1b';ctx.fillRect(0,0,w,h);const x0=Math.max(0,Math.floor(-ox/s)),y0=Math.max(0,Math.floor(-oy/s)),x1=Math.min(N-1,Math.ceil((w-ox)/s)),y1=Math.min(N-1,Math.ceil((h-oy)/s));
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y),xx=ox+x*s,yy=oy+y*s,id=owner[i],tr=trail[i];ctx.fillStyle=id?agents[id-1].color+ '70':(x+y)%2?'#111a30':'#131e35';ctx.fillRect(xx,yy,s+.5,s+.5);if(tr){ctx.fillStyle=agents[tr-1].color;ctx.fillRect(xx+s*.19,yy+s*.19,s*.62,s*.62);} }

@@ -3,6 +3,7 @@
   const $ = id => document.getElementById('ac-'+id);
   let db, user=null, profile=null, records={}, mode='login', pendingEmail='', busy=false, loading=false, flushing=false, epoch=0;
   let recovery=false, deleteState=null, rankEpoch=0, validating=null, invalidating=null;
+  let achievementState=null, achievementDraft=[], achievementKnown=null, achievementEpoch=0, achievementToastQueue=[], achievementToastActive=false;
   const store = window.localStorage;
   const guestGet = k => {try{return Number(store.getItem(k))||0;}catch{return 0;}};
   const guestSet = (k,v) => {try{store.setItem(k,String(v));}catch{}};
@@ -27,6 +28,20 @@
     $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':''):'';
     if(profile){$('nickname').textContent=profile.nickname;$('stats').textContent=`${xp} XP · ${profile.games_played} játék · ${profile.wins} győzelem`;$('rank-opt').checked=profile.public_rank;}
   }
+  const achCatalog=window.MandokiAchievements||[], achById=Object.fromEntries(achCatalog.map(a=>[a.id,a]));
+  function achNode(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+  function achIcon(icon){const el=achNode('i','fa-solid fa-'+icon);el.setAttribute('aria-hidden','true');return el;}
+  function achMini(a){const el=achNode('span','ach-mini ach-'+a.rarity);el.title=a.name;el.setAttribute('aria-label',a.name);el.append(achIcon(a.icon));return el;}
+  const adminBadge={name:'Adminisztrátor',icon:'shield-halved',rarity:'admin'};
+  function achievementToastNext(){if(achievementToastActive||!achievementToastQueue.length)return;const a=achievementToastQueue.shift();achievementToastActive=true;const el=achNode('div','ach-toast');el.setAttribute('role','status');const txt=achNode('div');txt.append(achNode('small','','ACHIEVEMENT FELOLDVA!'),achNode('strong','',a.name));el.append(achMini(a),txt);document.body.append(el);setTimeout(()=>{el.remove();achievementToastActive=false;achievementToastNext()},2700);}
+  function achievementTile(a,owned,selected,onClick){const tile=achNode(onClick?'button':'div','ach-tile ach-'+a.rarity+(owned?' owned':' locked')+(selected?' selected':''));if(onClick){tile.type='button';tile.setAttribute('aria-pressed',String(!!selected));tile.onclick=onClick;}tile.title=a.name+' – '+a.description;const i=achIcon(owned?a.icon:'lock');i.classList.add('ach-icon');tile.append(i,achNode('span','ach-name',a.name));if(selected)tile.append(achNode('span','ach-slot',String(selected)));return tile;}
+  function renderAchievements(){const root=$('achievements');if(!root)return;root.replaceChildren();if(!user)return;root.append(achNode('h4','','Teljesítmények'));if(!achievementState){root.append(achNode('p','ach-status','A jelvények betöltésre várnak.'));return;}
+    const owned=new Set(achievementState.earned||[]), selected=achievementDraft;const summary=achNode('p','ach-status',owned.size+'/'+achCatalog.length+' teljesítmény · '+selected.length+'/4 kiemelve');root.append(summary);
+    const strip=achNode('div','ach-featured');if(achievementState.is_admin)strip.append(achMini(adminBadge));for(const id of selected)if(achById[id])strip.append(achMini(achById[id]));if(!strip.childElementCount)strip.append(achNode('span','ach-status','Még nincs kiemelt jelvény.'));root.append(strip);
+    const grid=achNode('div','ach-grid');for(const a of achCatalog){const ok=owned.has(a.id),slot=selected.indexOf(a.id)+1;grid.append(achievementTile(a,ok,slot,ok?()=>{const i=achievementDraft.indexOf(a.id);if(i>=0)achievementDraft.splice(i,1);else if(achievementDraft.length<4)achievementDraft.push(a.id);else{showStatus('Legfeljebb 4 jelvényt jelölhetsz ki. Előbb vedd le valamelyiket.');return;}showStatus('');renderAchievements();}:null));}root.append(grid);
+    const save=achNode('button','btn btn-primary','Kiemelt jelvények mentése');save.type='button';save.onclick=()=>run(async()=>{const id=user?.id;const next=check(await db.rpc('game_achievements_feature_v33',{p_ids:achievementDraft.slice()}));if(user?.id!==id)return;achievementState=next;achievementDraft=[...(next.featured||[])];renderAchievements();showStatus('A kiemelt jelvények mentve.');});root.append(save);root.append(achNode('p','ach-status','Kattints egy megszerzett jelvényre a kijelöléshez vagy eltávolításhoz. A külön Admin ikon nem foglal helyet. A kiemelések csak a nyilvános XP-ranglistán láthatók.'));}
+  async function loadAchievements(notify=false){if(!user||!db||recovery)return;const id=user.id,gen=++achievementEpoch;try{const data=check(await db.rpc('game_achievements_me_v33'));if(user?.id!==id||gen!==achievementEpoch)return;const now=new Set(data.earned||[]);if(notify&&achievementKnown)for(const a of achCatalog)if(now.has(a.id)&&!achievementKnown.has(a.id))achievementToastQueue.push(a);achievementKnown=now;const previous=achievementState?.featured||[];const dirty=JSON.stringify(previous)!==JSON.stringify(achievementDraft);achievementState=data;achievementDraft=dirty?achievementDraft.filter(x=>now.has(x)):[...(data.featured||[])];renderAchievements();achievementToastNext();}catch(e){if(gen===achievementEpoch&&user?.id===id&&!achievementState){const el=$('achievements');if(el)el.textContent='A jelvények nem tölthetők be: '+e.message;}}}
+  function appendPublicAchievements(li,middle,r){const data=r.achievements||{},bar=achNode('div','ach-featured');if(data.is_admin)bar.append(achMini(adminBadge));for(const id of (data.featured||[]).slice(0,4))if(achById[id])bar.append(achMini(achById[id]));const detail=achNode('div','ach-public-detail');detail.hidden=true;const more=achNode('button','btn ach-more');more.type='button';more.title='Összes teljesítmény';more.setAttribute('aria-label',r.nickname+' összes teljesítménye');more.setAttribute('aria-expanded','false');more.append(achIcon('award'));more.onclick=()=>{detail.hidden=!detail.hidden;more.setAttribute('aria-expanded',String(!detail.hidden));};bar.append(more);middle.append(bar);detail.append(achNode('strong','',r.nickname+' · '+(data.earned||[]).length+'/'+achCatalog.length+' teljesítmény'));if(data.is_admin){const admin=achNode('div','ach-featured');admin.append(achMini(adminBadge),achNode('span','','Adminisztrátor'));detail.append(admin);}const grid=achNode('div','ach-grid');for(const id of data.earned||[]){const a=achById[id];if(a)grid.append(achievementTile(a,true,0,null));}if(!grid.childElementCount)grid.append(achNode('p','ach-status','Még nincs megszerzett jelvény.'));detail.append(grid);return detail;}
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
     const names={chess_wins:'Sakk – győzelmek (V32 óta)',cards21_wins:'21 – győzelmek (V32 óta)',solitaire_wins:'Pasziánsz – győzelmek (V32 óta)',games_neontunnel_best_basic:'Neon Tunnel – Alap',games_neontunnel_best_cursor:'Neon Tunnel – Kurzoros',games_survivalrace_best:'Survival Race – túlélési idő (mp)',games_football_best:'Dr Football – legtöbb gól',games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',games_wordle_best_hu:'Word.le (magyar, pont)',games_wordle_best_en:'Word.le (angol, pont)',games_neondash_best_0:'Neon Dash – Electric Dawn',games_neondash_best_1:'Neon Dash – Pulse Circuit',games_neondash_best_2:'Neon Dash – Aftershock',games_neondash_best_3:'Neon Dash – Neon Horizon',games_neondash_best_4:'Neon Dash – Skyline Rush',games_neondash_best_5:'Neon Dash – Voltage Rift',games_neondash_best_6:'Neon Dash – Gravity Breaker',games_neondash_best_7:'Neon Dash – Overdrive',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
@@ -49,7 +64,7 @@
     $('forgot').hidden=next!=='login';$('resume').hidden=next!=='login';$('back').hidden=!['confirm','forgot','recover-code'].includes(next);$('resend').hidden=!code;
     $('hint').textContent=code?'Írd be az e-mailben kapott egyszer használható kódot.':next==='register'?'A felhasználónév legyen becenév, ne személyes adat.':next==='forgot'?'A megadott e-mail címre küldünk kódot.':'';
     closeRename();
-    if(profileMode){updateHeader();renderRecords();void loadDeleteState();}
+    if(profileMode){updateHeader();renderRecords();renderAchievements();void loadAchievements();void loadDeleteState();}
   }
   // A deleted Auth user can retain a cached JWT until expiration. Never treat a network failure as deletion.
   function invalidAuth(e){
@@ -91,20 +106,20 @@
     const entry={id,generation,promise:task};validating=entry;
     try{return await task;}finally{if(validating===entry)validating=null;}
   }
-  async function refresh(id, generation=epoch){
+  async function refresh(id, generation=epoch, notifyAchievements=false){
     if(!db||!user||user.id!==id)return;
     const [a,b]=await Promise.all([db.from('game_profiles').select('nickname,xp,games_played,wins,public_rank').eq('user_id',id).single(),db.from('game_records').select('game_key,best').eq('user_id',id)]);
     if(generation!==epoch||user?.id!==id)return;
     if(a.error)throw a.error;if(b.error)throw b.error;
     profile=a.data;records=Object.fromEntries(b.data.map(r=>[r.game_key,r.best]));
-    updateHeader();renderRecords();
+    updateHeader();renderRecords();await loadAchievements(notifyAchievements);
   }
   async function setUser(next){
     if(next&&invalidating===next.id)return;
     if(user?.id===next?.id && (profile||loading))return;
     const generation=++epoch;
     if(typeof activeGame!=='undefined'&&activeGame&&user?.id!==next?.id)openMenu();
-    user=next||null;profile=null;records={};deleteState=null;++rankEpoch;if($('rank-dialog').open)$('rank-dialog').close();renderDeleteState();$('rank-list').replaceChildren();$('nickname').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
+    user=next||null;profile=null;records={};deleteState=null;achievementState=null;achievementDraft=[];achievementKnown=null;achievementToastQueue=[];++achievementEpoch;$('achievements')?.replaceChildren();++rankEpoch;if($('rank-dialog').open)$('rank-dialog').close();renderDeleteState();$('rank-list').replaceChildren();$('nickname').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
     if(!user){$('rank-list').replaceChildren();if(mode==='profile')setMode('login');return;}
     try{const id=user.id; if(!recovery&&navigator.onLine){await validateAccount();if(epoch!==generation||user?.id!==id)return;} const {error}=await db.rpc('ensure_game_profile');if(error)throw error;await refresh(id,generation);}
     catch(e){if(epoch===generation){if(invalidProfile(e)||invalidAuth(e)){await invalidateAccount(user.id,generation);return;}showStatus('A profil nem tölthető be: '+e.message);$('sync').textContent='Szinkronhiba';}}
@@ -118,11 +133,11 @@
   window.gameRecordGet=k=>user?pendingBest(k):guestGet(k);
   window.gameRecordSet=(k,v)=>{if(!user)guestSet(k,v);};
   // Only game completion hooks call this. Client-side results are not authoritative.
-  window.gameAccountResult=(key,score,win=false,complete=true)=>{
+  window.gameAccountResult=(key,score,win=false,complete=true,details={})=>{
     const val=Math.max(0,Math.min(10000000,Math.floor(Number(score)||0)));
     if(!user){if(val){const old=guestGet(key);guestSet(key,key==='reaction'?(old?Math.min(old,val):val):Math.max(old,val));}return;}
     const id=user.id;
-    const item={p_event:crypto.randomUUID(),p_key:key,p_score:val,p_win:!!win,p_complete:!!complete};
+    const item={p_event:crypto.randomUUID(),p_key:key,p_score:val,p_win:!!win,p_complete:!!complete,p_details:details&&typeof details==='object'?details:{}};
     const q=readQueue(id);q.push(item);
     if(!writeQueue(id,q)){showStatus('A böngésző nem tudja menteni a várólistát.');$('sync').textContent='Mentési hiba';return;}
     updateHeader();void flush();
@@ -133,10 +148,10 @@
     try{
       while(user?.id===id&&epoch===generation){
         const item=readQueue(id)[0];if(!item)break;
-        const {error}=await db.rpc('submit_game_result',item);if(error)throw error;
+        const {error}=await db.rpc('submit_game_result_v33',{...item,p_details:item.p_details||{}});if(error)throw error;
         if(!writeQueue(id,readQueue(id).filter(e=>e.p_event!==item.p_event)))throw Error('A helyi mentési várólista nem frissíthető.');
       }
-      if(user?.id===id)await refresh(id,generation);
+      if(user?.id===id)await refresh(id,generation,true);
     }catch(e){if(user?.id===id&&epoch===generation){if(invalidProfile(e)||invalidAuth(e)){await invalidateAccount(id,generation);return;}showStatus('A mentés még várakozik: '+e.message);$('sync').textContent='Mentésre vár';}}
     finally{flushing=false;if(user?.id===id)updateHeader();}
   }
@@ -186,7 +201,7 @@
   $('cancel-delete').onclick=()=>run(async()=>{if(!user||recovery||deleteState!=='pending')return;if(!confirm('Visszavonod a fióktörlési kérelmet?'))return;const id=user.id;check(await db.rpc('game_cancel_deletion_v22'));if(user?.id!==id)return;deleteState='none';showStatus('A kérelmet visszavontad.');});
   $('rank-close').onclick=()=>$('rank-dialog').close();
   $('rank-dialog').addEventListener('close',()=>{++rankEpoch;});
-  $('leaderboard').onclick=async()=>{if(!db||!user||recovery)return;$('rank-category').hidden=true;$('rank-category').onchange=null;$('rank-title').textContent='XP-ranglista';const id=user.id,generation=++rankEpoch,root=$('rank-list');root.replaceChildren();$('rank-status').textContent='Betöltés…';if(!$('rank-dialog').open)$('rank-dialog').showModal();try{const rows=check(await db.rpc('game_leaderboard'));if(generation!==rankEpoch||user?.id!==id||!$('rank-dialog').open)return;for(const [i,r] of rows.entries()){const li=document.createElement('li'),pos=document.createElement('span'),name=document.createElement('span'),xp=document.createElement('strong');pos.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;name.textContent=r.nickname;xp.textContent=`${r.xp} XP`;li.append(pos,name,xp);root.append(li);}$('rank-status').textContent=rows.length?'':'Még nincs nyilvános résztvevő.';}catch(e){if(generation===rankEpoch)$('rank-status').textContent='Nem sikerült betölteni a ranglistát: '+e.message;}};
+  $('leaderboard').onclick=async()=>{if(!db||!user||recovery)return;$('rank-category').hidden=true;$('rank-category').onchange=null;$('rank-title').textContent='XP-ranglista';const id=user.id,generation=++rankEpoch,root=$('rank-list');root.replaceChildren();$('rank-status').textContent='Betöltés…';if(!$('rank-dialog').open)$('rank-dialog').showModal();try{const rows=check(await db.rpc('game_leaderboard_v33'));if(generation!==rankEpoch||user?.id!==id||!$('rank-dialog').open)return;for(const [i,r] of rows.entries()){const li=document.createElement('li'),pos=document.createElement('span'),name=document.createElement('span'),xp=document.createElement('strong');pos.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;name.className='ach-rank-name';name.textContent=r.nickname;xp.textContent=`${r.xp} XP`;const middle=achNode('div','ach-rank-middle');middle.append(name);const detail=appendPublicAchievements(li,middle,r);li.append(pos,middle,xp,detail);root.append(li);}$('rank-status').textContent=rows.length?'':'Még nincs nyilvános résztvevő.';}catch(e){if(generation===rankEpoch)$('rank-status').textContent='Nem sikerült betölteni a ranglistát: '+e.message;}};
   window.showGameRank=async(gameId,requested)=>{
     const game=window.MandokiRanks?.[gameId];if(!game)return;
     if(!db||!user||recovery){$('profile-btn').click();return;}

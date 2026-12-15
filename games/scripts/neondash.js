@@ -108,7 +108,7 @@ const $=id=>document.getElementById('nd-'+id),canvas=$('canvas'),ctx=canvas.getC
 let levelIndex=0,level=levels[0],player=state(),mode='ready',practice=false,attempt=0,checkpoint=0,held=false,press=false,raf=0,last=0,acc=0,particles=[],trail=[],bestRun=0,retryAt=0;
 const key=()=>`games_neondash_best_${levelIndex}`;
 const percent=()=>Math.min(100,Math.floor(player.x/level.length*100));
-function hud(){const p=percent();$('progress').textContent=p+'%';$('bar').style.width=p+'%';$('best').textContent=(Number(gameRecordGet(key()))||0)+'%';$('attempt').textContent=attempt;$('checkpoint').textContent=practice?'Gyakorlás · '+Math.floor(checkpoint/level.length*100)+'%':'Normál menet';$('pause').textContent=mode==='paused'?'Folytatás':'Szünet';const form=player.form||'cube';$('form').textContent=modeNames[form]+(player.mini?' · Mini':'')+(player.gravity===-1?' · Fordítva':'');$('form').style.color=modeColors[form];}
+function hud(){const p=percent();$('progress').textContent=p+'%';$('bar').style.width=p+'%';$('best').textContent=(Number(gameRecordGet(key()))||0)+'%';$('attempt').textContent=attempt;$('checkpoint').textContent=practice?'Gyakorlás · '+Math.floor(checkpoint/level.length*100)+'%':'Normál menet';window.MandokiSetGamePause?.('neondash',mode==='paused');const form=player.form||'cube';$('form').textContent=modeNames[form]+(player.mini?' · Mini':'')+(player.gravity===-1?' · Fordítva':'');$('form').style.color=modeColors[form];}
 function overlay(title,desc,button){$('title').textContent=title;$('description').textContent=desc;$('start').textContent=button;$('overlay').classList.add('active');}
 function hide(){ $('overlay').classList.remove('active'); }
 function release(){held=false;press=false;}
