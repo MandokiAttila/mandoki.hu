@@ -40,8 +40,8 @@
     z+=speed*dt;
     spin+=speed*dt/.42;
     const dir=Number(steerRight)-Number(steerLeft);
-    const target=dir*(5.2+speed*.10);
-    vx+=(target-vx)*(1-Math.exp(-dt*9));
+    const target=dir*(5.8+speed*.105);
+    vx+=(target-vx)*(1-Math.exp(-dt*26));
     x+=vx*dt;
     vy-=23*dt;
     lift=Math.max(0,lift+vy*dt);
@@ -99,7 +99,7 @@
     ctx.fillStyle='rgba(219,234,254,.95)';ctx.beginPath();ctx.arc(0,0,r*.12,0,TAU);ctx.fill();
     ctx.restore();
   }
-  function resize(){const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);draw();}
+  function resize(){const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;const dpr=Math.min(matchMedia('(pointer:coarse)').matches?1.2:2,window.devicePixelRatio||1);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);draw();}
   $('start').onclick=()=>phase==='paused'?resume():start();$('restart').onclick=start;$('pause').onclick=()=>phase==='paused'?resume():pause();
   const keyMap={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'jump',w:'jump'};
   window.addEventListener('keydown',e=>{if(activeGame!=='slope'||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(e.target.tagName)&&e.code==='Space')return;const k=e.key.toLowerCase();if(keyMap[k]){e.preventDefault();if(phase==='playing')keys.add(keyMap[k]);}else if(e.code==='Space'&&!e.repeat){e.preventDefault();if(phase==='ready'||phase==='ended')start();else if(phase==='paused')resume();else pause();}else if(k==='p'&&!e.repeat){e.preventDefault();phase==='paused'?resume():pause();}});

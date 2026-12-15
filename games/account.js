@@ -43,7 +43,7 @@
     $('email-wrap').hidden=next==='new-password';$('name-wrap').hidden=next!=='register';$('password-wrap').hidden=!pass;$('code-wrap').hidden=!code;
     $('email').required=next!=='new-password';$('name').required=next==='register';$('password').required=pass;$('code').required=code;
     $('email').readOnly=code; if(code)$('email').value=pendingEmail;
-    $('password').value='';$('code').value='';$('password').autocomplete=next==='login'?'current-password':'new-password';
+    $('password').type='password';$('password').value='';$('code').value='';$('password').autocomplete=next==='login'?'current-password':'new-password';
     $('submit').textContent=({login:'Bejelentkezés',register:'Megerősítőkód küldése',confirm:'Fiók megerősítése',forgot:'Kód küldése','recover-code':'Kód ellenőrzése','new-password':'Jelszó mentése'})[next]||'';
     $('switch').hidden=!['login','register'].includes(next);$('switch').textContent=next==='login'?'Új fiók létrehozása':'Már van fiókom';
     $('forgot').hidden=next!=='login';$('resume').hidden=next!=='login';$('back').hidden=!['confirm','forgot','recover-code'].includes(next);$('resend').hidden=!code;
@@ -157,7 +157,7 @@
     const email=$('email').value.trim(),password=$('password').value,token=$('code').value.trim(),nickname=$('name').value.trim();
     if(mode==='register'){
       if(nickname.length<2||nickname.length>24||password.length<8)throw Error('A becenév 2–24 karakter, a jelszó legalább 8 karakter legyen.');
-      const data=check(await db.auth.signUp({email,password,options:{data:{nickname}}}));
+      if(!window.MandokiNicknameOK?.(nickname))throw Error('Ez a becenév nem megengedett. Válassz másikat.');const data=check(await db.auth.signUp({email,password,options:{data:{nickname}}}));
       if(data.session){await db.auth.signOut({scope:'local'});throw Error('A Supabase-ben kapcsold be a Confirm email beállítást!');}
       pendingEmail=email;setMode('confirm');showStatus('Ellenőrizd a postaládádat és a spam mappát.');
     }else if(mode==='confirm'){
@@ -178,7 +178,7 @@
   function closeRename(){$('rename-form').hidden=true;$('new-name').value='';$('rename').setAttribute('aria-expanded','false');}
   $('rename').onclick=()=>{if(!user||!profile||recovery)return;if(!$('rename-form').hidden){closeRename();return;}$('rename-form').hidden=false;$('rename').setAttribute('aria-expanded','true');$('new-name').value=profile.nickname;$('new-name').focus();};
   $('rename-cancel').onclick=closeRename;
-  $('rename-form').onsubmit=e=>{e.preventDefault();void run(async()=>{if(!user||recovery)throw Error('Jelentkezz be.');const name=$('new-name').value.trim(),id=user.id;if(name.length<2||name.length>24)throw Error('A becenév 2–24 karakter lehet.');check(await db.rpc('game_set_nickname_v22',{p_nickname:name}));if(user?.id!==id)return;await refresh(id);closeRename();showStatus('Felhasználónév sikeresen módosítva.');});};
+  $('rename-form').onsubmit=e=>{e.preventDefault();void run(async()=>{if(!user||recovery)throw Error('Jelentkezz be.');const name=$('new-name').value.trim(),id=user.id;if(name.length<2||name.length>24)throw Error('A becenév 2–24 karakter lehet.');if(!window.MandokiNicknameOK?.(name))throw Error('Ez a becenév nem megengedett. Válassz másikat.');check(await db.rpc('game_set_nickname_v22',{p_nickname:name}));if(user?.id!==id)return;await refresh(id);closeRename();showStatus('Felhasználónév sikeresen módosítva.');});};
   $('change-password').onclick=()=>run(async()=>{if(!user?.email||recovery)throw Error('A jelszóváltáshoz bejelentkezés szükséges.');if(!confirm('Megerősítőkódot küldünk a fiókod e-mail címére. Folytatod?'))return;pendingEmail=user.email;check(await db.auth.resetPasswordForEmail(pendingEmail));setMode('recover-code');showStatus('Írd be az e-mailben kapott kódot a jelszó módosításához.');});
   function renderDeleteState(){const pending=deleteState==='pending';$('request-delete').disabled=busy||!user||recovery||deleteState===null||pending;$('cancel-delete').hidden=!pending;$('delete-state').textContent=pending?'A fióktörlési kérelmed jóváhagyásra vár.':deleteState==='rejected'?'A korábbi kérelmedet elutasították. Új kérelmet küldhetsz.':deleteState==='protected'?'Adminisztrátori fiók innen nem törölhető.':deleteState==='error'?'A kérelem állapota nem tölthető be. Nyisd meg újra a profilt.':'';if(deleteState==='error'||deleteState==='protected')$('request-delete').disabled=true;}
   async function loadDeleteState(){const id=user?.id;if(!db||!id||recovery)return;deleteState=null;renderDeleteState();try{const result=check(await db.rpc('game_deletion_status_v22'));if(user?.id!==id)return;deleteState=result||'none';}catch(e){if(user?.id!==id)return;if(invalidAuth(e)||invalidProfile(e)){await invalidateAccount(id,epoch);return;}deleteState='error';}renderDeleteState();}

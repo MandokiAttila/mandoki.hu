@@ -6,14 +6,14 @@
   const colors={normal:'#5be5a1',fragile:'#fbbf55',danger:'#ff527c',boost:'#52d9ff'};
   const rand=(a,b)=>a+Math.random()*(b-a), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   let phase='ready',raf=0,last=0,acc=0,player,platforms=[],top=0,routeX=W/2,peak=0,camera=-75,best=0,score=0,depth=0,particles=[],held=new Set(),pointers=new Map(),flash=0;
-  const difficulty=y=>clamp(y/4800,0,1);
+  const difficulty=y=>clamp(y/2200,0,1);
   function add(x,y,w,type,route=false){const p={x,y,w,type,route,used:false};platforms.push(p);return p;}
   function generate(){
     while(top<camera+H+370){
-      const d=difficulty(top);const gap=rand(63+d*15,91+d*20);top+=gap;depth++;
-      const w=rand(82-d*30,108-d*41);let x=clamp(routeX+rand(-77-d*17,77+d*17),w/2+8,W-w/2-8);
+      const d=difficulty(top);const gap=rand(89+d*17,116+d*13);top+=gap;depth++;
+      const w=rand(61-d*23,82-d*28);let x=clamp(routeX+rand(-90-d*18,90+d*18),w/2+8,W-w/2-8);
       if(Math.abs(x-routeX)<19 && Math.random()<.65)x=clamp(routeX+(Math.random()<.5?-1:1)*rand(38,70),w/2+8,W-w/2-8);
-      const roll=Math.random(),type=depth<3?'normal':roll<.12?'boost':roll<.40+d*.20?'fragile':'normal';
+      const roll=Math.random(),type=depth<3?'normal':roll<.07?'boost':roll<.49+d*.20?'fragile':'normal';
       add(x,top,w,type,true);routeX=x;
       // Independent side routes and traps. The main route never contains a lethal platform.
       if(Math.random()<.74-d*.16){

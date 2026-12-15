@@ -76,7 +76,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function overlaps(s,o,margin=3){return s.x+s.size-margin>o.x&&s.x+margin<o.x+o.w&&s.y+s.size-margin>o.y&&s.y+margin<o.y+o.h;}
 function sawY(o,x){return o.y+Math.sin(x*.018+o.phase)*o.amplitude;}
 function advanceModern(s,level,press,held){const seg=level.segments[s.segment], n={...s},z=s.size; n.x+=seg.speed*DT;
- if(n.x>=seg.end){if(seg.index===level.segments.length-1)return {s:n,dead:false,win:true};return {s:enterSection(n,level.segments[seg.index+1],n.x),dead:false,win:false};}
+ if(seg.index===level.segments.length-1&&n.x>=seg.end)return {s:n,dead:false,win:true};
  if(s.form==='cube'){
   // Inverted cube physics are solved in mirrored floor coordinates, then mapped to the world.
   const g=s.gravity,oldY=g===1?s.y:CEIL-s.y-z;let a=oldY,v=s.vy*g,ground=s.ground;
@@ -98,6 +98,7 @@ function advanceModern(s,level,press,held){const seg=level.segments[s.segment], 
   if(s.form!=='ball')n.rotation=-Math.atan2(n.vy,seg.speed)*.7;
   for(const o of seg.objects){if(o.x>n.x+z+3)break;if(o.x+o.w<n.x-3)continue;if(o.kind==='wall'&&overlaps(n,o))return {s:n,dead:true};if(o.kind==='saw'){const cx=o.x+o.w/2,cy=sawY(o,n.x)+o.h/2,px=clamp(cx,n.x+4,n.x+z-4),py=clamp(cy,n.y+4,n.y+z-4);if(Math.hypot(cx-px,cy-py)<o.w*.41)return {s:n,dead:true};}}
  }
+ if(seg.index<level.segments.length-1&&n.x+n.size>=seg.end-17){const next=level.segments[seg.index+1],size=next.mini?20:SIZE;const out=enterSection(n,next,n.x);out.y=clamp(n.y+(n.size-size)/2,0,CEIL-size);out.vy=clamp(n.vy,-390,390);out.ground=(next.mode==='cube'||next.mode==='ball')&&(next.gravity===1?out.y<=0:out.y+size>=CEIL);return {s:out,dead:false,win:false};}
  return {s:n,dead:false,win:false};
 }
 function advance(s,level,press,held){return level.modern?advanceModern(s,level,press,held):advanceClassic(s,level,press,held);}
@@ -127,7 +128,7 @@ function loop(t){raf=0;if(activeGame!=='neondash')return;const elapsed=last?Math
  for(const a of trail)a.life-=elapsed;trail=trail.filter(a=>a.life>0);for(const a of particles){a.life-=elapsed;a.x+=a.vx*elapsed;a.y+=a.vy*elapsed;a.vy-=300*elapsed;}particles=particles.filter(a=>a.life>0);draw();
  if(mode==='dead'&&retryAt&&t>=retryAt&&$('auto').checked){start(practice?checkpoint:0);return;}
  if(mode==='running'||particles.length||(mode==='dead'&&$('auto').checked))schedule();}
-function draw(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+function draw(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(matchMedia('(pointer:coarse)').matches?1.2:2,window.devicePixelRatio||1),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=Math.min(w/(level.modern?650:560),h/(level.modern?344:340)),W=w/scale,H=h/scale,ground=level.modern?(H+CEIL)/2:H*.77,anchor=W*.23,cam=player.x-anchor,xx=x=>x-cam,yy=y=>ground-y;const seg=level.modern?level.segments[player.segment||0]:null;const tint=seg?modeColors[seg.mode]:level.color;ctx.setTransform(scale,0,0,scale,0,0);
  const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,level.bg);grad.addColorStop(1,'#080c1c');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle=level.color+'21';ctx.lineWidth=1;for(let x=-(cam*.35%48+48)%48;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ground);ctx.stroke();}for(let y=ground;y>0;y-=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}

@@ -1,0 +1,14 @@
+/* V32.1 shared interaction and mobile rendering */
+html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+button,a,input,textarea,select{touch-action:manipulation}
+canvas,.game-view canvas{touch-action:none}
+.password-field-v321{position:relative;display:flex;align-items:center;width:100%;gap:0;min-width:0}.password-field-v321>input{width:100%;min-width:0;padding-right:48px!important}.password-toggle-v321{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:6px!important;display:grid;place-items:center;min-width:35px;min-height:35px;background:transparent!important;box-shadow:none!important;border:0!important;color:inherit!important;cursor:pointer}.password-toggle-v321 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.game-view.active .game-actions :is(.game-rank-button,.game-pause-button){width:36px;min-width:36px;padding:0!important;font-size:16px!important;flex:none}
+.game-view.active .game-actions{align-items:center}
+#game-neontunnel.active #neontunnel-host,#game-survivalrace.active #survivalrace-host{width:100%;height:100%;min-width:0;min-height:0;max-height:100%;overflow:hidden;flex:1 1 0;align-self:stretch}
+#neontunnel-host iframe,#survivalrace-host iframe{display:block;width:100%;height:100%;min-width:0;min-height:0;border:0}
+.feedback-unread-v321{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:20px;background:#a33248;color:#fff;font-size:11px;font-weight:800}.feedback-unread-v321[hidden]{display:none!important}
+@media (pointer:coarse),(max-width:760px){.game-view :is(.board-overlay,.arena-panel),.game-view .overlay-badge{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.game-view .game-actions :is(.game-rank-button,.game-pause-button){width:32px;min-width:32px}.game-view .game-actions .btn{flex-shrink:0}.game-view.active .game-actions{gap:4px}.game-view.active canvas{image-rendering:auto}}
+.game-view.active .game-actions .game-pause-button[id]{font-size:0!important;position:relative}.game-pause-button[id]::before{content:'Ⅱ';font-size:18px;font-weight:900}.game-pause-button[id][aria-label="Folytatás"]::before{content:'▶'}.game-view.active .game-actions .game-rank-button{order:0}.twentyone-offer-caption{display:block;font-size:.73rem;font-weight:750;color:#c7c3e8;margin-bottom:4px}
+.game-view .board-overlay .overlay-badge,.game-view .arena-panel .overlay-badge{border-radius:14px;background:#7561e8;color:#fff;box-shadow:none}.game-view .board-overlay .overlay-title{letter-spacing:-.3px}.game-view .board-overlay .btn-primary,.game-view .arena-panel .btn-primary{border-radius:10px;font-weight:750}.game-view .board-overlay .overlay-desc{line-height:1.45}

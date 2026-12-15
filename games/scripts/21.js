@@ -29,37 +29,26 @@
   function renderTwentyone(animateIds=[]){
     twentyoneEl('hand').replaceChildren(...twentyoneHand.map(c=>twentyoneNode(c,false,animateIds.includes(c.id))));
     twentyoneEl('machine').replaceChildren(...twentyoneMachine.map(c=>twentyoneNode(c,false,animateIds.includes(c.id))));
-    twentyoneEl('pool').replaceChildren(...twentyonePool.map(c=>twentyoneNode(c,true,animateIds.includes(c.id))));
+    twentyoneEl('pool').replaceChildren(...twentyonePool.map(c=>{const el=twentyoneNode(c,false,animateIds.includes(c.id));el.title=c===twentyoneOffer?'Neked':'A gépnek';el.setAttribute('aria-label',el.title+': '+c.value);const wrap=document.createElement('div'),label=document.createElement('span');label.className='twentyone-offer-caption';label.textContent=el.title;wrap.append(label,el);return wrap;}));
     twentyoneEl('total').textContent=twentyoneSum(twentyoneHand);twentyoneEl('machine-total').textContent=twentyoneSum(twentyoneMachine);
-    twentyoneEl('draw').disabled=!twentyoneCanChoose()||twentyoneSelected<0;
+    twentyoneEl('draw').disabled=!twentyoneCanChoose();
     twentyoneEl('check').disabled=!twentyoneCanChoose();
   }
   function stopTwentyoneTimer(){if(twentyoneTimer!==null){clearTimeout(twentyoneTimer);twentyoneTimer=null;}}
   const twentyoneBotName=()=> (window.MandokiGames?.botNames('21',['Gép'])||['Gép'])[0];
-  function initTwentyone(){
-    for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=twentyoneBotName();
-    stopTwentyoneTimer();
-    twentyoneEl('end').hidden=true;
-    delete twentyoneEl('end').dataset.result;
-    // Independent randomized starting hands; all subsequent choices remain visible.
-    const pool=twentyonePuzzles[twentyoneIndex][2].slice();
-    const sums=new Set([0]);
-    for(const v of pool) for(const n of [...sums]) sums.add(n+v);
-    const pairs=[];
-    for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){
-      const target=21-a-b;
-      // Each opening must have at least one exact-21 solution from the visible pool.
-      if(target>0 && sums.has(target))pairs.push([a,b]);
-    }
-    const player=pairs[Math.floor(Math.random()*pairs.length)];
-    const machine=pairs[Math.floor(Math.random()*pairs.length)];
-    twentyoneHand=player.map((v,i)=>twentyoneCard(v,i));twentyoneMachine=machine.map((v,i)=>twentyoneCard(v,i+2));twentyonePool=pool.map((v,i)=>twentyoneCard(v,i+4));
-    twentyoneSelected=-1;twentyonePlayerDone=false;twentyoneMachineDone=false;twentyoneFinished=false;twentyoneTurn='player';
-    twentyoneMessage('Te következel. Válassz egy lapot a közös sorból!');
-    renderTwentyone([...twentyoneHand,...twentyoneMachine,...twentyonePool].map(c=>c.id));
+  let twentyoneOffer=null, twentyoneBotOffer=null, twentyoneSerial=0;
+  function twentyoneOfferCard(){return twentyoneCard(1+Math.floor(Math.random()*10),twentyoneSerial++);}
+  function twentyoneRound(){
+    twentyoneTurn='player';twentyoneOffer=twentyoneOfferCard();twentyoneBotOffer=twentyoneOfferCard();twentyonePool=[twentyoneOffer,twentyoneBotOffer];twentyoneSelected=twentyoneOffer.id;
+    twentyoneMessage('Neked: '+twentyoneOffer.value+' · A gépnek: '+twentyoneBotOffer.value+' — elfogadod a lapodat?');renderTwentyone([twentyoneOffer.id,twentyoneBotOffer.id]);
   }
-  function nextTwentyone(){twentyoneIndex=(twentyoneIndex+1)%twentyonePuzzles.length;initTwentyone();}
+  function initTwentyone(){
+    for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=twentyoneBotName();stopTwentyoneTimer();twentyoneEl('end').hidden=true;delete twentyoneEl('end').dataset.result;
+    twentyoneSerial=0;twentyoneHand=[];twentyoneMachine=[];twentyonePool=[];twentyonePlayerDone=false;twentyoneMachineDone=false;twentyoneFinished=false;twentyoneRound();
+  }
+  function nextTwentyone(){twentyoneIndex++;initTwentyone();}
   function twentyoneEnd(){
+    if(twentyoneFinished)return;
     stopTwentyoneTimer();twentyoneFinished=true;twentyoneSelected=-1;twentyoneTurn='end';
     const a=twentyoneDistance(twentyoneHand),b=twentyoneDistance(twentyoneMachine);
     const result=a<b?'win':a>b?'loss':'draw';
@@ -74,28 +63,15 @@
     twentyoneEl('end').hidden=false;
     if(activeGame==='21') twentyoneEl('end-new').focus({preventScroll:true});
   }
-  function twentyoneAdvance(animateIds=[]){
-    if(!twentyonePool.length||(twentyonePlayerDone&&twentyoneMachineDone)){twentyoneEnd();return;}
-    if(twentyoneTurn==='machine'&&!twentyoneMachineDone){
-      twentyoneMessage('A gép választ a közös lapokból…');renderTwentyone(animateIds);
-      stopTwentyoneTimer();twentyoneTimer=setTimeout(twentyoneMachineMove,420);return;
-    }
-    if(!twentyonePlayerDone){twentyoneTurn='player';twentyoneMessage(twentyoneMachineDone?'A gép megállt. Te még választhatsz.':'Te következel. Válassz egy lapot vagy állj meg!');renderTwentyone(animateIds);return;}
-    twentyoneTurn='machine';twentyoneAdvance(animateIds);
-  }
   function twentyoneMachineMove(){
     twentyoneTimer=null;if(activeGame!=='21'||twentyoneFinished||twentyoneTurn!=='machine')return;
-    const total=twentyoneSum(twentyoneMachine),distance=twentyoneDistance(twentyoneMachine);
-    let best=-1,bestDist=distance;
-    twentyonePool.forEach((c,i)=>{const d=total+c.value>21?Infinity:21-total-c.value;if(d<bestDist){bestDist=d;best=i;}});
-    let ids=[];
-    if(best<0){twentyoneMachineDone=true;}else{const c=twentyonePool.splice(best,1)[0];twentyoneMachine.push(c);ids=[c.id];if(twentyoneSum(twentyoneMachine)>=21)twentyoneMachineDone=true;}
-    twentyoneTurn=twentyonePlayerDone?'machine':'player';twentyoneAdvance(ids);
+    const total=twentyoneSum(twentyoneMachine),c=twentyoneBotOffer;
+    const accepts=total+c.value<=21 && (total<17 || total+c.value>=20);
+    if(accepts){twentyoneMachine.push(c);twentyoneMachineDone=twentyoneSum(twentyoneMachine)>=21;}else twentyoneMachineDone=true;
+    twentyonePool=[];renderTwentyone(accepts?[c.id]:[]);
+    twentyoneMessage(accepts?'A gép elfogadta a lapot.':'A gép elutasította a lapot.');
+    if(twentyonePlayerDone||twentyoneMachineDone){twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneEnd();},480);}else{twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneRound();},480);}
   }
-  function drawTwentyone(){
-    if(!twentyoneCanChoose())return;const i=twentyonePool.findIndex(c=>c.id===twentyoneSelected);if(i<0)return;
-    const c=twentyonePool.splice(i,1)[0];twentyoneHand.push(c);twentyoneSelected=-1;
-    if(twentyoneSum(twentyoneHand)>=21)twentyonePlayerDone=true;
-    twentyoneTurn='machine';twentyoneAdvance([c.id]);
-  }
-  function checkTwentyone(){if(!twentyoneCanChoose())return;twentyonePlayerDone=true;twentyoneSelected=-1;twentyoneTurn='machine';twentyoneAdvance();}
+  function twentyoneDecide(accept){if(!twentyoneCanChoose())return;const c=twentyoneOffer;if(accept)twentyoneHand.push(c);twentyonePlayerDone=!accept||twentyoneSum(twentyoneHand)>=21;twentyoneTurn='machine';twentyoneSelected=-1;twentyonePool=[twentyoneBotOffer];renderTwentyone(accept?[c.id]:[]);twentyoneMessage(accept?'Elfogadtad. A gép dönt…':'Megálltál. A gép még dönt…');twentyoneTimer=setTimeout(twentyoneMachineMove,500);}
+  function drawTwentyone(){twentyoneDecide(true);}
+  function checkTwentyone(){twentyoneDecide(false);}

@@ -66,7 +66,7 @@
     const now=performance.now();if(st.started!==null&&now-st.started>=wpmDuration*1000){wpmFinish();return;}
     const original=raw;
     const caret=wpmInput.selectionStart??original.length;
-    raw=raw.normalize('NFC').replace(/\s/g,' ');
+    raw=raw.normalize('NFC').toLocaleLowerCase(wpmLanguage==='hu'?'hu-HU':'en-US').replace(/\s/g,' ');
     if(st.started===null){if(!raw.trim()){if(wpmInput.value)wpmInput.value='';return;}st.started=now;wpmEl('status').textContent='Az idő fut – gépelj tovább!';wpmTimer=setInterval(wpmTick,100);}
     // A változatlan elő- és utótag ne számítson új leütésnek középen történő szerkesztésnél sem.
     const previous=[...st.current],incoming=[...raw];let prefix=0,suffix=0;

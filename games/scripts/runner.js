@@ -201,7 +201,7 @@
   canvas.addEventListener('pointerdown',e=>{if(!running||!e.isPrimary)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch{}});
   canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;action(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));});
   canvas.addEventListener('pointercancel',()=>gesture=null);document.addEventListener('visibilitychange',()=>{last=0;heldKeys.clear();heldVertical=null;jumpBuffer=0;});
-  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);render();}
+  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(matchMedia('(pointer:coarse)').matches?1.2:2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);render();}
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
   hud();render();
 })();
