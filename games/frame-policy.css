@@ -1,0 +1,7 @@
+/* V35.3 – shared iframe interaction policy. Keep existing game controls intact. */
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+html body :where(canvas,[data-game-touch],.stick,.touch button){touch-action:none}
+html body :where(input,textarea,select){touch-action:manipulation}
+html body :where(.touch button,.actions[data-game-touch] button){touch-action:none}
+html body :where(input,textarea,[contenteditable=true]){-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+html body :where(canvas,[data-game-touch]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
