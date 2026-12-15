@@ -1736,6 +1736,8 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 .app:has(#game-pixelhoops.active:not(.expanded-game)){--normal-game-width:1180px;--normal-game-height:790px;max-width:1180px}
 #game-pixelhoops.active:not(.expanded-game){flex:1 1 0;min-height:0;overflow:hidden}
 #pixelhoops-host{width:100%;height:auto;min-height:0;flex:1 1 0;display:block!important;overflow:hidden}
+#game-pixelhoops.active,#game-pixelhoops .game-header,#game-pixelhoops .game-header button{touch-action:manipulation}
+#pixelhoops-host,#pixelhoops-host iframe{touch-action:none;overscroll-behavior:none}
 #pixelhoops-host iframe{display:block;width:100%;height:100%;border:0;border-radius:12px;background:transparent}
 #game-pixelhoops .play-space{padding:0!important;background:transparent!important}
 @media(max-width:700px) and (orientation:portrait){#game-pixelhoops.active #pixelhoops-host{min-height:0;width:100%}#game-pixelhoops.active{padding:6px;gap:5px}}
@@ -2390,7 +2392,7 @@ function neonTunnelNew(){try{neonTunnelFrame?.contentWindow?.neonTunnelNew?.()}c
 function neonTunnelRank(source,category){if(activeGame==='neontunnel'&&source===neonTunnelFrame?.contentWindow)window.showGameRank?.('neontunnel',neonTunnelKey(category));}
 let pixelHoopsFrame=null,pixelHoopsMatch=null;
 function stopPixelHoops(){try{pixelHoopsFrame?.contentWindow?.pixelHoopsLeave?.()}catch(e){}pixelHoopsMatch=null;pixelHoopsFrame?.remove();pixelHoopsFrame=null;}
-function initPixelHoops(){stopPixelHoops();const f=document.createElement('iframe');f.title='Pixel Hoops';f.src='./pixel-hoops/index.html?v=35.1';f.allow='fullscreen';f.allowFullscreen=true;pixelHoopsFrame=f;document.getElementById('pixelhoops-host').replaceChildren(f);}
+function initPixelHoops(){stopPixelHoops();const f=document.createElement('iframe');f.title='Pixel Hoops';f.src='./pixel-hoops/index.html?v=35.2';f.allow='fullscreen';f.allowFullscreen=true;pixelHoopsFrame=f;document.getElementById('pixelhoops-host').replaceChildren(f);}
 function pixelHoopsNew(){const w=pixelHoopsFrame?.contentWindow;if(w?.pixelHoopsNew){w.pixelHoopsNew();w.focus();}else initPixelHoops();}
 function pixelHoopsStart(source){if(activeGame!=='pixelhoops'||source!==pixelHoopsFrame?.contentWindow)return;pixelHoopsMatch={identity:window.MandokiFavorites?.identity()||null,done:false};}
 function pixelHoopsResult(source,blue,red){if(activeGame!=='pixelhoops'||source!==pixelHoopsFrame?.contentWindow||!pixelHoopsMatch||pixelHoopsMatch.done||![blue,red].every(n=>Number.isInteger(n)&&n>=0&&n<=5)||(blue===5)===(red===5))return;pixelHoopsMatch.done=true;if(pixelHoopsMatch.identity!==(window.MandokiFavorites?.identity()||null))return;window.gameAccountResult?.('pixelhoops',blue,blue===5,true);}
@@ -2907,7 +2909,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./rank-catalog.js?v=35"></script>
-<script src="./achievements.js?v=35"></script><script src="./category-catalog.js?v=35.1"></script><script src="./account.js?v=35.1"></script>
+<script src="./achievements.js?v=35"></script><script src="./category-catalog.js?v=35.1"></script><script src="./account.js?v=35.2"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=34"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>

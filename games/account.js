@@ -278,6 +278,18 @@
   window.MandokiHoops={
     identity:()=>db&&user&&!recovery?user.id:null,
     async action(action,code=null,match=null,input=null,snapshot=null){const id=this.identity();if(!id)throw Error('Jelentkezz be az online játékhoz.');const state=check(await db.rpc('game_hoops_room_v351',{p_action:action,p_code:code,p_match:match,p_input:input,p_snapshot:snapshot}));if(this.identity()!==id)throw Error('A fiók megváltozott.');return state;},
+    live(code,match,onMessage,onStatus){
+      const id=this.identity(),client=db;if(!id||!client)return null;
+      let channel=null,closed=false,joined=false;
+      const dispose=()=>{closed=true;joined=false;if(channel)void client.removeChannel(channel);};
+      (async()=>{try{await client.realtime.setAuth();if(closed||this.identity()!==id)return;
+        channel=client.channel('hoops-v352:'+code+':'+match,{config:{private:true,broadcast:{self:false,ack:false}}});
+        channel.on('broadcast',{event:'state'},({payload})=>{if(!closed&&this.identity()===id)onMessage('state',payload);});
+        channel.on('broadcast',{event:'input'},({payload})=>{if(!closed&&this.identity()===id)onMessage('input',payload);});
+        channel.subscribe(status=>{if(closed)return;joined=status==='SUBSCRIBED';onStatus(joined);});
+      }catch(e){if(!closed)onStatus(false);}})();
+      return {send(event,payload){if(!joined||closed||client!==db||!user||user.id!==id)return false;void channel.send({type:'broadcast',event,payload}).catch(()=>{});return true;},close:dispose};
+    },
     refresh:()=>void checkAndSync()
   };
   window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
