@@ -36,3 +36,13 @@ button.ach-mini{padding:0;cursor:pointer;font:inherit;font-size:13px;touch-actio
 .ach-admin-checks label.ach-epic{--ach-color:#b78aff}
 .ach-admin-checks label.ach-common{--ach-color:#8f98a6}
 .ach-admin-checks label.ach-admin{--ach-color:#fb7185}
+
+/* V33.4 – cache-busted opaque details; match public/admin badge tones */
+dialog#ac-ach-detail-dialog.ach-detail-dialog[open] {background:#121a26 !important; color:#e6edf9 !important; opacity:1 !important; background-image:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; mix-blend-mode:normal !important; color-scheme:dark; isolation:isolate;}
+[data-theme="light"] dialog#ac-ach-detail-dialog.ach-detail-dialog[open] {background:#ffffff !important;color:#182131 !important;color-scheme:light;}
+[data-theme="light"] #ac-ach-detail-dialog .ach-stage {background:#f1f4f8;color:#475569;}
+[data-theme="light"] #ac-ach-detail-dialog .ach-stage.reached {background:color-mix(in srgb,var(--ach-color) 18%,#f1f4f8);color:#182131;}
+#ac-ach-detail-dialog::backdrop {background:rgba(4,8,16,.78) !important;}
+.ach-admin-checks label.ach-common {--ach-color:#a0a9b7;}
+.ach-admin-checks label.ach-admin {--ach-color:#fb7185;}
+.ach-admin-checks label {flex-direction:row;}
