@@ -42,11 +42,12 @@
     twentyoneTurn='player';twentyoneOffer=twentyoneOfferCard();twentyoneBotOffer=twentyoneOfferCard();twentyonePool=[twentyoneOffer,twentyoneBotOffer];twentyoneSelected=twentyoneOffer.id;
     twentyoneMessage('Neked: '+twentyoneOffer.value+' · A gépnek: '+twentyoneBotOffer.value+' — elfogadod a lapodat?');renderTwentyone([twentyoneOffer.id,twentyoneBotOffer.id]);
   }
-  function initTwentyone(){
+  function twentyoneStartBot(){
+    stopTwentyoneOnline();twentyoneMode="bot";twentyoneShowBoard();twentyoneEl("room-strip").hidden=true;twentyoneEl("ready-status").hidden=true;twentyoneEl("end-new").hidden=false;twentyoneEl("end-new").disabled=false;twentyoneEl("end-new").textContent="Játék újra";
     for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=twentyoneBotName();stopTwentyoneTimer();twentyoneEl('end').hidden=true;delete twentyoneEl('end').dataset.result;
     twentyoneSerial=0;twentyoneHand=[];twentyoneMachine=[];twentyonePool=[];twentyonePlayerDone=false;twentyoneMachineDone=false;twentyoneFinished=false;twentyoneRound();
   }
-  function nextTwentyone(){twentyoneIndex++;initTwentyone();}
+  function nextTwentyone(){if(twentyoneMode==="online"){void twentyoneRequest("ready");return;}if(twentyoneMode==="bot"){twentyoneIndex++;twentyoneStartBot();}else twentyoneOpenModes();}
   function twentyoneEnd(){
     if(twentyoneFinished)return;
     stopTwentyoneTimer();twentyoneFinished=true;twentyoneSelected=-1;twentyoneTurn='end';
@@ -64,7 +65,7 @@
     if(activeGame==='21') twentyoneEl('end-new').focus({preventScroll:true});
   }
   function twentyoneMachineMove(){
-    twentyoneTimer=null;if(activeGame!=='21'||twentyoneFinished||twentyoneTurn!=='machine')return;
+    twentyoneTimer=null;if(activeGame!=='21'||twentyoneMode!=='bot'||twentyoneFinished||twentyoneTurn!=='machine')return;
     const total=twentyoneSum(twentyoneMachine),c=twentyoneBotOffer;
     const accepts=total+c.value<=21 && (total<17 || total+c.value>=20);
     if(accepts){twentyoneMachine.push(c);twentyoneMachineDone=twentyoneSum(twentyoneMachine)>=21;}else twentyoneMachineDone=true;
@@ -73,5 +74,124 @@
     if(twentyonePlayerDone||twentyoneMachineDone){twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneEnd();},480);}else{twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneRound();},480);}
   }
   function twentyoneDecide(accept){if(!twentyoneCanChoose())return;const c=twentyoneOffer;if(accept)twentyoneHand.push(c);twentyonePlayerDone=!accept||twentyoneSum(twentyoneHand)>=21;twentyoneTurn='machine';twentyoneSelected=-1;twentyonePool=[twentyoneBotOffer];renderTwentyone(accept?[c.id]:[]);twentyoneMessage(accept?'Elfogadtad. A gép dönt…':'Megálltál. A gép még dönt…');twentyoneTimer=setTimeout(twentyoneMachineMove,500);}
-  function drawTwentyone(){twentyoneDecide(true);}
-  function checkTwentyone(){twentyoneDecide(false);}
+  function drawTwentyone(){if(twentyoneMode==="online")void twentyoneRequest("choose",true);else if(twentyoneMode==="bot")twentyoneDecide(true);}
+  function checkTwentyone(){if(twentyoneMode==="online")void twentyoneRequest("choose",false);else if(twentyoneMode==="bot")twentyoneDecide(false);}
+
+  // V34.1 – online open-card arithmetic duel. All room state lives in Supabase.
+  let twentyoneMode='menu', twentyoneRoom=null, twentyoneOnlineEpoch=0, twentyonePoll=null, twentyoneBusy=false, twentyoneNetError='', twentyoneLastRender=-1;
+  const twentyoneNet=()=>window.MandokiTwentyone;
+  function twentyoneButton(text,fn,primary=false){const b=document.createElement('button');b.type='button';b.className='btn'+(primary?' btn-primary':'');b.textContent=text;b.onclick=fn;return b;}
+  function twentyoneLobby(title,desc){
+    const el=twentyoneEl('lobby');el.hidden=false;el.replaceChildren();twentyoneEl('end').hidden=true;twentyoneEl('room-strip').hidden=true;
+    const h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=desc;el.append(h,p);return el;
+  }
+  function twentyoneActions(el,...buttons){const row=document.createElement('div');row.className='chess-lobby-actions';row.append(...buttons);el.append(row);return row;}
+  function twentyoneLobbyStatus(el){const p=document.createElement('p');p.className='twentyone-net-error';p.id='twentyone-lobby-error';p.setAttribute('role','status');p.setAttribute('aria-live','polite');p.textContent=twentyoneNetError;el.append(p);return p;}
+  function twentyoneSetError(msg){twentyoneNetError=msg||'';const p=twentyoneEl('lobby-error');if(p)p.textContent=twentyoneNetError;if(twentyoneMode==='online'&&twentyoneRoom&&twentyoneEl('lobby').hidden)twentyoneRenderStatus();}
+  function twentyoneShowBoard(){twentyoneEl('lobby').hidden=true;twentyoneEl('mode-back').hidden=false;}
+  function stopTwentyoneOnline(){
+    const room=twentyoneRoom, net=twentyoneNet();++twentyoneOnlineEpoch;clearTimeout(twentyonePoll);twentyonePoll=null;twentyoneRoom=null;twentyoneBusy=false;twentyoneLastRender=-1;twentyoneNetError='';
+    if(room?.code&&room.phase!=='closed'&&net?.identity())void net.action('leave',room.code).catch(()=>{});
+  }
+  function initTwentyone(){twentyoneOpenModes();}
+  function twentyoneOpenModes(){
+    stopTwentyoneTimer();stopTwentyoneOnline();twentyoneMode='menu';twentyoneEl('mode-back').hidden=true;twentyoneEl('total').textContent='0';twentyoneEl('machine-total').textContent='0';for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=twentyoneBotName();
+    const el=twentyoneLobby('Ki ellen játszol?','Válassz játékmódot. A lapok értékei mindkét fél számára láthatók.');
+    const grid=document.createElement('div');grid.className='chess-mode-grid';
+    for(const [name,desc,icon,fn] of [['Gép ellen','Egyjátékos párbaj','robot',twentyoneStartBot],['Játékos ellen','Online, szobakóddal','user-group',twentyoneOnlineChoice]]){
+      const b=twentyoneButton('',fn);b.className='chess-mode-card';const i=document.createElement('i'),strong=document.createElement('strong'),small=document.createElement('small');i.className='fa-solid fa-'+icon;i.setAttribute('aria-hidden','true');strong.textContent=name;small.textContent=desc;b.append(i,strong,small);grid.append(b);
+    }el.append(grid);twentyoneLobbyStatus(el);
+  }
+  function twentyoneOnlineChoice(){
+    stopTwentyoneTimer();stopTwentyoneOnline();twentyoneMode='lobby';twentyoneEl('mode-back').hidden=false;
+    if(!twentyoneNet()?.identity()){
+      const el=twentyoneLobby('Online párbaj','Az online játékhoz bejelentkezett fiók szükséges.');twentyoneActions(el,twentyoneButton('Bejelentkezés',()=>document.getElementById('ac-profile-btn')?.click(),true),twentyoneButton('Vissza',twentyoneOpenModes));return;
+    }
+    const el=twentyoneLobby('Online párbaj','Hozz létre egy szobát, vagy csatlakozz a barátod szobakódjával.');
+    twentyoneActions(el,twentyoneButton('Szoba létrehozása',()=>void twentyoneConnect('create'),true),twentyoneButton('Csatlakozás',twentyoneJoinForm));twentyoneActions(el,twentyoneButton('Vissza',twentyoneOpenModes));twentyoneLobbyStatus(el);
+  }
+  function twentyoneJoinForm(){
+    twentyoneNetError='';const el=twentyoneLobby('Csatlakozás','Add meg a hatkarakteres szobakódot.');
+    const input=document.createElement('input');input.id='twentyone-code-input';input.maxLength=6;input.placeholder='A1B2C3';input.autocomplete='off';input.autocapitalize='characters';input.spellcheck=false;input.setAttribute('aria-label','Szobakód');el.append(input);
+    const join=()=>{const code=input.value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(code)){twentyoneSetError('Adj meg egy érvényes, hatkarakteres szobakódot.');return;}void twentyoneConnect('join',code);};
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();join();}};
+    twentyoneActions(el,twentyoneButton('Belépés',join,true),twentyoneButton('Vissza',twentyoneOnlineChoice));twentyoneLobbyStatus(el);
+  }
+  function twentyoneBack(){
+    if(twentyoneMode==='online'&&twentyoneRoom?.phase==='playing'&&!confirm('Kilépsz a folyamatban lévő párbajból? A félbehagyott játék nem ér eredményt.'))return;
+    twentyoneOpenModes();
+  }
+  async function twentyoneConnect(action,code=null){
+    if(twentyoneBusy)return;const net=twentyoneNet(),identity=net?.identity(),gen=twentyoneOnlineEpoch;
+    if(!identity){twentyoneOnlineChoice();return;}
+    twentyoneBusy=true;twentyoneSetError('Kapcsolódás…');
+    const lobby=twentyoneEl('lobby');for(const b of lobby.querySelectorAll('button'))b.disabled=true;
+    try{
+      const state=await net.action(action,code);
+      if(gen!==twentyoneOnlineEpoch||activeGame!=='21'||identity!==net.identity()){
+        if(state?.code&&identity===net.identity())void net.action('leave',state.code).catch(()=>{});return;
+      }
+      twentyoneMode='online';twentyoneRoom=state;twentyoneLastRender=-1;twentyoneNetError='';twentyoneApply(state,true);twentyoneSchedulePoll();
+    }catch(e){if(gen===twentyoneOnlineEpoch)twentyoneSetError(e.message||'Nem sikerült kapcsolódni.');}
+    finally{if(gen===twentyoneOnlineEpoch){twentyoneBusy=false;for(const b of lobby.querySelectorAll('button'))b.disabled=false;twentyoneRenderButtons();}}
+  }
+  function twentyoneSchedulePoll(delay=1000){
+    clearTimeout(twentyonePoll);if(activeGame!=='21'||twentyoneMode!=='online'||!twentyoneRoom||twentyoneRoom.phase==='closed')return;
+    const gen=twentyoneOnlineEpoch;twentyonePoll=setTimeout(()=>void twentyonePollOnce(gen),delay);
+  }
+  async function twentyonePollOnce(gen){
+    if(gen!==twentyoneOnlineEpoch||!twentyoneRoom||activeGame!=='21')return;
+    try{const state=await twentyoneNet().action('read',twentyoneRoom.code);if(gen!==twentyoneOnlineEpoch||activeGame!=='21')return;twentyoneSetError('');twentyoneApply(state);}
+    catch(e){if(gen===twentyoneOnlineEpoch)twentyoneSetError('Kapcsolati hiba. Újracsatlakozás…');}
+    finally{if(gen===twentyoneOnlineEpoch)twentyoneSchedulePoll();}
+  }
+  async function twentyoneRequest(action,accept=null){
+    if(twentyoneMode!=='online'||!twentyoneRoom||twentyoneBusy)return;
+    const r=twentyoneRoom,gen=twentyoneOnlineEpoch;
+    if(action==='choose'&&(r.phase!=='playing'||!r.your_turn))return;
+    if(action==='ready'&&(r.phase!=='finished'||r.ready))return;
+    twentyoneBusy=true;twentyoneRenderButtons();twentyoneSetError('');
+    try{const state=await twentyoneNet().action(action,r.code,r.revision,accept,r.match);if(gen===twentyoneOnlineEpoch&&activeGame==='21')twentyoneApply(state);}
+    catch(e){if(gen===twentyoneOnlineEpoch){twentyoneSetError(e.message||'A művelet nem sikerült.');twentyoneSchedulePoll(100);}}
+    finally{if(gen===twentyoneOnlineEpoch){twentyoneBusy=false;twentyoneRenderButtons();}}
+  }
+  function twentyoneWaiting(r){
+    const el=twentyoneLobby('Szobád elkészült','Küldd el a kódot annak, akivel játszani szeretnél.');
+    const code=document.createElement('div');code.id='twentyone-code';code.textContent=r.code;el.append(code);
+    twentyoneActions(el,twentyoneButton('Kód másolása',async()=>{try{await navigator.clipboard.writeText(r.code);twentyoneSetError('Kód másolva!');}catch{twentyoneSetError('A szobakód: '+r.code);}},true),twentyoneButton('Vissza',twentyoneOpenModes));
+    const waiting=document.createElement('p');waiting.textContent='Várakozás a másik játékosra…';el.append(waiting);twentyoneLobbyStatus(el);
+  }
+  function twentyoneRenderButtons(){
+    if(twentyoneMode!=='online'||!twentyoneRoom)return;const r=twentyoneRoom, can=r.phase==='playing'&&r.your_turn&&!twentyoneBusy;
+    twentyoneEl('draw').disabled=!can;twentyoneEl('check').disabled=!can;
+    const b=twentyoneEl('end-new');b.hidden=r.phase==='closed';b.disabled=twentyoneBusy||r.phase!=='finished'||r.ready;b.textContent=r.ready?'Várakozás…':'Játék újra';
+  }
+  function twentyoneRenderStatus(){
+    if(!twentyoneRoom)return;const r=twentyoneRoom;
+    if(r.phase==='playing')twentyoneMessage(twentyoneNetError||(r.your_turn?'Te következel – elfogadod a felajánlott lapodat?':'Az ellenfél döntésére várunk…'));
+    if(r.phase==='finished'||r.phase==='closed'){
+      const p=twentyoneEl('ready-status');p.hidden=false;p.textContent=twentyoneNetError||(r.phase==='closed'?'A szoba bezárult. A Vissza gombbal választhatsz új módot.':r.ready?'Készen állsz (1/2). Várakozás az ellenfélre…':r.other_ready?'Az ellenfeled készen áll. Nyomj a Játék újra gombra!':'Visszavágó: mindkét játékos nyomjon a Játék újra gombra.');
+    }
+  }
+  function twentyoneApply(r,force=false){
+    if(!r||!r.code||typeof r.revision!=='number'||(twentyoneRoom&&r.code!==twentyoneRoom.code))return;
+    if(!force&&twentyoneRoom&&r.revision<twentyoneRoom.revision)return;
+    twentyoneRoom=r;if(!force&&twentyoneLastRender===r.revision){twentyoneRenderButtons();twentyoneRenderStatus();return;}twentyoneLastRender=r.revision;
+    if(r.phase==='waiting'){twentyoneWaiting(r);return;}
+    twentyoneShowBoard();
+    const strip=twentyoneEl('room-strip');strip.hidden=false;strip.textContent='Szoba: '+r.code+' · Párbaj: '+r.match+' · Kör: '+r.round;
+    for(const node of document.querySelectorAll('[data-21-bot-name]'))node.textContent=r.opponent||'Ellenfél';
+    const mk=(v,i)=>twentyoneCard(v,i),own=(r.hand||[]).map((v,i)=>mk(v,i)),other=(r.other_hand||[]).map((v,i)=>mk(v,i+50));
+    twentyoneEl('hand').replaceChildren(...own.map(c=>twentyoneNode(c)));twentyoneEl('machine').replaceChildren(...other.map(c=>twentyoneNode(c)));
+    twentyoneEl('total').textContent=twentyoneSum(own);twentyoneEl('machine-total').textContent=twentyoneSum(other);
+    const pool=twentyoneEl('pool');pool.replaceChildren();
+    if(r.phase==='playing')for(const [value,name,choice,id] of [[r.offer,'Neked',r.choice,100],[r.other_offer,r.opponent||'Ellenfél',r.other_choice,101]]){
+      if(!value)continue;const wrap=document.createElement('div'),label=document.createElement('span');label.className='twentyone-offer-caption';label.textContent=name+(choice===true?' · elfogadva':choice===false?' · elutasítva':'');wrap.append(label,twentyoneNode(mk(value,id)));pool.append(wrap);
+    }
+    const ended=r.phase==='finished'||r.phase==='closed';twentyoneEl('end').hidden=!ended;twentyoneEl('ready-status').hidden=!ended;
+    if(ended){
+      const result=r.completed?r.result:'draw';const title=r.completed?(result==='win'?'Te nyertél!':result==='loss'?'Az ellenfeled nyert!':'Döntetlen!'):'A párbaj megszakadt';
+      twentyoneEl('end-title').textContent=title;twentyoneEl('end-symbol').textContent=result==='win'?'✓':result==='loss'?'×':'=';twentyoneEl('end-player').textContent=twentyoneSum(own);twentyoneEl('end-machine').textContent=twentyoneSum(other);twentyoneEl('end').dataset.result=result;twentyoneMessage(title,result);
+    }
+    twentyoneRenderButtons();twentyoneRenderStatus();
+  }
