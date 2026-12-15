@@ -60,3 +60,6 @@ dialog#ac-ach-detail-dialog.ach-detail-dialog[open] {background:#121a26 !importa
 .ach-level-mini{width:auto;min-width:25px;padding:0 4px!important;gap:2px}.ach-level-mini .ach-level-number{font:700 10px/1 system-ui,sans-serif;color:inherit}.ach-xp-progress{accent-color:#b78aff}
 [data-theme="light"] .ach-helper{--ach-color:#15803d}[data-theme="light"] .ach-helper .fa-shield::after,[data-theme="light"] .ach-helper.fa-shield::after{color:#f0fff4}
 .ach-xp-row .ach-level-mini{width:auto;min-width:25px}
+
+/* V33.7 – separate administration sections */
+.ach-admin-group{padding:12px;border:1px solid var(--line,#ffffff20);border-radius:12px;display:grid;gap:8px}.ach-admin-group h3,.ach-admin-group p{margin:0}.ach-admin-group p{font-size:.82rem}.ach-admin-group .ach-admin-checks label{min-width:0}.ach-admin-group .ach-admin-checks label span{overflow-wrap:anywhere}
