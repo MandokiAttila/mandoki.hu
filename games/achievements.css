@@ -46,3 +46,11 @@ dialog#ac-ach-detail-dialog.ach-detail-dialog[open] {background:#121a26 !importa
 .ach-admin-checks label.ach-common {--ach-color:#a0a9b7;}
 .ach-admin-checks label.ach-admin {--ach-color:#fb7185;}
 .ach-admin-checks label {flex-direction:row;}
+
+/* V33.5 – podium name colors, independent of achievement rarity. */
+#ac-rank-list .ach-rank-name.rank-gold{color:#f6c544;font-weight:700}
+#ac-rank-list .ach-rank-name.rank-silver{color:#c3ccd9;font-weight:700}
+#ac-rank-list .ach-rank-name.rank-bronze{color:#d99b69;font-weight:700}
+[data-theme="light"] #ac-rank-list .ach-rank-name.rank-gold{color:#856000}
+[data-theme="light"] #ac-rank-list .ach-rank-name.rank-silver{color:#526071}
+[data-theme="light"] #ac-rank-list .ach-rank-name.rank-bronze{color:#995220}
