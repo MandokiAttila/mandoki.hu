@@ -275,6 +275,11 @@
       return state;
     }
   };
+  window.MandokiHoops={
+    identity:()=>db&&user&&!recovery?user.id:null,
+    async action(action,code=null,match=null,input=null,snapshot=null){const id=this.identity();if(!id)throw Error('Jelentkezz be az online játékhoz.');const state=check(await db.rpc('game_hoops_room_v351',{p_action:action,p_code:code,p_match:match,p_input:input,p_snapshot:snapshot}));if(this.identity()!==id)throw Error('A fiók megváltozott.');return state;},
+    refresh:()=>void checkAndSync()
+  };
   window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
   updateHeader();
   const config=window.GAME_ACCOUNT_CONFIG||{};
