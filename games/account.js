@@ -259,6 +259,11 @@
   window.addEventListener('online',()=>void checkAndSync());window.addEventListener('focus',()=>void checkAndSync());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAndSync();});
   setInterval(()=>{if(user&&!document.hidden)void checkAndSync();},30000);
+  window.MandokiFavorites={
+    identity:()=>db&&user&&!recovery?user.id:null,
+    async list(){const id=this.identity();if(!id)throw Error('Jelentkezz be a kedvencekhez.');const rows=check(await db.from('game_favorites').select('game_id').eq('user_id',id));if(this.identity()!==id)throw Error('A fiók megváltozott.');return (rows||[]).map(r=>r.game_id);},
+    async set(gameId,enabled){const id=this.identity();if(!id)throw Error('Jelentkezz be a kedvencekhez.');if(!window.MandokiCategories.gameIds.includes(gameId)||typeof enabled!=='boolean')throw Error('Érvénytelen játék.');const table=db.from('game_favorites');check(await (enabled?table.upsert({user_id:id,game_id:gameId},{onConflict:'user_id,game_id',ignoreDuplicates:true}):table.delete().eq('user_id',id).eq('game_id',gameId)));if(this.identity()!==id)throw Error('A fiók megváltozott.');}
+  };
   window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
   updateHeader();
   const config=window.GAME_ACCOUNT_CONFIG||{};
