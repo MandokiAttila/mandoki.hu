@@ -14,3 +14,25 @@ button.ach-mini{padding:0;cursor:pointer;font:inherit;font-size:13px;touch-actio
 .ach-detail-dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:17px;border-radius:16px;border:1px solid var(--border,#35435b);background:var(--card,#20283a);color:var(--text,#e6edf9);box-shadow:0 20px 70px #0009;font:inherit;z-index:10001}.ach-detail-dialog::backdrop{background:#0009}.ach-detail-dialog[open]{display:grid;gap:12px}.ach-detail-dialog p{margin:0;line-height:1.45;overflow-wrap:anywhere}.ach-detail-head{display:flex;align-items:center;gap:10px}.ach-detail-head strong{flex:1;min-width:0;overflow-wrap:anywhere}.ach-detail-head .ach-mini{width:37px;height:37px;font-size:19px}.ach-detail-head .btn{flex:none;padding:7px 10px}.ach-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.ach-stage{display:grid;justify-items:center;gap:4px;text-align:center;border:1px solid var(--border,#35435b);padding:8px 3px;border-radius:8px;color:var(--muted,#94a3b8);font-size:.72rem;overflow-wrap:anywhere}.ach-stage i{font-size:19px;color:var(--ach-color)}.ach-stage.reached{color:var(--ach-color);background:color-mix(in srgb,var(--ach-color) 9%,transparent)}.ach-stage.current{border-color:var(--ach-color);outline:1px solid var(--ach-color)}.ach-stage strong{font-size:.72rem}.ach-progress{width:100%;height:12px;accent-color:#45bfff}.ach-max{color:#45bfff;font-weight:bold}.ach-limit{color:#fbbf24}
 /* Keep the selected icons on the right, between player name and XP. */
 #ac-rank-list .ach-xp-row .ach-rank-middle{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}#ac-rank-list .ach-xp-row .ach-featured{justify-content:flex-end;max-width:100%;flex-wrap:wrap}#ac-rank-list .ach-xp-row .ach-rank-name{min-width:0;overflow-wrap:anywhere}@media(max-width:540px){#ac-rank-list .ach-xp-row .ach-rank-middle{grid-template-columns:minmax(0,1fr)}#ac-rank-list .ach-xp-row .ach-featured{justify-content:flex-start}.ach-detail-dialog{padding:14px}.ach-stage{padding:7px 2px}}
+
+
+/* V33.3 – opaque achievement detail panel and stronger admin rarity colors */
+.ach-detail-dialog{
+  background:#121a26 !important;
+  background-image:none !important;
+  opacity:1 !important;
+  box-shadow:0 24px 80px #000c;
+}
+.ach-detail-dialog::backdrop{background:rgba(4,8,16,.78);backdrop-filter:blur(2px)}
+.ach-detail-dialog .ach-requirement{background:#0f1724;border-color:#314155}
+.ach-stage{background:#111826}
+.ach-stage.reached{background:color-mix(in srgb,var(--ach-color) 16%, #111826)}
+.ach-admin-checks label[class*="ach-"]{--tone:var(--ach-color);border-color:color-mix(in srgb,var(--tone) 38%, var(--border,#344059));background:color-mix(in srgb,var(--tone) 10%, #111827);}
+.ach-admin-checks label[class*="ach-"] .ach-mini{color:var(--ach-color);border-color:color-mix(in srgb,var(--ach-color) 60%, transparent);background:color-mix(in srgb,var(--ach-color) 16%, transparent)}
+.ach-admin-checks label.ach-bronze{--ach-color:#cd9065}
+.ach-admin-checks label.ach-silver{--ach-color:#aab5c5}
+.ach-admin-checks label.ach-gold{--ach-color:#f6c544}
+.ach-admin-checks label.ach-diamond{--ach-color:#45bfff}
+.ach-admin-checks label.ach-epic{--ach-color:#b78aff}
+.ach-admin-checks label.ach-common{--ach-color:#8f98a6}
+.ach-admin-checks label.ach-admin{--ach-color:#fb7185}
