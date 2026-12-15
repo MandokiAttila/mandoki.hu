@@ -78,7 +78,7 @@
   function checkTwentyone(){if(twentyoneMode==="online")void twentyoneRequest("choose",false);else if(twentyoneMode==="bot")twentyoneDecide(false);}
 
   // V34.1 – online open-card arithmetic duel. All room state lives in Supabase.
-  let twentyoneMode='menu', twentyoneRoom=null, twentyoneOnlineEpoch=0, twentyonePoll=null, twentyoneBusy=false, twentyoneNetError='', twentyoneLastRender=-1;
+  let twentyoneMode='menu', twentyoneRoom=null, twentyoneOnlineEpoch=0, twentyonePoll=null, twentyoneBusy=false, twentyoneNetError='', twentyoneLastRender=-1, twentyoneRoomIdentity=null;
   const twentyoneNet=()=>window.MandokiTwentyone;
   function twentyoneButton(text,fn,primary=false){const b=document.createElement('button');b.type='button';b.className='btn'+(primary?' btn-primary':'');b.textContent=text;b.onclick=fn;return b;}
   function twentyoneLobby(title,desc){
@@ -90,8 +90,8 @@
   function twentyoneSetError(msg){twentyoneNetError=msg||'';const p=twentyoneEl('lobby-error');if(p)p.textContent=twentyoneNetError;if(twentyoneMode==='online'&&twentyoneRoom&&twentyoneEl('lobby').hidden)twentyoneRenderStatus();}
   function twentyoneShowBoard(){twentyoneEl('lobby').hidden=true;twentyoneEl('mode-back').hidden=false;}
   function stopTwentyoneOnline(){
-    const room=twentyoneRoom, net=twentyoneNet();++twentyoneOnlineEpoch;clearTimeout(twentyonePoll);twentyonePoll=null;twentyoneRoom=null;twentyoneBusy=false;twentyoneLastRender=-1;twentyoneNetError='';
-    if(room?.code&&room.phase!=='closed'&&net?.identity())void net.action('leave',room.code).catch(()=>{});
+    const room=twentyoneRoom, net=twentyoneNet(), owner=twentyoneRoomIdentity;++twentyoneOnlineEpoch;clearTimeout(twentyonePoll);twentyonePoll=null;twentyoneRoom=null;twentyoneRoomIdentity=null;twentyoneBusy=false;twentyoneLastRender=-1;twentyoneNetError='';
+    if(room?.code&&room.phase!=='closed'&&owner&&net?.identity()===owner)void net.action('leave',room.code).catch(()=>{});
   }
   function initTwentyone(){twentyoneOpenModes();}
   function twentyoneOpenModes(){
@@ -107,7 +107,7 @@
     if(!twentyoneNet()?.identity()){
       const el=twentyoneLobby('Online párbaj','Az online játékhoz bejelentkezett fiók szükséges.');twentyoneActions(el,twentyoneButton('Bejelentkezés',()=>document.getElementById('ac-profile-btn')?.click(),true),twentyoneButton('Vissza',twentyoneOpenModes));return;
     }
-    const el=twentyoneLobby('Online párbaj','Hozz létre egy szobát, vagy csatlakozz a barátod szobakódjával.');
+    const el=twentyoneLobby('Online párbaj','Hozz létre egy szobát, vagy csatlakozz a barátod szobakódjával. Két külön bejelentkezett fiók szükséges.');
     twentyoneActions(el,twentyoneButton('Szoba létrehozása',()=>void twentyoneConnect('create'),true),twentyoneButton('Csatlakozás',twentyoneJoinForm));twentyoneActions(el,twentyoneButton('Vissza',twentyoneOpenModes));twentyoneLobbyStatus(el);
   }
   function twentyoneJoinForm(){
@@ -129,9 +129,12 @@
     try{
       const state=await net.action(action,code);
       if(gen!==twentyoneOnlineEpoch||activeGame!=='21'||identity!==net.identity()){
-        if(state?.code&&identity===net.identity())void net.action('leave',state.code).catch(()=>{});return;
+        if(state?.code&&identity===net.identity()&&(action==='create'||state.phase==='playing'))void net.action('leave',state.code).catch(()=>{});return;
       }
-      twentyoneMode='online';twentyoneRoom=state;twentyoneLastRender=-1;twentyoneNetError='';twentyoneApply(state,true);twentyoneSchedulePoll();
+      if(!state||typeof state.revision!=='number'||!state.code)throw Error('Érvénytelen szobaállapot. Frissítsd az oldalt.');
+      if(action==='join'&&state.phase==='waiting')throw Error('Saját szobába nem csatlakozhatsz. A másik játékos külön fiókkal lépjen be.');
+      if(action==='join'&&state.phase==='closed')throw Error('A szoba már bezárult. Kérj új kódot.');
+      twentyoneMode='online';twentyoneRoomIdentity=identity;twentyoneRoom=state;twentyoneLastRender=-1;twentyoneNetError='';twentyoneApply(state,true);twentyoneSchedulePoll();
     }catch(e){if(gen===twentyoneOnlineEpoch)twentyoneSetError(e.message||'Nem sikerült kapcsolódni.');}
     finally{if(gen===twentyoneOnlineEpoch){twentyoneBusy=false;for(const b of lobby.querySelectorAll('button'))b.disabled=false;twentyoneRenderButtons();}}
   }
@@ -141,6 +144,8 @@
   }
   async function twentyonePollOnce(gen){
     if(gen!==twentyoneOnlineEpoch||!twentyoneRoom||activeGame!=='21')return;
+    if(twentyoneNet()?.identity()!==twentyoneRoomIdentity){twentyoneOpenModes();return;}
+    if(twentyoneBusy){twentyoneSchedulePoll(250);return;}
     try{const state=await twentyoneNet().action('read',twentyoneRoom.code);if(gen!==twentyoneOnlineEpoch||activeGame!=='21')return;twentyoneSetError('');twentyoneApply(state);}
     catch(e){if(gen===twentyoneOnlineEpoch)twentyoneSetError('Kapcsolati hiba. Újracsatlakozás…');}
     finally{if(gen===twentyoneOnlineEpoch)twentyoneSchedulePoll();}
@@ -150,13 +155,13 @@
     const r=twentyoneRoom,gen=twentyoneOnlineEpoch;
     if(action==='choose'&&(r.phase!=='playing'||!r.your_turn))return;
     if(action==='ready'&&(r.phase!=='finished'||r.ready))return;
-    twentyoneBusy=true;twentyoneRenderButtons();twentyoneSetError('');
+    twentyoneBusy=true;clearTimeout(twentyonePoll);twentyoneRenderButtons();twentyoneSetError('');
     try{const state=await twentyoneNet().action(action,r.code,r.revision,accept,r.match);if(gen===twentyoneOnlineEpoch&&activeGame==='21')twentyoneApply(state);}
     catch(e){if(gen===twentyoneOnlineEpoch){twentyoneSetError(e.message||'A művelet nem sikerült.');twentyoneSchedulePoll(100);}}
-    finally{if(gen===twentyoneOnlineEpoch){twentyoneBusy=false;twentyoneRenderButtons();}}
+    finally{if(gen===twentyoneOnlineEpoch){twentyoneBusy=false;twentyoneRenderButtons();twentyoneSchedulePoll(250);}}
   }
   function twentyoneWaiting(r){
-    const el=twentyoneLobby('Szobád elkészült','Küldd el a kódot annak, akivel játszani szeretnél.');
+    const el=twentyoneLobby('Szobád elkészült','Küldd el a kódot a másik játékosnak, aki külön fiókkal csatlakozik. A párbaj automatikusan indul.');
     const code=document.createElement('div');code.id='twentyone-code';code.textContent=r.code;el.append(code);
     twentyoneActions(el,twentyoneButton('Kód másolása',async()=>{try{await navigator.clipboard.writeText(r.code);twentyoneSetError('Kód másolva!');}catch{twentyoneSetError('A szobakód: '+r.code);}},true),twentyoneButton('Vissza',twentyoneOpenModes));
     const waiting=document.createElement('p');waiting.textContent='Várakozás a másik játékosra…';el.append(waiting);twentyoneLobbyStatus(el);
