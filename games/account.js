@@ -26,7 +26,7 @@
     $('profile-btn').textContent=user?`Bejelentkezve mint: ${profile?.nickname||user.user_metadata?.nickname||'Profil'}`:'Bejelentkezés';
     $('profile-hint').hidden=!user;
     $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':''):'';
-    if(profile){$('nickname').textContent=profile.nickname;$('stats').textContent=`${xp} XP · ${profile.games_played} játék · ${profile.wins} győzelem`;$('rank-opt').checked=profile.public_rank;}
+    if(profile){$('nickname').textContent=profile.nickname;$('stats').textContent=`${Number(xp).toLocaleString('hu-HU')} XP · ${Number(profile.games_played||0).toLocaleString('hu-HU')} játék`;$('rank-opt').checked=profile.public_rank;}
   }
   const achCatalog=window.MandokiAchievements||[], achById=Object.fromEntries(achCatalog.map(a=>[a.id,a]));
   const achGroups=new Map(), basicBadges=new Set(['first_game','first_win','explorer','record_breaker']);
@@ -80,10 +80,13 @@
   function renderRecords(){
     const root=$('records'); root.replaceChildren();
     const names={games_neonmerge_best:'Neon Merge',games_neonstack_best:'Neon Stack',pixelhoops_wins:'Pixel Hoops – győzelmek',pixelhoops:'Pixel Hoops – legtöbb kosár',chess_wins:'Sakk – győzelmek (V32 óta)',cards21_wins:'21 – győzelmek (V32 óta)',solitaire_wins:'Pasziánsz – győzelmek (V32 óta)',games_neontunnel_best_basic:'Neon Tunnel – Alap',games_neontunnel_best_cursor:'Neon Tunnel – Kurzoros',games_survivalrace_best:'Survival Race – túlélési idő (mp)',games_football_best:'Dr Football – legtöbb gól',games_2048_best:'2048',games_snake_best:'Klasszikus Snake',games_snakeio_best:'Snake.io',games_paperio_best:'Paper.io',games_blast_best:'Block Blast',games_runner_best:'City Runner',games_slope_best:'Neon Slope',games_neonjump_best:'Neon Jump',games_wordle_best_hu:'Word.le (magyar, pont)',games_wordle_best_en:'Word.le (angol, pont)',games_neondash_best_0:'Neon Dash – Electric Dawn',games_neondash_best_1:'Neon Dash – Pulse Circuit',games_neondash_best_2:'Neon Dash – Aftershock',games_neondash_best_3:'Neon Dash – Neon Horizon',games_neondash_best_4:'Neon Dash – Skyline Rush',games_neondash_best_5:'Neon Dash – Voltage Rift',games_neondash_best_6:'Neon Dash – Gravity Breaker',games_neondash_best_7:'Neon Dash – Overdrive',tetris:'Tetris',dino:'Dínó',reaction:'Reflex (ms, kisebb a jobb)',solitaire:'Pasziánsz',chess:'Sakk',cards21:'21'};
-    for(const [k,v] of Object.entries(records).sort()){
-      const p=document.createElement('p'); p.textContent=`${names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ')}: ${k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':k.startsWith('games_neondash_best_')?v+'%':v}`;root.append(p);
+    const label=k=>names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ');
+    for(const [k,v] of Object.entries(records).sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'hu'))){
+      const p=achNode('div','profile-record-row'), name=achNode('span','profile-record-name',label(k));
+      const value=k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':k.startsWith('games_neondash_best_')?v+'%':Number(v).toLocaleString('hu-HU');
+      p.append(name,achNode('strong','profile-record-value',value));root.append(p);
     }
-    if(!root.childElementCount)root.textContent='Még nincs elmentett rekord.';
+    if(!root.childElementCount)root.append(achNode('p','profile-empty','Még nincs elmentett rekord.'));
   }
   function setMode(next){
     mode=next; showStatus('');
@@ -143,7 +146,7 @@
   }
   async function refresh(id, generation=epoch, notifyAchievements=false){
     if(!db||!user||user.id!==id)return;
-    const [a,b]=await Promise.all([db.from('game_profiles').select('nickname,xp,games_played,wins,public_rank').eq('user_id',id).single(),db.from('game_records').select('game_key,best').eq('user_id',id)]);
+    const [a,b]=await Promise.all([db.from('game_profiles').select('nickname,xp,games_played,public_rank').eq('user_id',id).single(),db.from('game_records').select('game_key,best').eq('user_id',id)]);
     if(generation!==epoch||user?.id!==id)return;
     if(a.error)throw a.error;if(b.error)throw b.error;
     profile=a.data;records=Object.fromEntries(b.data.map(r=>[r.game_key,r.best]));

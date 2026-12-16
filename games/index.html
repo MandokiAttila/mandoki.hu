@@ -1809,7 +1809,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 #game-21.active .twentyone-status{overflow-wrap:anywhere}#game-21 .twentyone-end[hidden],#game-21 [hidden]{display:none!important}
 @media(max-height:540px){.twentyone-lobby{gap:7px;padding:5px}.twentyone-lobby .chess-mode-card{min-height:76px;padding:6px}.twentyone-result-panel .twentyone-result-actions .btn{min-height:29px;padding:5px}.twentyone-ready-status{font-size:.7rem}.twentyone-result-panel{gap:4px}}
 </style>
-<link rel="stylesheet" data-mandoki-frame-policy href="/games/frame-policy.css?v=35.3"><script defer data-mandoki-frame-policy src="/games/frame-policy.js?v=35.3"></script><link rel="stylesheet" href="./game-saves.css?v=38"></head>
+<link rel="stylesheet" data-mandoki-frame-policy href="/games/frame-policy.css?v=35.3"><script defer data-mandoki-frame-policy src="/games/frame-policy.js?v=35.3"></script><link rel="stylesheet" href="./game-saves.css?v=38.1"></head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
 
@@ -2950,7 +2950,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
     <div class="account-links"><button class="btn" id="ac-switch" type="button">Új fiók létrehozása</button><button class="btn" id="ac-forgot" type="button">Elfelejtett jelszó</button><button class="btn" id="ac-resume" type="button">Már van megerősítőkódom</button><button class="btn" id="ac-back" type="button" hidden>Vissza</button><button class="btn" id="ac-resend" type="button" hidden>Új kód küldése</button></div>
   </form>
   <div id="ac-profile-panel" hidden>
-    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><section id="ac-achievements" class="ach-section" aria-label="Teljesítmények"></section><h4>Felhőben mentett rekordok</h4><div id="ac-records"></div>
+    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><section id="ac-achievements" class="ach-section" aria-label="Teljesítmények"></section><h4>Saját rekordok</h4><div id="ac-records"></div>
     <label class="account-check"><input type="checkbox" id="ac-rank-opt"> Becenevem és XP-m megjelenhet a ranglistán</label>
     <button class="btn" type="button" id="ac-rename" aria-expanded="false">Felhasználónév módosítása</button>
     <form id="ac-rename-form" hidden><label>Új becenév<input id="ac-new-name" minlength="2" maxlength="24" autocomplete="nickname" required></label><div class="account-links"><button class="btn btn-primary" type="submit">Mentés</button><button class="btn" type="button" id="ac-rename-cancel">Mégse</button></div></form>
@@ -2965,7 +2965,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./rank-catalog.js?v=37"></script>
-<script src="./achievements.js?v=37"></script><script src="./category-catalog.js?v=37"></script><script src="./account.js?v=38"></script>
+<script src="./achievements.js?v=37"></script><script src="./category-catalog.js?v=37"></script><script src="./account.js?v=38.1"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/games-content.js?v=34"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
@@ -2996,5 +2996,5 @@ window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySe
 </script>
 <script>
 (()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="./game-library.js?v=35.1"></script><script src="./game-session.js?v=38"></script><script src="./game-saves.js?v=38"></script></body>
+})();</script><script src="./game-library.js?v=35.1"></script><script src="./game-session.js?v=38"></script><script src="./game-saves.js?v=38.1"></script></body>
 </html>
