@@ -4,3 +4,5 @@ window.MandokiRanks.pixelhoops={"name":"Pixel Hoops","categories":[{"key":"pixel
 window.MandokiRankFormat=(c,v)=>{v=Number(v)||0;switch(c.unit){case "time":return Math.floor(v/60)+":"+String(v%60).padStart(2,"0");case "area":return (v/100).toFixed(2).replace(".",",")+"%";case "%":return v+"%";default:return v.toLocaleString("hu-HU")+(c.unit?" "+c.unit:"");}};
 
 window.MandokiRanks.neonstack={"name":"Neon Stack","categories":[{"key":"games_neonstack_best","label":"Legmagasabb torony","unit":"pont"}]};
+
+window.MandokiRanks.neonmerge={"name": "Neon Merge", "categories": [{"key": "games_neonmerge_best", "label": "Legmagasabb pontszám", "unit": "pont"}]};
