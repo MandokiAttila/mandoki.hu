@@ -39,8 +39,15 @@
   let twentyoneOffer=null, twentyoneBotOffer=null, twentyoneSerial=0;
   function twentyoneOfferCard(){return twentyoneCard(1+Math.floor(Math.random()*10),twentyoneSerial++);}
   function twentyoneRound(){
-    twentyoneTurn='player';twentyoneOffer=twentyoneOfferCard();twentyoneBotOffer=twentyoneOfferCard();twentyonePool=[twentyoneOffer,twentyoneBotOffer];twentyoneSelected=twentyoneOffer.id;
-    twentyoneMessage('Neked: '+twentyoneOffer.value+' · A gépnek: '+twentyoneBotOffer.value+' — elfogadod a lapodat?');renderTwentyone([twentyoneOffer.id,twentyoneBotOffer.id]);
+    if(twentyonePlayerDone&&twentyoneMachineDone){twentyoneEnd();return;}
+    twentyoneOffer=twentyonePlayerDone?null:twentyoneOfferCard();
+    twentyoneBotOffer=twentyoneMachineDone?null:twentyoneOfferCard();
+    twentyonePool=[twentyoneOffer,twentyoneBotOffer].filter(Boolean);
+    twentyoneSelected=twentyoneOffer?.id??-1;
+    twentyoneTurn=twentyonePlayerDone?'machine':'player';
+    twentyoneMessage(twentyonePlayerDone?'Megálltál. A gép még folytatja…':twentyoneMachineDone?'A gép megállt. Neked: '+twentyoneOffer.value+' — folytathatod vagy megállhatsz.':'Neked: '+twentyoneOffer.value+' · A gépnek: '+twentyoneBotOffer.value+' — elfogadod a lapodat?');
+    renderTwentyone(twentyonePool.map(c=>c.id));
+    if(twentyonePlayerDone)twentyoneTimer=setTimeout(twentyoneMachineMove,500);
   }
   function twentyoneStartBot(){
     stopTwentyoneOnline();twentyoneMode="bot";twentyoneShowBoard();twentyoneEl("room-strip").hidden=true;twentyoneEl("ready-status").hidden=true;twentyoneEl("end-new").hidden=false;twentyoneEl("end-new").disabled=false;twentyoneEl("end-new").textContent="Játék újra";
@@ -71,9 +78,18 @@
     if(accepts){twentyoneMachine.push(c);twentyoneMachineDone=twentyoneSum(twentyoneMachine)>=21;}else twentyoneMachineDone=true;
     twentyonePool=[];renderTwentyone(accepts?[c.id]:[]);
     twentyoneMessage(accepts?'A gép elfogadta a lapot.':'A gép elutasította a lapot.');
-    if(twentyonePlayerDone||twentyoneMachineDone){twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneEnd();},480);}else{twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&!twentyoneFinished)twentyoneRound();},480);}
+    twentyoneTimer=setTimeout(()=>{if(activeGame==='21'&&twentyoneMode==='bot'&&!twentyoneFinished)twentyoneRound();},480);
   }
-  function twentyoneDecide(accept){if(!twentyoneCanChoose())return;const c=twentyoneOffer;if(accept)twentyoneHand.push(c);twentyonePlayerDone=!accept||twentyoneSum(twentyoneHand)>=21;twentyoneTurn='machine';twentyoneSelected=-1;twentyonePool=[twentyoneBotOffer];renderTwentyone(accept?[c.id]:[]);twentyoneMessage(accept?'Elfogadtad. A gép dönt…':'Megálltál. A gép még dönt…');twentyoneTimer=setTimeout(twentyoneMachineMove,500);}
+  function twentyoneDecide(accept){
+    if(!twentyoneCanChoose())return;
+    const c=twentyoneOffer;if(accept)twentyoneHand.push(c);
+    twentyonePlayerDone=!accept||twentyoneSum(twentyoneHand)>=21;
+    twentyoneSelected=-1;twentyoneTurn='machine';twentyonePool=twentyoneBotOffer?[twentyoneBotOffer]:[];
+    renderTwentyone(accept?[c.id]:[]);
+    if(twentyoneMachineDone){twentyoneRound();return;}
+    twentyoneMessage(twentyonePlayerDone?'Megálltál. A gép még dönt…':'Elfogadtad. A gép dönt…');
+    twentyoneTimer=setTimeout(twentyoneMachineMove,500);
+  }
   function drawTwentyone(){if(twentyoneMode==="online")void twentyoneRequest("choose",true);else if(twentyoneMode==="bot")twentyoneDecide(true);}
   function checkTwentyone(){if(twentyoneMode==="online")void twentyoneRequest("choose",false);else if(twentyoneMode==="bot")twentyoneDecide(false);}
 
@@ -173,7 +189,7 @@
   }
   function twentyoneRenderStatus(){
     if(!twentyoneRoom)return;const r=twentyoneRoom;
-    if(r.phase==='playing')twentyoneMessage(twentyoneNetError||(r.your_turn?'Te következel – elfogadod a felajánlott lapodat?':'Az ellenfél döntésére várunk…'));
+    if(r.phase==='playing')twentyoneMessage(twentyoneNetError||(r.your_turn?(r.other_done?'Az ellenfél megállt. Folytathatod vagy megállhatsz.':'Te következel – elfogadod a felajánlott lapodat?'):(r.done?'Megálltál. Az ellenfél még folytatja…':'Az ellenfél döntésére várunk…')));
     if(r.phase==='finished'||r.phase==='closed'){
       const p=twentyoneEl('ready-status');p.hidden=false;p.textContent=twentyoneNetError||(r.phase==='closed'?'A szoba bezárult. A Vissza gombbal választhatsz új módot.':r.ready?'Készen állsz (1/2). Várakozás az ellenfélre…':r.other_ready?'Az ellenfeled készen áll. Nyomj a Játék újra gombra!':'Visszavágó: mindkét játékos nyomjon a Játék újra gombra.');
     }

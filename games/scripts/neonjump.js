@@ -11,13 +11,24 @@
   function generate(){
     while(top<camera+H+370){
       const d=difficulty(top);const gap=rand(89+d*17,116+d*13);top+=gap;depth++;
-      const w=rand(61-d*23,82-d*28);let x=clamp(routeX+rand(-90-d*18,90+d*18),w/2+8,W-w/2-8);
-      if(Math.abs(x-routeX)<19 && Math.random()<.65)x=clamp(routeX+(Math.random()<.5?-1:1)*rand(38,70),w/2+8,W-w/2-8);
+      const w=rand(61-d*23,82-d*28);
+      // Prefer a distinct horizontal lane, without exceeding normal jump reach.
+      const minShift=76+d*14,maxShift=108+d*8,lo=w/2+8,hi=W-w/2-8;
+      const choices=[];
+      for(const sign of [-1,1]){
+        const a=Math.max(lo,Math.min(routeX+sign*minShift,routeX+sign*maxShift));
+        const b=Math.min(hi,Math.max(routeX+sign*minShift,routeX+sign*maxShift));
+        if(a<=b)choices.push([a,b]);
+      }
+      const lane=choices[Math.floor(Math.random()*choices.length)];
+      const x=lane?rand(...lane):clamp(routeX+(routeX<W/2?minShift:-minShift),lo,hi);
       const roll=Math.random(),type=depth<3?'normal':roll<.07?'boost':roll<.49+d*.20?'fragile':'normal';
       add(x,top,w,type,true);routeX=x;
       // Independent side routes and traps. The main route never contains a lethal platform.
       if(Math.random()<.74-d*.16){
         const sw=rand(46,70),minDist=(w+sw)/2+22;let sx=rand(sw/2+8,W-sw/2-8);
+        const below=platforms.filter(p=>p.y<top&&top-p.y<145);
+        for(let i=0;i<8;i++){const candidate=rand(sw/2+8,W-sw/2-8);if(Math.abs(candidate-x)>=minDist&&below.every(p=>Math.abs(candidate-p.x)>=(sw+p.w)/2+8)){sx=candidate;break;}}
         if(Math.abs(sx-x)<minDist){const choices=[x-minDist,x+minDist].filter(v=>v>=sw/2+8&&v<=W-sw/2-8);sx=choices.length?choices[Math.floor(Math.random()*choices.length)]:-100;}
         if(sx>=0){const r=Math.random();add(sx,top,sw,r<.32+d*.24?'danger':r<.61+d*.13?'fragile':r<.87?'normal':'boost');}
       }
