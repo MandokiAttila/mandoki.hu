@@ -76,6 +76,7 @@ sidePicker.onclick=e=>{
   if(playerColor==='b') startChessRobot();
 };
 function beginChess(color){
+  if(!chessOnline.state&&window.MandokiSaves?.begin("chess")===false)return false;
   achievementBotLevel=Number(chessLevel.value);
   playerColor=color;
   const black=playerColor==='b';
@@ -385,7 +386,7 @@ function chessNotifyDeparture(reason='resign'){
 }
 function chessRestartOrResign(){
   const st=chessOnline.state;
-  if(st?.phase!=='playing'){resetChess();return;}
+  if(st?.phase!=='playing'){if(window.MandokiSaves?.abandon('chess')===false)return;resetChess();return;}
   chessNotifyDeparture('resign');
   const end=chessNet.room?chessRoomState(chessNet.room,'host'):{...st,phase:'finished',winner:chessOther(playerColor),reason:'resign'};
   chessOnlineApply(end);
@@ -509,3 +510,7 @@ chessEl('chess-review-range').oninput=e=>{chessReviewPly=Number(e.target.value);
 chessReviewDialog.addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const n=chessReviewMoves.length;chessReviewPly=({first:0,prev:Math.max(0,chessReviewPly-1),next:Math.min(n,chessReviewPly+1),last:n})[b.dataset.review];chessReviewRender();});
 chessReviewDialog.addEventListener('keydown',e=>{if(e.target.type==='range')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();chessReviewPly=Math.min(chessReviewMoves.length,Math.max(0,chessReviewPly+(e.key==='ArrowLeft'?-1:1)));chessReviewRender();}});
 new MutationObserver(()=>{if(!chessEl('game-chess').classList.contains('active'))chessReviewClose();}).observe(chessEl('game-chess'),{attributes:true,attributeFilter:['class']});
+
+window.MandokiSaves?.register('chess',{get:()=>playerColor&&!chessOnline.state&&!accountChessFinished&&!chessGame.game_over()?{color:playerColor,level:achievementBotLevel,moves:chessGame.history({verbose:true}).map(m=>({from:m.from,to:m.to,promotion:m.promotion})),score:chessGame.history().length}:null,restore:x=>{if(!['w','b'].includes(x.color)||!Array.isArray(x.moves))throw Error('Érvénytelen sakkmentés');resetChess();chessLevel.value=String(x.level);chessGame.reset();for(const m of x.moves){lastMove=chessGame.move(m);if(!lastMove)throw Error('Érvénytelen lépés');}beginChess(x.color);achievementBotLevel=x.level;for(const m of chessGame.history({verbose:true})){if(m.captured){const img=document.createElement('img'),victim=m.color==='w'?'b':'w';img.src=chessArt[victim+m.captured.toUpperCase()];img.alt=pieceNames[m.captured];document.getElementById('chess-taken-'+(m.color===playerColor?'player':'robot')).append(img);}}renderChess();if(chessGame.turn()!==playerColor&&!chessGame.game_over())startChessRobot();}});
+
+window.MandokiChessOnlineActive=()=>!!chessOnline.state;

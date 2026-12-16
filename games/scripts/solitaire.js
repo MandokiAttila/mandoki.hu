@@ -137,6 +137,7 @@
     }
     function solUndoStock(){if(solLocked()||!solHistory.length)return;solAnimateUndo(solHistory.pop());}
     function initSolitaire(){
+ if(window.MandokiSaves?.begin('solitaire')===false)return;
       solStopSession();
       document.getElementById("sol-win-overlay").classList.remove("active");
       const deck=[];for(let suit=0;suit<4;suit++)for(let rank=1;rank<=13;rank++)deck.push({suit,rank,up:false});
@@ -322,3 +323,5 @@
       }
       solSelected=null;solRender();
     }
+
+window.MandokiSaves?.register('solitaire',{get:()=>!solFinished?{snapshot:solSnapshot(),elapsed:Date.now()-solStartedAt,history:solHistory.slice(-8),score:solMoves}:null,restore:x=>{solStopSession();solFinished=false;solHistory=x.history||[];solElapsed=x.elapsed;solStartedAt=Date.now()-solElapsed;solRestore(x.snapshot);solUpdateClock();solClock=setInterval(solUpdateClock,250);solRefreshControls();}});

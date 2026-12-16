@@ -137,6 +137,7 @@
     }
     window.addEventListener("blur", () => clearTetrisTouch());
     function initTetris() {
+ if(window.MandokiSaves?.begin('tetris')===false)return;
       cancelTetrisClear();
       clearTetrisTouch();
       clearInterval(tetrisTimer); tetrisBoard=Array.from({length:TH},()=>Array(TW).fill(0));
@@ -145,3 +146,5 @@
       tetrisNewPiece();tetrisDraw();tetrisTimer=setInterval(tetrisTick,520);
     }
 
+
+window.MandokiSaves?.register('tetris',{get:()=>!tetrisOver&&tetrisPiece&&!tetrisClearEffect?{board:tetrisBoard,piece:tetrisPiece,score:tetrisScore,lines:tetrisLines,four:tetrisFourLines}:null,restore:x=>{if(x.board.length!==20||x.board.some(r=>r.length!==10))throw Error('Érvénytelen tábla');clearInterval(tetrisTimer);cancelTetrisClear();tetrisBoard=x.board;tetrisPiece=x.piece;tetrisScore=x.score;tetrisLines=x.lines;tetrisFourLines=x.four;tetrisOver=false;tetrisDraw();tetrisTimer=setInterval(tetrisTick,520);}});

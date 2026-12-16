@@ -77,6 +77,7 @@
     }
 
     function initSnake() {
+ if(window.MandokiSaves?.begin('snake')===false)return;
       snakeBest=gameRecordGet("games_snake_best");document.getElementById("snake-best").textContent=snakeBest;
       if (snakeTimer) clearTimeout(snakeTimer);
       hideSnakeOverlay();
@@ -182,3 +183,5 @@
     }
 
 
+
+window.MandokiSaves?.register('snake',{get:()=>!snakeOver&&snake.length?{snake,dir:snakeDir,food,score:snakeScore,delay:snakeDelay,queue:dirQueue}:null,restore:x=>{if(!x.snake.length||x.snake.length>400)throw Error('Érvénytelen kígyó');clearTimeout(snakeTimer);snake=x.snake;snakeDir=x.dir;food=x.food;snakeScore=x.score;snakeDelay=x.delay;dirQueue=x.queue||[];snakeOver=false;hideSnakeOverlay();document.getElementById('snake-score').textContent=snakeScore;updateSnakeSpeedLabel();drawSnake();snakeTimer=setTimeout(stepSnake,snakeDelay);}});

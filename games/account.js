@@ -169,13 +169,14 @@
   window.gameRecordSet=(k,v)=>{if(!user)guestSet(k,v);};
   // Only game completion hooks call this. Client-side results are not authoritative.
   window.gameAccountResult=(key,score,win=false,complete=true,details={})=>{
+    if(user&&typeof activeGame!=='undefined'&&activeGame&&window.MandokiGameSession&&!window.MandokiGameSession.canPlay())return;
     const val=Math.max(0,Math.min(10000000,Math.floor(Number(score)||0)));
     if(!user){if(val){const old=guestGet(key);guestSet(key,key==='reaction'?(old?Math.min(old,val):val):Math.max(old,val));}return;}
     const id=user.id;
-    const item={p_event:crypto.randomUUID(),p_key:key,p_score:val,p_win:!!win,p_complete:!!complete,p_details:details&&typeof details==='object'?details:{}};
+    const item={p_event:window.MandokiSaves?.resultEvent(key,win,complete)||crypto.randomUUID(),p_key:key,p_score:val,p_win:!!win,p_complete:!!complete,p_details:details&&typeof details==='object'?details:{}};
     const q=readQueue(id);q.push(item);
     if(!writeQueue(id,q)){showStatus('A böngésző nem tudja menteni a várólistát.');$('sync').textContent='Mentési hiba';return;}
-    updateHeader();void flush();
+    window.MandokiSaves?.resultCommitted(key,win);updateHeader();void flush();
   };
   async function flush(){
     if(flushing||!db||!user||loading||!profile||!navigator.onLine)return;
@@ -259,6 +260,7 @@
   window.addEventListener('online',()=>void checkAndSync());window.addEventListener('focus',()=>void checkAndSync());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAndSync();});
   setInterval(()=>{if(user&&!document.hidden)void checkAndSync();},30000);
+  window.MandokiSaveAPI={identity:()=>db&&user&&!recovery?user.id:null, async rpc(name,args={}){const who=this.identity();if(!who)throw Error('Bejelentkezés szükséges.');const data=check(await db.rpc(name,args));if(this.identity()!==who)throw Error('Fiókváltás történt.');return data;}};
   window.MandokiFavorites={
     identity:()=>db&&user&&!recovery?user.id:null,
     async list(){const id=this.identity();if(!id)throw Error('Jelentkezz be a kedvencekhez.');const rows=check(await db.from('game_favorites').select('game_id').eq('user_id',id));if(this.identity()!==id)throw Error('A fiók megváltozott.');return (rows||[]).map(r=>r.game_id);},

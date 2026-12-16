@@ -135,7 +135,8 @@ function blastPlace(i,x,y){
   return true;
 }
 function blastCancelDrag(){if(blastDrag){blastDrag.ghost?.remove();blastDrag=null;}blastClearPreview();}
-function initBlast(){blastBest=gameRecordGet("games_blast_best");blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
+function initBlast(){
+ if(window.MandokiSaves?.begin('blast')===false)return;blastBest=gameRecordGet("games_blast_best");blastCancelDrag();blastResetEffects();blastGrid=Array(64).fill(null);blastScore=0;blastSelected=-1;blastFinished=false;blastRefill();document.getElementById('blast-over').classList.remove('active');blastStatus.textContent='Helyezd el a három alakzatot!';blastPaint();blastRenderTray();}
 function blastDragPosition(e,d){
   const first=blastCells[0].getBoundingClientRect(), second=blastCells[1].getBoundingClientRect();
   const below=blastCells[8].getBoundingClientRect(),step=second.left-first.left,stepY=below.top-first.top;
@@ -178,3 +179,5 @@ blastTray.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.c
 blastBoard.addEventListener('pointermove',e=>{if(blastDrag||blastSelected<0)return;const c=e.target.closest('.blast-cell');if(c){const i=Number(c.dataset.cell);blastPreview(blastPieces[blastSelected],i%8,Math.floor(i/8));}});
 blastBoard.addEventListener('pointerleave',blastClearPreview);
 blastBoard.addEventListener('click',e=>{const c=e.target.closest('.blast-cell');if(!c||blastSelected<0)return;const i=Number(c.dataset.cell);blastPlace(blastSelected,i%8,Math.floor(i/8));});
+
+window.MandokiSaves?.register('blast',{get:()=>!blastFinished?{grid:blastGrid,pieces:blastPieces,score:blastScore}:null,restore:x=>{if(x.grid.length!==64||!Array.isArray(x.pieces))throw Error('Érvénytelen mentés');blastCancelDrag();blastResetEffects();blastGrid=x.grid;blastPieces=x.pieces;blastScore=x.score;blastSelected=-1;blastFinished=false;blastPaint();blastRenderTray();}});

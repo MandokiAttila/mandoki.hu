@@ -99,6 +99,7 @@
     }
 
     function init2048() {
+ if(window.MandokiSaves?.begin('g2048')===false)return;
       g2048State.best=gameRecordGet("games_2048_best");
       cancel2048Motion();
       g2048State.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
@@ -202,7 +203,7 @@
           if(won) gameAccountResult('games_2048_best',g2048State.score,true);
           else if(over) gameAccountResult('games_2048_best',g2048State.score,false,!g2048State.wonNotified);
           if(won)g2048State.wonNotified=true;
-          g2048State.gameOver=over;
+          g2048State.gameOver=over; if(over)window.MandokiSaves?.finish("g2048");
           g2048QueuedDir=null;
           g2048OverlayTimer=setTimeout(()=>{
             g2048OverlayTimer=null;
@@ -291,3 +292,5 @@
     board2048El.addEventListener("pointercancel", cancel2048Pointer);
     board2048El.addEventListener("lostpointercapture", cancel2048Pointer);
 
+
+window.MandokiSaves?.register('g2048',{get:()=>!g2048State.gameOver?{grid:g2048State.grid,score:g2048State.score,wonNotified:g2048State.wonNotified}:null,restore:x=>{if(!Array.isArray(x.grid)||x.grid.length!==4||x.grid.some(r=>!Array.isArray(r)||r.length!==4))throw Error('Érvénytelen tábla');cancel2048Motion();Object.assign(g2048State,x,{gameOver:false,newSet:new Set(),mergedSet:new Set()});hide2048Overlay();render2048(false);}});
