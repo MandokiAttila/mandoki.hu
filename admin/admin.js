@@ -133,7 +133,7 @@ async function achievementEditor(p,box){
  box.replaceChildren(E('p','muted','Jelvények betöltése…'));
  const catalog=window.MandokiAchievements||[];
  const helper=catalog.find(a=>a.id==='helper'), levels=catalog.filter(a=>/^xp_level_\d+$/.test(a.id)).sort((a,b)=>Number(a.id.split('_').pop())-Number(b.id.split('_').pop()));
- if(catalog.length!==96||!helper||levels.length!==20){box.replaceChildren(E('p','notice','A jelvénykatalógus nem a V37-es, 96 elemes változat. Töltsd fel a games/achievements.js fájlt is, majd frissítsd az adminoldalt (Ctrl+F5). A mentés biztonsági okból le van tiltva.'));return;}
+ if(catalog.length!==149||!helper||levels.length!==20){box.replaceChildren(E('p','notice','A jelvénykatalógus nem a V39-es, 149 elemes változat. Töltsd fel a games/achievements.js fájlt is, majd frissítsd az adminoldalt (Ctrl+F5). A mentés biztonsági okból le van tiltva.'));return;}
  const current=await rpc('site_admin_achievements_v33',{p_user:p.user_id});if(!box.isConnected)return;
  const previous=[...(current.earned||[])];let checked=new Set(previous);
  if(previous.some(id=>!catalog.some(a=>a.id===id))){box.replaceChildren(E('p','notice','Az adatbázis újabb jelvényeket tartalmaz, mint az adminfelület. Frissítsd a katalógust; mentés letiltva.'));return;}

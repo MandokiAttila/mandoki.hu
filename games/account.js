@@ -44,7 +44,21 @@
   function achMini(a,onClick){const v=achView(a),el=achNode(onClick?'button':'span','ach-mini ach-'+v.rarity);if(onClick){el.type='button';el.onclick=onClick;}el.title=v.name;el.setAttribute('aria-label',v.name+(a.family?' – '+tierNames[a.tier]:''));el.append(achIcon(v.icon));if(a.level){el.classList.add('ach-level-mini');el.append(achNode('span','ach-level-number',String(a.level)));}return el;}
   function achievementToastNext(){if(achievementToastActive||!achievementToastQueue.length)return;const a=achievementToastQueue.shift();achievementToastActive=true;const el=achNode('div','ach-toast');el.setAttribute('role','status');const txt=achNode('div');txt.append(achNode('small','','ACHIEVEMENT FELOLDVA!'),achNode('strong','',achView(a).name+(a.family?' · '+tierNames[a.tier]:'')));el.append(achMini(a),txt);document.body.append(el);setTimeout(()=>{el.remove();achievementToastActive=false;achievementToastNext()},2700);}
   function achievementTile(a,owned,selected,onClick){const v=achView(a),tile=achNode('button','ach-tile ach-'+v.rarity+(owned?' owned':' locked')+(selected?' selected':''));tile.type='button';tile.setAttribute('aria-label',v.name+' – részletek');tile.onclick=onClick;tile.title=v.name;const i=achIcon(owned?v.icon:'lock');i.classList.add('ach-icon');tile.append(i,achNode('span','ach-name',v.name));if(selected)tile.append(achNode('span','ach-slot',String(selected)));return tile;}
-  function achRecord(a){const key=window.MandokiAchievementKeys?.[a.family];return Math.max(0,...Object.entries(records).filter(([k])=>key&&(key.startsWith('^')?new RegExp(key).test(k):k===key)).map(([,v])=>Number(v)||0));}
+  function achValues(a){
+    const key=window.MandokiAchievementKeys?.[a.family];
+    if(!key)return [];
+    const pattern=key.startsWith('^')?new RegExp(key):null;
+    return Object.entries(records).filter(([k,v])=>(pattern?pattern.test(k):k===key)&&Number(v)>0)
+      .map(([k,v])=>({key:k,value:a.family==='wordle_tries'?7-Number(v):a.family==='paper_area'?Number(v)/100:Number(v)}))
+      .filter(x=>x.value>0).sort((x,y)=>a.lower?x.value-y.value:y.value-x.value);
+  }
+  function achRecord(a){return achValues(a)[0]?.value||0;}
+  function achProgress(a,record,target){
+    if(!record)return {fraction:0,remaining:null};
+    const delta=a.lower?record-target:target-record;
+    const fraction=a.lower?(a.family==='wordle_tries'?(7-record)/(7-target):target/record):record/target;
+    return {fraction:Math.min(1,Math.max(0,fraction)),remaining:Math.max(0,Number(delta.toFixed(2)))};
+  }
   const fmtAch=n=>Number(n).toLocaleString('hu-HU');
   function showAchievementDetail(a,owned,{own=false,onToggle=null,selected=false}={}){
     const v=achView(a);let dialog=document.getElementById('ac-ach-detail-dialog');if(!dialog){dialog=achNode('dialog','ach-detail-dialog');dialog.id='ac-ach-detail-dialog';document.body.append(dialog);}dialog.replaceChildren();
@@ -52,7 +66,28 @@
     if(a.family){const g=achGroups.get(a.family);dialog.append(achNode('p','ach-status',owned?'Elért fokozat: '+tierNames[a.tier]:'Még nem szerezted meg'));
       if(owned)dialog.append(achNode('p','',a.description));
       const stages=achNode('div','ach-stages');for(const t of g){const st=achNode('div','ach-stage ach-'+t.rarity);if(owned&&t.tier<=a.tier)st.classList.add('reached');if(owned&&t.tier===a.tier)st.classList.add('current');st.append(achIcon('medal'),achNode('span','',tierNames[t.tier]),achNode('strong','',fmtAch(t.threshold)));stages.append(st);}dialog.append(stages);
-      if(own){const next=owned?g.find(t=>t.tier>a.tier):g[0],record=achRecord(a);dialog.append(achNode('p','ach-status','Saját rekord: '+fmtAch(record)));if(next){const target=next.threshold,remaining=Math.max(0,target-record);dialog.append(achNode('strong','','Következő szint: '+tierNames[next.tier]),achNode('p','',next.description));const progress=achNode('progress','ach-progress');progress.max=target;progress.value=Math.min(record,target);progress.setAttribute('aria-label','Haladás a következő fokozatig');dialog.append(progress,achNode('p','ach-status',fmtAch(record)+' / '+fmtAch(target)+' · '+(remaining?'Még '+fmtAch(remaining)+(a.family.startsWith('tunnel_')?' kapu':' pont')+' szükséges.':'A rekord eléri a küszöböt.')));}else dialog.append(achNode('p','ach-max','A legmagasabb fokozatot elérted!'));}
+      if(own){
+        const next=owned?g.find(t=>t.tier>a.tier):g[0],record=achRecord(a);
+        const unit=a.unit==='%'?'%':' '+a.unit,display=n=>fmtAch(n)+unit;
+        dialog.append(achNode('p','ach-status',record?'Saját rekord • '+display(record):'Még nincs érvényes rekordod.'));
+        if(window.MandokiAchievementKeys[a.family].startsWith('^')){
+          const labels=Object.values(window.MandokiRanks||{}).flatMap(game=>game.categories||[]);
+          for(const row of achValues(a)){
+            const label=labels.find(c=>c.key===row.key)?.label||row.key;
+            dialog.append(achNode('div','ach-status',label+' · '+display(row.value)));
+          }
+        }
+        if(next){
+          const {fraction,remaining}=achProgress(a,record,next.threshold);
+          dialog.append(achNode('strong','','Következő szint • '+tierNames[next.tier]),achNode('p','',next.description));
+          const progress=achNode('progress','ach-progress');progress.max=1;progress.value=fraction;
+          progress.setAttribute('aria-label','Haladás a következő fokozatig');dialog.append(progress);
+          const note=!record?'Cél • '+display(next.threshold):!remaining?'A rekord eléri a küszöböt.':
+            a.lower?'Ennyivel kell javítanod • '+display(remaining):
+            'Még '+fmtAch(remaining)+(a.unit==='%'?' százalékpont':unit)+' szükséges.';
+          dialog.append(achNode('p','ach-status',note));
+        }else dialog.append(achNode('p','ach-max','A legmagasabb fokozatot elérted!'));
+      }
     }else{dialog.append(achNode('p','ach-status',a===adminBadge?'Adminisztrátor':owned?'Megszerezve':'Még nincs megszerezve'),achNode('p','',a.description));}
     if(own&&a.level){const xp=Math.max(0,Number(profile?.xp)||0),target=a.xpThreshold;dialog.append(achNode('p','ach-status','Összes XP: '+fmtAch(xp)+' / '+fmtAch(target)));if(!owned){const progress=achNode('progress','ach-progress ach-xp-progress');progress.max=target;progress.value=Math.min(xp,target);progress.setAttribute('aria-label','Haladás az XP-szintig');dialog.append(progress,achNode('p','ach-status','Még '+fmtAch(Math.max(0,target-xp))+' XP szükséges.'));}}
     if(own&&owned&&onToggle){const b=achNode('button','btn btn-primary',selected?'Eltávolítás a kiemeltekből':'Kiemelés a profilomon');b.type='button';const msg=achNode('p','ach-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');b.onclick=async()=>{if(achievementSave)return;b.disabled=true;msg.textContent='Mentés…';try{if(await onToggle()){if(b.isConnected&&dialog.open)dialog.close();}else if(b.isConnected)msg.textContent='Legfeljebb 5 jelvényt jelölhetsz ki. Előbb távolíts el egyet.';}catch(e){if(b.isConnected)msg.textContent='Nem sikerült menteni. '+(e.message||'Próbáld újra.');}finally{if(b.isConnected)b.disabled=false;}};dialog.append(b,msg);}
@@ -83,7 +118,7 @@
     const label=k=>names[k]||k.replace('games_wpm_best_','WPM ').replace('arena_best_','Arena ');
     for(const [k,v] of Object.entries(records).sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'hu'))){
       const p=achNode('div','profile-record-row'), name=achNode('span','profile-record-name',label(k));
-      const value=k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':k.startsWith('games_neondash_best_')?v+'%':Number(v).toLocaleString('hu-HU');
+      const value=k.startsWith('games_wordle_best_')&&v>0?(7-v)+' próbálkozás':k==='games_paperio_best'?(v/100).toFixed(2).replace('.',',')+'%':k.startsWith('games_neondash_best_')?v+'%':Number(v).toLocaleString('hu-HU');
       p.append(name,achNode('strong','profile-record-value',value));root.append(p);
     }
     if(!root.childElementCount)root.append(achNode('p','profile-empty','Még nincs elmentett rekord.'));
