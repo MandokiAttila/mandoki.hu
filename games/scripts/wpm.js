@@ -45,7 +45,7 @@
   }
   function initWpm(focus=false){
     stopWpm();wpmState={words:[],index:0,current:'',completed:[],goodChars:0,correctWords:0,attempts:0,correct:0,started:null,finished:false,cancelled:false};
-    wpmInput.disabled=false;wpmInput.value='';wpmInput.lang=wpmLanguage;wpmEl('words').scrollTop=0;wpmEl('results').hidden=true;wpmEl('best').textContent=wpmBest();wpmEl('status').textContent='Kezdj el gépelni az időmérő indításához!';
+    wpmInput.disabled=false;wpmInput.value='';wpmInput.lang=wpmLanguage;wpmEl('words').scrollTop=0;wpmEl('results').hidden=true;wpmEl('results').parentElement.classList.remove('is-finished');wpmEl('results').parentElement.scrollTop=0;wpmEl('best').textContent=wpmBest();wpmEl('status').textContent='Kezdj el gépelni az időmérő indításához!';
     for(const b of document.querySelectorAll('[data-wpm-time]'))b.setAttribute('aria-pressed',String(Number(b.dataset.wpmTime)===wpmDuration));
     for(const b of document.querySelectorAll('[data-wpm-lang]'))b.setAttribute('aria-pressed',String(b.dataset.wpmLang===wpmLanguage));
     wpmRender();wpmUpdate();if(focus)wpmInput.focus({preventScroll:true});
@@ -57,8 +57,16 @@
     const now=st.started+wpmDuration*1000;const m=wpmStats(now),previous=wpmBest(),record=m.speed>previous;
     if(record){try{gameRecordSet(wpmKey(),String(m.speed));}catch{}}
     gameAccountResult(wpmKey(),m.speed);
-    wpmEl('best').textContent=Math.max(previous,m.speed);wpmEl('final-speed').textContent=m.speed;wpmEl('final-accuracy').textContent=m.accuracy+'%';wpmEl('final-words').textContent=st.correctWords;wpmEl('final-detail').textContent=`Helyes karakterek: ${st.correct} / ${st.attempts} · ${wpmDuration} mp · ${wpmLanguage==='hu'?'Magyar':'English'}`;
-    wpmEl('result-title').textContent=record?'Új rekord!':'Teszt vége!';wpmEl('status').textContent='Lejárt az idő.';wpmInput.disabled=true;wpmInput.blur();wpmEl('results').hidden=false;wpmRender();wpmUpdate(now);
+    wpmEl('best').textContent=wpmEl('final-best').textContent=Math.max(previous,m.speed);
+    wpmEl('final-speed').textContent=m.speed;
+    wpmEl('final-accuracy').textContent=m.accuracy+'%';
+    wpmEl('final-words').textContent=st.correctWords;
+    wpmEl('final-context').textContent=wpmDuration+' mp · '+(wpmLanguage==='hu'?'Magyar':'Angol');
+    wpmEl('final-detail').textContent='Helyes leütés: '+st.correct+' / '+st.attempts+' · Hibás leütés: '+(st.attempts-st.correct);
+    wpmEl('result-title').textContent=record?'Új rekord!':'Teszt vége';
+    wpmInput.blur();wpmInput.disabled=true;wpmUpdate(now);
+    const card=wpmEl('results'),stage=card.parentElement;
+    stage.style.zoom='';stage.classList.add('is-finished');card.hidden=false;stage.scrollTop=0;
   }
   function wpmTick(){if(!wpmState||wpmState.cancelled||wpmState.finished||activeGame!=='wpm'){stopWpm();return;}const now=performance.now();if(now-wpmState.started>=wpmDuration*1000)wpmFinish();else wpmUpdate(now);}
   function wpmProcess(raw){

@@ -9,7 +9,12 @@
    if(held)throw Error('Már van aktív játékmenet. Lépj vissza a főmenübe.');
    const s={who,token:crypto.randomUUID(),game,deadline:0,lost:false,releasing:false};
    const sent=Date.now();const ok=await api.rpc('game_session_claim_v38',{p_token:s.token,p_game:game});
-   if(!ok)throw Error('Ez a fiók már játszik egy másik eszközön vagy böngészőlapon. Zárd be ott a játékot, és próbáld újra.');
+   if(ok!==true){
+    const err=Error('Ezzel a fiókkal már fut egy játék másik eszközön vagy böngészőlapon. Lépj ott a főmenübe, majd próbáld újra.');
+    if(ok===false)err.code='GAME_SESSION_BUSY';
+    else err.message='A játékmenet nem ellenőrizhető. Próbáld újra.';
+    throw err;
+   }
    s.deadline=sent+70000;held=s;
    if(!stillValid()||who!==identity()||!valid(s)){held=null;if(who===identity())try{await api.rpc('game_session_release_v38',{p_token:s.token});}catch{}return null;}
    return s;

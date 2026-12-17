@@ -10,6 +10,34 @@
   const DEFAULT_NAMES=['N. Alex','K. Krisz','Törpe S.','Petik','Andus','Daddy','Mommy','MÁNDOKI','BandiBS','Atlas','Pulse','Cosmo','Nexus','Spark','Drift','Zen','Flux','Iris'];
   let phase='ready', raf=0,last=0,acc=0, clock=0, snakes=[], food=[], player=null, peak=0,best=0,camX=SIZE/2,camY=SIZE/2,zoom=1,aim=null,pointer=null,boostTouch=false, nextHud=0, serial=0;
   const keys=new Set();
+  const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+  let inputMode='pointer';
+  const choices=[...document.querySelectorAll('[data-sio-mode]')];
+  if(touch){
+    $('pointer-label').textContent='Érintés';
+    $('pointer-info').textContent='Húzás / egér';
+    $('key-label').textContent='Iránygombok';
+  }
+  function selectInput(value){
+    if(phase!=='ready')return;
+    inputMode=value;
+    for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.sioMode===value));
+    $('description').textContent=value==='keyboard'?
+      (touch?'Kormányozz a képernyő nyilaival vagy billentyűzettel.':'Irányítás WASD-vel vagy nyilakkal. Gyorsítás szóközzel.'):
+      (touch?'Húzd az ujjad a pályán. A villámgombbal gyorsíthatsz.':'A kígyó a kurzor felé fordul. Tartsd lenyomva az egérgombot a gyorsításhoz.');
+  }
+  for(const button of choices)button.onclick=()=>selectInput(button.dataset.sioMode);
+  function showPad(){ $('pad').hidden=!(phase==='playing'&&touch&&inputMode==='keyboard'); }
+  for(const button of document.querySelectorAll('[data-sio-arrow]')){
+    const key=button.dataset.sioArrow;
+    button.addEventListener('pointerdown',e=>{
+      if(phase!=='playing'||inputMode!=='keyboard')return;
+      e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);controls();
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>keys.delete(key));
+  }
+  function focusArena(){canvas.tabIndex=-1;canvas.focus({preventScroll:true});showPad();}
+
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), random=(a,b)=>a+Math.random()*(b-a), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const radius=s=>clamp(8+Math.sqrt(s.mass)*.26,9,23), length=s=>clamp(60+s.mass*2.7,70,1000);
   const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -24,14 +52,20 @@
     return {id:++serial,slot,name:isPlayer?'Te':names[slot%names.length],x,y,a,target:a,mass,body,alive:true,skill:isPlayer?1:random(.38,.99),style:slot%3,color:isPlayer?'#60a5fa':COLORS[(slot+1)%COLORS.length],aiAt:0,boost:false,trail:0,respawn:0,grace:isPlayer?1.5:2};
   }
   function stop(){cancelAnimationFrame(raf);raf=0;last=0;acc=0;keys.clear();pointer=null;boostTouch=false;}
-  function panel(t,d,b){$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
+  function panel(t,d,b){
+    $('modes').hidden=phase!=='ready';$('change').hidden=phase!=='ended';showPad();
+    $('overlay').scrollTop=0;$('title').textContent=t;$('description').textContent=d;$('start').textContent=b;$('overlay').classList.add('active');}
   function build(){stop();clock=0;nextHud=0;snakes=[];food=[];aim=null;player=makeSnake(true);snakes.push(player);for(let i=0;i<16;i++)snakes.push(makeSnake(false,i));for(let i=0;i<850;i++)pellet();peak=player.mass;best=Number(gameRecordGet(KEY))||0;camX=player.x;camY=player.y;zoom=1;hud();}
-  function reset(){build();phase='ready';panel('Snake.io','Gyűjts fénygömböket, növekedj, és kerüld a többi kígyó testét! A botok eltérő ügyességűek.','Indítás');resize();}
-  function start(){build();phase='playing';window.MandokiSetGamePause?.('snakeio',false);$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function reset(){
+    build();phase='ready';window.MandokiSetGamePause?.('snakeio',false);
+    panel('Snake.io','','Játék indítása');selectInput(inputMode);resize();
+    if(activeGame==='snakeio')choices.find(b=>b.dataset.sioMode===inputMode)?.focus({preventScroll:true});
+  }
+  function start(){build();phase='playing';window.MandokiSetGamePause?.('snakeio',false);$('overlay').classList.remove('active');focusArena();raf=requestAnimationFrame(frame);}
   function pause(){if(phase!=='playing')return;stop();phase='paused';window.MandokiSetGamePause?.('snakeio',true);panel('Szünet','Folytasd a játékot, amikor szeretnéd.','Folytatás');}
-  function resume(){if(phase!=='paused')return;phase='playing';window.MandokiSetGamePause?.('snakeio',false);$('overlay').classList.remove('active');raf=requestAnimationFrame(frame);}
+  function resume(){if(phase!=='paused')return;phase='playing';window.MandokiSetGamePause?.('snakeio',false);$('overlay').classList.remove('active');focusArena();raf=requestAnimationFrame(frame);}
   function hud(){const sorted=snakes.filter(s=>s.alive).sort((a,b)=>b.mass-a.mass);$('score').textContent=Math.floor(player.mass);$('best').textContent=best;$('rank').textContent=player.alive?`${sorted.indexOf(player)+1}/${sorted.length}`:'–';const root=$('leaders');root.replaceChildren();sorted.slice(0,5).forEach((s,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${s.name} · ${Math.floor(s.mass)}`;if(s===player)li.className='sio-me';root.append(li);});$('boost').disabled=!canBoost(player);}
-  function die(s,reason){if(!s.alive)return;s.alive=false;for(let i=0;i<s.body.length;i+=3){const p=s.body[i];pellet(p.x+random(-7,7),p.y+random(-7,7),3,s.color);}if(s===player){stop();phase='ended';const score=Math.floor(peak);best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=score>best;gameAccountResult(KEY,score);if(record){best=score;gameRecordSet(KEY,String(best));}hud();panel(record?'Új rekord!':'Játék vége',`${reason} Legnagyobb méreted: ${score}.`,'Új játék');}else s.respawn=clock+random(1.5,4);}
+  function die(s,reason){if(!s.alive)return;s.alive=false;for(let i=0;i<s.body.length;i+=3){const p=s.body[i];pellet(p.x+random(-7,7),p.y+random(-7,7),3,s.color);}if(s===player){stop();phase='ended';const score=Math.floor(peak);best=Math.max(best,Number(gameRecordGet(KEY))||0);const record=score>best;gameAccountResult(KEY,score);if(record){best=score;gameRecordSet(KEY,String(best));}hud();panel(record?'Új rekord!':'Játék vége',`${reason} Legnagyobb méreted: ${score}.`,'Újra');}else s.respawn=clock+random(1.5,4);}
   // A bot predicts its own turning arc and the movement of nearby heads.
   function steer(s){
     if(clock<s.aiAt)return;
@@ -84,7 +118,7 @@
     }}
     s.target=choice;s.boost=useBoost&&max>25;
   }
-  function controls(){const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy)player.target=Math.atan2(dy,dx);else if(aim!==null)player.target=aim;player.boost=(boostTouch||keys.has(' '))&&canBoost(player);}
+  function controls(){const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(inputMode==='keyboard'&&(dx||dy))player.target=Math.atan2(dy,dx);else if(inputMode==='pointer'&&aim!==null)player.target=aim;player.boost=(boostTouch||keys.has(' '))&&canBoost(player);}
   function move(s,dt){s.grace=Math.max(0,s.grace-dt);const turn=s===player?4.6:2.5+s.skill*2; s.a+=clamp(delta(s.a,s.target),-turn*dt,turn*dt);const speed=moveSpeed(s);s.x+=Math.cos(s.a)*speed*dt;s.y+=Math.sin(s.a)*speed*dt;
     const head={x:s.x,y:s.y};if(dist(head,s.body[0])>=7)s.body.unshift(head);
     const boosting=s.boost&&canBoost(s);
@@ -109,11 +143,11 @@
   }
   function resize(){const r=canvas.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min(matchMedia('(pointer:coarse)').matches?1.2:2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);draw();}
   function steerPointer(e,anchor){const r=canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const dx=x-(anchor?anchor.x:r.width/2),dy=y-(anchor?anchor.y:r.height/2);if(Math.hypot(dx,dy)>7)aim=Math.atan2(dy,dx);}
-  canvas.addEventListener('pointerdown',e=>{if(phase!=='playing')return;e.preventDefault();const r=canvas.getBoundingClientRect();if(e.pointerType==='mouse'){steerPointer(e);boostTouch=true;canvas.setPointerCapture(e.pointerId);}else if(!pointer){pointer={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,touch:true};canvas.setPointerCapture(e.pointerId);steerPointer(e);}});
-  canvas.addEventListener('pointermove',e=>{if(phase!=='playing')return;if(e.pointerType==='mouse')steerPointer(e);else if(pointer?.id===e.pointerId)steerPointer(e,pointer);});
+  canvas.addEventListener('pointerdown',e=>{if(phase!=='playing'||inputMode!=='pointer')return;e.preventDefault();const r=canvas.getBoundingClientRect();if(e.pointerType==='mouse'){steerPointer(e);boostTouch=true;canvas.setPointerCapture(e.pointerId);}else if(!pointer){pointer={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,touch:true};canvas.setPointerCapture(e.pointerId);steerPointer(e);}});
+  canvas.addEventListener('pointermove',e=>{if(phase!=='playing'||inputMode!=='pointer')return;if(e.pointerType==='mouse')steerPointer(e);else if(pointer?.id===e.pointerId)steerPointer(e,pointer);});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(pointer?.id===e.pointerId)pointer=null;if(e.pointerType==='mouse')boostTouch=false;});
   $('boost').addEventListener('pointerdown',e=>{if(phase!=='playing')return;e.preventDefault();$('boost').setPointerCapture(e.pointerId);boostTouch=true;});for(const type of ['pointerup','pointercancel','lostpointercapture'])$('boost').addEventListener(type,()=>boostTouch=false);
-  window.addEventListener('keydown',e=>{if(activeGame!=='snakeio'||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&e.code==='Space')return;const k=e.key.toLowerCase();if(k==='p'||k==='escape'){if(!e.repeat){e.preventDefault();phase==='paused'?resume():pause();}return;}if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();if(phase==='playing')keys.add(k);else if(k===' '&&!e.repeat){phase==='paused'?resume():start();}}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  $('start').onclick=()=>phase==='paused'?resume():start();$('restart').onclick=start;$('pause').onclick=()=>phase==='paused'?resume():pause();window.initSnakeIO=reset;window.stopSnakeIO=stop;new ResizeObserver(resize).observe(canvas);reset();
+  window.addEventListener('keydown',e=>{if(activeGame!=='snakeio'||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&e.code==='Space')return;const k=e.key.toLowerCase();if(k==='p'||k==='escape'){if(!e.repeat){e.preventDefault();phase==='paused'?resume():pause();}return;}if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();if(phase==='playing'){if(inputMode==='keyboard'||k===' ')keys.add(k);}else if(k===' '&&!e.repeat){phase==='paused'?resume():start();}}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  $('start').onclick=()=>phase==='paused'?resume():start();$('restart').onclick=()=>phase==='ended'?start():reset();$('change').onclick=reset;$('pause').onclick=()=>phase==='paused'?resume():pause();window.initSnakeIO=reset;window.stopSnakeIO=stop;new ResizeObserver(()=>{if(player)resize();}).observe(canvas);
 })();
 
