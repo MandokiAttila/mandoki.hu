@@ -1794,7 +1794,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
   img { -webkit-user-drag: none; }
 }
 </style>
-<link rel="stylesheet" href="/ui-v321.css?v=32.1"><link rel="stylesheet" href="./achievements.css?v=33.7"><link rel="stylesheet" href="./game-library.css?v=34">
+<link rel="stylesheet" href="/ui-v321.css?v=32.1"><link rel="stylesheet" href="/games/core/achievements/achievements.css?v=41"><link rel="stylesheet" href="/games/core/library/game-library.css?v=41">
 <style id="twentyone-v341-style">
 #game-21 .twentyone-stage:has(#twentyone-lobby:not([hidden])){background:transparent;color:var(--text);border:0;box-shadow:none;width:min(560px,100%);height:auto;grid-template-columns:1fr;align-content:center;--card-w:44px}
 #game-21 .twentyone-stage:has(#twentyone-lobby:not([hidden]))>:not(#twentyone-lobby){display:none!important}
@@ -1809,7 +1809,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 #game-21.active .twentyone-status{overflow-wrap:anywhere}#game-21 .twentyone-end[hidden],#game-21 [hidden]{display:none!important}
 @media(max-height:540px){.twentyone-lobby{gap:7px;padding:5px}.twentyone-lobby .chess-mode-card{min-height:76px;padding:6px}.twentyone-result-panel .twentyone-result-actions .btn{min-height:29px;padding:5px}.twentyone-ready-status{font-size:.7rem}.twentyone-result-panel{gap:4px}}
 </style>
-<link rel="stylesheet" data-mandoki-frame-policy href="/games/frame-policy.css?v=35.3"><script defer data-mandoki-frame-policy src="/games/frame-policy.js?v=35.3"></script><link rel="stylesheet" href="./game-saves.css?v=38.1"><style>
+<link rel="stylesheet" data-mandoki-frame-policy href="/games/core/frame/frame-policy.css?v=41"><script defer data-mandoki-frame-policy src="/games/core/frame/frame-policy.js?v=41"></script><link rel="stylesheet" href="/games/core/saves/game-saves.css?v=41"><style>
 #game-wpm.active .wpm-stage.is-finished{display:block;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;zoom:1!important;touch-action:pan-y}
 #game-wpm .wpm-stage.is-finished> :not(#wpm-results){display:none!important}
 #game-wpm.active:has(.is-finished) .play-space{flex:1 1 0;min-height:0;overflow:auto;container-type:size;display:grid;align-items:safe center}
@@ -2465,19 +2465,19 @@ function survivalRaceResult(source,score,win){if(activeGame!=='survivalrace'||so
 function survivalRaceRank(source){if(activeGame==='survivalrace'&&source===survivalRaceFrame?.contentWindow)window.showSurvivalRaceRank?.();}
 
 function stopSurvivalRace(){survivalRaceFrame?.remove();survivalRaceFrame=null;}
-function initSurvivalRace(){stopSurvivalRace();const frame=document.createElement('iframe');frame.title='Survival Race';frame.src='./survival-race/index.html?v=35.3';frame.allow='fullscreen';frame.allowFullscreen=true;survivalRaceFrame=frame;document.getElementById('survivalrace-host').replaceChildren(frame);}
+function initSurvivalRace(){stopSurvivalRace();const frame=document.createElement('iframe');frame.title='Survival Race';frame.src='/games/titles/survivalrace/index.html?v=41';frame.allow='fullscreen';frame.allowFullscreen=true;survivalRaceFrame=frame;document.getElementById('survivalrace-host').replaceChildren(frame);}
 function survivalRaceNew(){try{survivalRaceFrame?.contentWindow?.survivalRaceNew?.()}catch(e){initSurvivalRace()}}
 let neonTunnelFrame=null;
 function neonTunnelKey(category){return category==='cursor'?'games_neontunnel_best_cursor':'games_neontunnel_best_basic';}
 function neonTunnelBest(category){return window.gameRecordGet(neonTunnelKey(category));}
 function neonTunnelResult(source,category,score,maxSpeed=false){if(activeGame!=='neontunnel'||source!==neonTunnelFrame?.contentWindow||!['basic','cursor'].includes(category)||!Number.isInteger(score)||score<0||score>10000000)return;window.gameAccountResult(neonTunnelKey(category),score,false,true,{max_speed:maxSpeed===true});}
 function stopNeonTunnel(){neonTunnelFrame?.remove();neonTunnelFrame=null;}
-function initNeonTunnel(){stopNeonTunnel();const frame=document.createElement('iframe');frame.title='Neon Tunnel';frame.src='./neon-tunnel/index.html?v=39.1';frame.allow='fullscreen';frame.allowFullscreen=true;neonTunnelFrame=frame;document.getElementById('neontunnel-host').replaceChildren(frame);}
+function initNeonTunnel(){stopNeonTunnel();const frame=document.createElement('iframe');frame.title='Neon Tunnel';frame.src='/games/titles/neontunnel/index.html?v=41';frame.allow='fullscreen';frame.allowFullscreen=true;neonTunnelFrame=frame;document.getElementById('neontunnel-host').replaceChildren(frame);}
 function neonTunnelNew(){try{neonTunnelFrame?.contentWindow?.neonTunnelNew?.()}catch(e){initNeonTunnel()}}
 function neonTunnelRank(source,category){if(activeGame==='neontunnel'&&source===neonTunnelFrame?.contentWindow)window.showGameRank?.('neontunnel',neonTunnelKey(category));}
 let pixelHoopsFrame=null,pixelHoopsMatch=null;
 function stopPixelHoops(){try{pixelHoopsFrame?.contentWindow?.pixelHoopsLeave?.()}catch(e){}pixelHoopsMatch=null;pixelHoopsFrame?.remove();pixelHoopsFrame=null;}
-function initPixelHoops(){stopPixelHoops();const f=document.createElement('iframe');f.title='Pixel Hoops';f.src='./pixel-hoops/index.html?v=35.3';f.allow='fullscreen';f.allowFullscreen=true;pixelHoopsFrame=f;document.getElementById('pixelhoops-host').replaceChildren(f);}
+function initPixelHoops(){stopPixelHoops();const f=document.createElement('iframe');f.title='Pixel Hoops';f.src='/games/titles/pixelhoops/index.html?v=41';f.allow='fullscreen';f.allowFullscreen=true;pixelHoopsFrame=f;document.getElementById('pixelhoops-host').replaceChildren(f);}
 function pixelHoopsNew(){const w=pixelHoopsFrame?.contentWindow;if(w?.pixelHoopsNew){w.pixelHoopsNew();w.focus();}else initPixelHoops();}
 function pixelHoopsStart(source){if(activeGame!=='pixelhoops'||source!==pixelHoopsFrame?.contentWindow)return;pixelHoopsMatch={identity:window.MandokiFavorites?.identity()||null,done:false};}
 function pixelHoopsResult(source,blue,red){if(activeGame!=='pixelhoops'||source!==pixelHoopsFrame?.contentWindow||!pixelHoopsMatch||pixelHoopsMatch.done||![blue,red].every(n=>Number.isInteger(n)&&n>=0&&n<=5)||(blue===5)===(red===5))return;pixelHoopsMatch.done=true;if(pixelHoopsMatch.identity!==(window.MandokiFavorites?.identity()||null))return;window.gameAccountResult?.('pixelhoops',blue,blue===5,true);}
@@ -2486,8 +2486,8 @@ let neonStackFrame=null,neonStackRun=null;
 let neonMergeFrame=null,neonMergeRun=null;
 function stopNeonStack(){neonStackFrame?.remove();neonStackFrame=null;neonStackRun=null;}
 function stopNeonMerge(){neonMergeFrame?.remove();neonMergeFrame=null;neonMergeRun=null;}
-function initNeonStack(){stopNeonStack();const f=document.createElement('iframe');f.title='Neon Stack';f.src='./neon-stack/index.html?v=38';f.allow='fullscreen';f.allowFullscreen=true;neonStackFrame=f;document.getElementById('neonstack-host').replaceChildren(f);}
-function initNeonMerge(){stopNeonMerge();const f=document.createElement('iframe');f.title='Neon Merge';f.src='./neon-merge/index.html?v=39';f.allow='fullscreen';f.allowFullscreen=true;neonMergeFrame=f;document.getElementById('neonmerge-host').replaceChildren(f);}
+function initNeonStack(){stopNeonStack();const f=document.createElement('iframe');f.title='Neon Stack';f.src='/games/titles/neonstack/index.html?v=41';f.allow='fullscreen';f.allowFullscreen=true;neonStackFrame=f;document.getElementById('neonstack-host').replaceChildren(f);}
+function initNeonMerge(){stopNeonMerge();const f=document.createElement('iframe');f.title='Neon Merge';f.src='/games/titles/neonmerge/index.html?v=41';f.allow='fullscreen';f.allowFullscreen=true;neonMergeFrame=f;document.getElementById('neonmerge-host').replaceChildren(f);}
 function neonStackNew(){const w=neonStackFrame?.contentWindow;if(w?.neonStackNew){w.neonStackNew();w.focus();}else initNeonStack();}
 function neonMergeNew(){const w=neonMergeFrame?.contentWindow;if(w?.neonMergeNew){w.neonMergeNew();w.focus();}else initNeonMerge();}
 function neonStackBest(){return window.gameRecordGet?.('games_neonstack_best')||0;}
@@ -2503,7 +2503,7 @@ const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
  const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./scripts/'+file+'.js?v='+(['snakeio','wpm'].includes(file)?'39.1':['2048','blockblast','solitaire','wordle','tetris','snake','neonjump','chess'].includes(file)?'38':file==='football'?'35.3':file==='21'?'35.4':'33');script.async=false;
+  const script=document.createElement('script');script.src='/games/titles/'+({"football": "football", "2048": "g2048", "snake": "snake", "tetris": "tetris", "dino": "dino", "reaction": "reaction", "solitaire": "solitaire", "chess-rules": "chess", "chess": "chess", "blockblast": "blast", "21": "21", "wpm": "wpm", "runner": "runner", "arena": "arena", "slope": "slope", "neonjump": "neonjump", "wordle": "wordle", "neondash": "neondash", "snakeio": "snakeio", "paperio": "paperio"})[file]+'/'+file+'.js?v=41';script.async=false;
   script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Nem tölthető be: '+file));};document.head.append(script);
  });loadedScripts.set(file,promise);promise.catch(()=>loadedScripts.delete(file));return promise;
 }
@@ -3039,10 +3039,10 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="/ui-v321.js?v=32.1"></script>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./rank-catalog.js?v=37"></script>
-<script src="./achievements.js?v=39"></script><script src="./category-catalog.js?v=37"></script><script src="./account.js?v=39"></script>
+<script src="/games/core/leaderboards/rank-catalog.js?v=41"></script>
+<script src="/games/core/achievements/achievements.js?v=41"></script><script src="/games/core/categories/category-catalog.js?v=41"></script><script src="/games/core/content/game-names.js?v=41"></script><script src="/games/core/account/account.js?v=41"></script>
 <script src="/site-content.js?v=21.1"></script>
-<script src="/games/games-content.js?v=34"></script>
+<script src="/games/core/content/games-content.js?v=41"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
 <script>
 
@@ -3071,5 +3071,5 @@ window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySe
 </script>
 <script>
 (()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="./game-library.js?v=35.1"></script><script src="./game-session.js?v=39.1"></script><script src="./game-saves.js?v=38.1"></script></body>
+})();</script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=41"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
 </html>
