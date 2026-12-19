@@ -7,4 +7,3 @@ window.MandokiRanks.neonstack={"name":"Neon Stack","categories":[{"key":"games_n
 
 window.MandokiRanks.neonmerge={"name": "Neon Merge", "categories": [{"key": "games_neonmerge_best", "label": "Legmagasabb pontszám", "unit": "pont"}]};
 
-window.MandokiRanks.arena1v1={"name":"1v1 Aréna","categories":[{"key":"arena1v1_wins","label":"Megnyert mérkőzések","unit":"győzelem"},{"key":"arena1v1","label":"Legtöbb megnyert kör egy mérkőzésen","unit":"kör"}]};

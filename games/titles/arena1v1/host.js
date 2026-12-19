@@ -33,7 +33,7 @@ function arena1v1SettingsChanged(source,settings){
  if(!arena1v1CanLoad(source))return;
  let copy;try{copy=JSON.parse(JSON.stringify(settings));if(JSON.stringify(copy).length>4096)return}catch{return;}
  arena1v1Initial=copy;if(!arena1v1Owner)return;
- try{localStorage.setItem(arena1v1StoragePrefix+arena1v1Owner+'.pending','1')}catch{}
+ try{const key=arena1v1StoragePrefix+arena1v1Owner;localStorage.setItem(key,JSON.stringify(copy));localStorage.setItem(key+'.pending','1')}catch{}
  arena1v1Pending={owner:arena1v1Owner,settings:copy};clearTimeout(arena1v1SaveTimer);
  arena1v1SaveTimer=setTimeout(arena1v1FlushSettings,450);
 }
@@ -54,10 +54,11 @@ function stopArena1v1(){
 }
 function initArena1v1(){
  stopArena1v1();const frame=document.createElement('iframe');frame.title=window.MandokiGameNames.name('arena1v1','1v1 Aréna');
- frame.allow='fullscreen';frame.allowFullscreen=true;frame.src='/games/titles/arena1v1/index.html?v=42';
+ frame.allow='fullscreen';frame.allowFullscreen=true;frame.src='/games/titles/arena1v1/index.html?v=43';
  arena1v1Frame=frame;document.getElementById('arena1v1-host').replaceChildren(frame);
 }
 function arena1v1New(){if(arena1v1Frame?.contentWindow?.arena1v1Home){arena1v1Frame.contentWindow.arena1v1Home();arena1v1Frame.contentWindow.focus();}else initArena1v1();}
 window.addEventListener('mandoki-game-names',()=>{if(arena1v1Frame){const name=window.MandokiGameNames.name('arena1v1','1v1 Aréna');arena1v1Frame.title=name;try{arena1v1Frame.contentWindow.arena1v1ApplyName?.(name)}catch{}}});
 window.addEventListener('mandoki-auth',()=>{if(activeGame==='arena1v1'&&arena1v1Owner!==arena1v1Identity())openMenu()});
 window.addEventListener('pagehide',()=>{void arena1v1FlushSettings()});
+window.addEventListener('online',()=>{const owner=arena1v1Identity();if(!owner)return;try{const k=arena1v1StoragePrefix+owner;if(localStorage.getItem(k+'.pending')==='1'){const settings=JSON.parse(localStorage.getItem(k));if(settings){arena1v1Pending={owner,settings};void arena1v1FlushSettings()}}}catch{}});
