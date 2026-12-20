@@ -1833,7 +1833,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 @container(max-height:225px){#game-wpm.active .wpm-stage.is-finished{padding:0}#wpm-results:not([hidden]){padding:6px;gap:5px}#wpm-results h3{font-size:1rem}#wpm-results .wpm-result-grid strong{font-size:1.25rem}}
 
 #session-busy-toast{position:fixed;z-index:2147483640;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(410px,calc(100% - 24px));padding:14px 12px 14px 16px;background:#1a2035;color:#f6f7ff;border:1px solid #485477;border-left:4px solid #ffbc57;border-radius:14px;box-shadow:0 10px 32px #0005;font-size:14px;line-height:1.45;text-align:left}
-#session-busy-toast button{flex:none;padding:0;width:34px;height:34px;background:#ffffff13;color:inherit;border:0;border-radius:10px;font:22px system-ui;cursor:pointer}
+#session-busy-toast{flex-wrap:wrap} #session-busy-toast .session-takeover{width:100%;height:auto;padding:10px;font:600 14px system-ui;background:#3656a0} #session-busy-toast button{flex:none;padding:0;width:34px;height:34px;background:#ffffff13;color:inherit;border:0;border-radius:10px;font:22px system-ui;cursor:pointer}
 
 #sio-overlay{justify-content:safe center;overflow:auto;gap:clamp(6px,2.4cqh,13px);padding:clamp(8px,3cqh,24px);color:#f6f7ff;touch-action:pan-y}
 #sio-overlay>*{flex-shrink:0}
@@ -2522,15 +2522,17 @@ function dismissSessionToast(){
  clearTimeout(sessionToastTimer);
  document.getElementById('session-busy-toast')?.remove();
 }
-function showSessionToast(message){
+function showSessionToast(message,onTakeover){
  dismissSessionToast();
  const toast=document.createElement('aside'),text=document.createElement('span'),close=document.createElement('button');
  toast.id='session-busy-toast';text.setAttribute('role','alert');text.textContent=message;
  close.type='button';close.setAttribute('aria-label','Értesítés bezárása');close.textContent='×';close.onclick=dismissSessionToast;
- toast.append(text,close);document.body.append(toast);
- sessionToastTimer=setTimeout(dismissSessionToast,7500);
+ toast.append(text,close);
+ if(onTakeover){const take=document.createElement('button');take.type='button';take.textContent='Játék folytatása ezen az eszközön';take.className='session-takeover';take.onclick=()=>{dismissSessionToast();onTakeover();};toast.append(take);}
+ document.body.append(toast);
+ if(!onTakeover)sessionToastTimer=setTimeout(dismissSessionToast,7500);
 }
-async function openGame(name){
+async function openGame(name,takeover=false){
  dismissSessionToast();
  if(activeGame===name)return;
  window.MandokiSetGamePause?.(name,false);
@@ -2548,7 +2550,7 @@ async function openGame(name){
   if(window.MandokiGames?.blocked(name)||(name==='arena'&&mobileGameView.matches))return;
   if(activeGame&&activeGame!==name){openMenu();epoch=++gameLoadEpoch;}
   if(!activeGame)window.MandokiSaves?.rememberScroll();
-  session=await window.MandokiGameSession.acquire(name,()=>epoch===gameLoadEpoch);
+  session=await window.MandokiGameSession.acquire(name,()=>epoch===gameLoadEpoch,takeover===true);
   if(!session||epoch!==gameLoadEpoch)return;
   const prepared=await window.MandokiSaves?.prepare(name,()=>epoch===gameLoadEpoch);
   if(prepared===false||epoch!==gameLoadEpoch)return;
@@ -2558,7 +2560,7 @@ async function openGame(name){
   if(started)await window.MandokiSaves?.activated(name);
  }catch(error){
   if(error?.code==='GAME_SESSION_BUSY'){
-    if(epoch===gameLoadEpoch){notice.hidden=true;showSessionToast(error.message);}
+    if(epoch===gameLoadEpoch){notice.hidden=true;showSessionToast(error.message,()=>{if(epoch===gameLoadEpoch)openGame(name,true);});}
     return;
   }
   if(epoch===gameLoadEpoch){notice.hidden=false;notice.textContent=error?.message||'A játék nem tölthető be. Frissítsd az oldalt, majd próbáld újra.';}console.error(error);}finally{if(session&&!started)window.MandokiGameSession.releaseAfter(null,session);}
@@ -3090,5 +3092,5 @@ window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySe
 </script>
 <script>
 (()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge','arena1v1'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='arena1v1'){const w=arena1v1Frame?.contentWindow;if(pause.dataset.wasPlaying==='true')w?.arena1v1Pause?.();else w?.arena1v1TogglePause?.();delete pause.dataset.wasPlaying;return;}if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){if(id==='arena1v1')pause.addEventListener('pointerdown',()=>{pause.dataset.wasPlaying=String(arena1v1Frame?.contentWindow?.arena1v1CurrentState?.()==='game')});pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="/games/titles/arena1v1/host.js?v=45"></script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=45"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
+})();</script><script src="/games/titles/arena1v1/host.js?v=45"></script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
 </html>

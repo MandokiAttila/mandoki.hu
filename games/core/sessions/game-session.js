@@ -1,7 +1,7 @@
 /* V45: atomic per-account lease, same-tab reload recovery, distinct per-game token. */
 (()=>{'use strict';
  const api=window.MandokiSaveAPI, storageKey='mandoki.game-session.v45';
- const LEASE=40000, HEARTBEAT=10000;
+ const LEASE=20000, HEARTBEAT=5000;
  let held=null, chain=Promise.resolve(), renewing=false, tabPromise=null, unlockTab=null, leaving=false;
  const queued=fn=>{const p=chain.catch(()=>{}).then(fn);chain=p.catch(()=>{});return p;};
  const identity=()=>api?.identity()||null;
@@ -23,12 +23,13 @@
  }
  function tab(){if(!tabPromise)tabPromise=(async()=>{
    let t=loadTab(),locked=await lockTab(t);
+   if(locked===false&&performance.getEntriesByType?.('navigation')?.[0]?.type==='reload'){await new Promise(r=>setTimeout(r,250));locked=await lockTab(t);}
    if(locked===false){t=fresh();locked=await lockTab(t);if(locked===false)throw Error('A böngészőlap nem azonosítható.');}
    // Without Web Locks only a genuine reload may reuse a previous tab identity.
    if(locked===null&&performance.getEntriesByType?.('navigation')?.[0]?.type!=='reload')t=fresh();
    persist(t);return t;
   })();return tabPromise;}
- async function acquire(game,stillValid=()=>true){return queued(async()=>{
+ async function acquire(game,stillValid=()=>true,takeover=false){return queued(async()=>{
    if(!stillValid()||leaving)return null;const who=identity();if(!who)return {guest:true};
    if(held){
     // A rapid second click cancels an earlier, not-yet-started load; never reuse an old game token.
@@ -38,14 +39,14 @@
    const t=await tab();if(!stillValid()||who!==identity()||leaving)return null;
    t.generation++;persist(t);
    const s={who,token:crypto.randomUUID(),game,deadline:0,lost:false,releasing:false,stillValid,lastAttempt:0};
-   const args={p_token:s.token,p_game:game,p_resume:t.id,p_generation:t.generation};
+   const args={p_token:s.token,p_game:game,p_resume:t.id,p_generation:t.generation,p_takeover:takeover};
    let sent=Date.now(),ok;
-   try{ok=await rpc('game_session_claim_v45',args);}catch(e){
+   try{ok=await rpc('game_session_claim_v451',args);}catch(e){
     if(!stillValid()||who!==identity()||leaving)return null;
-    sent=Date.now();ok=await rpc('game_session_claim_v45',args);
+    sent=Date.now();ok=await rpc('game_session_claim_v451',args);
    }
    if(ok!==true){
-    const err=Error(ok===false?'Ezzel a fiókkal már fut egy játék másik eszközön vagy böngészőlapon. Lépj ott a főmenübe, majd próbáld újra.':'A játékmenet nem ellenőrizhető. Próbáld újra.');
+    const err=Error(ok===false?'A fiókhoz még aktív munkamenet tartozik. Ha már nem játszol máshol, folytasd ezen az eszközön.':'A játékmenet nem ellenőrizhető. Próbáld újra.');
     if(ok===false)err.code='GAME_SESSION_BUSY';throw err;
    }
    s.deadline=sent+LEASE;s.lastAttempt=sent;held=s;
@@ -62,8 +63,9 @@
  }
  async function renew(){
    const s=held;if(!s||s.releasing||renewing||leaving)return;
+   if(!s.stillValid()){releaseAfter(null,s);return;}
    if(!valid(s)){lose(s);return;}renewing=true;const sent=Date.now();s.lastAttempt=sent;
-   try{const ok=await rpc('game_session_renew_v45',{p_token:s.token});
+   try{const ok=await rpc('game_session_renew_v451',{p_token:s.token});
     if(held!==s||s.releasing||leaving)return;
     if(ok===false){lose(s,'A munkamenet már nem aktív. Nyisd meg újra a játékot.');return;}
     if(ok===true)s.deadline=sent+LEASE;
@@ -73,7 +75,7 @@
  setInterval(renew,HEARTBEAT);
  setInterval(()=>{if(held&&!held.releasing&&!valid(held))lose(held);},1000);
  // Retry a failed heartbeat before the local safety deadline, without declaring another-device conflict.
- setInterval(()=>{if(held&&!held.releasing&&Date.now()-held.lastAttempt>=HEARTBEAT&&held.deadline-Date.now()<25000)void renew();},3000);
+ setInterval(()=>{if(held&&!held.releasing&&Date.now()-held.lastAttempt>=HEARTBEAT&&held.deadline-Date.now()<15000)void renew();},3000);
  const wake=()=>{if(held&&!valid(held))lose(held);else void renew();};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
  window.addEventListener('focus',wake);
