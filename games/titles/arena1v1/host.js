@@ -54,7 +54,7 @@ function stopArena1v1(){
 }
 function initArena1v1(){
  stopArena1v1();const frame=document.createElement('iframe');frame.title=window.MandokiGameNames.name('arena1v1','1v1 Aréna');
- frame.allow="fullscreen 'none'";frame.src='/games/titles/arena1v1/index.html?v=50';
+ frame.allow="fullscreen 'none'";frame.src='/games/titles/arena1v1/index.html?v=51';
  arena1v1Frame=frame;document.getElementById('arena1v1-host').replaceChildren(frame);
 }
 function arena1v1New(){if(arena1v1Frame?.contentWindow?.arena1v1Home){arena1v1Frame.contentWindow.arena1v1Home();arena1v1Frame.contentWindow.focus();}else initArena1v1();}

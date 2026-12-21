@@ -23,10 +23,10 @@ const PROFILES={
 const GUNS=Object.keys(PROFILES);
 const ITEM_LABEL={medkit:'Gyógycsomag',shield:'Pajzsital'};
 const TIERS=[
- {name:'Kezdő',pace:4.15,delay:1.3,spread:1.35,range:18,damage:.49,build:.03},
- {name:'Átlagos',pace:5.0,delay:.91,spread:.88,range:23,damage:.63,build:.11},
- {name:'Erős',pace:5.9,delay:.65,spread:.56,range:29,damage:.76,build:.22},
- {name:'Elit',pace:6.7,delay:.48,spread:.36,range:35,damage:.88,build:.34}
+ {name:'Kezdő',pace:4.35,delay:1.10,spread:1.4,range:20,damage:.62,build:.05},
+ {name:'Átlagos',pace:5.35,delay:.76,spread:.96,range:25,damage:.76,build:.15},
+ {name:'Erős',pace:6.25,delay:.51,spread:.64,range:32,damage:.94,build:.28},
+ {name:'Elit',pace:7.15,delay:.36,spread:.42,range:38,damage:1.04,build:.40}
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const between=(a,b,t)=>a+(b-a)*t;
@@ -69,12 +69,14 @@ function emotePose(id,t){
  const pose={weight:clamp(fade,0,1),hip:[0,.926,0],body:[0,0,0],head:[0,0,0],hands:[[-.40,1.05,-.13],[.40,1.05,-.13]],feet:[[-.164,.105,-.04],[.164,.105,.04]],handRot:[[0,0,0],[0,0,0]],footRot:[[0,0,0],[0,0,0]],letter:false};
  const bounce=(rate,amount=.05)=>pose.hip[1]-=amount*(1+cos(rate))/2;
  switch(id){
- case 'lsign':
-  // Original L-shaped holographic sign + alternating sideways heel shuffle.
-  bounce(2.15,.095);pose.hip[0]=.065*sin(1.075);pose.body=[.025,.17*sin(1.075),.14*sin(1.075)];pose.head=[-.06,-.13*sin(1.075),-.10*sin(1.075)];
-  pose.hands=[[-.48,1.08,-.10],[.26,1.79,-.29]];pose.handRot[1]=[-.28,.15,-.22];pose.letter=true;
-  for(let i=0;i<2;i++){const side=i?1:-1,k=(1+sin(1.075,i*Math.PI))/2;pose.feet[i]=[side*(.18+.23*k),.105+.14*k*k,-.20*k];pose.footRot[i]=[-.22*k,side*.26,0];}
-  break;
+ case 'lsign':{
+  // Original asymmetric sidestep-hop: hand at forehead, opposite arm akimbo,
+  // both feet leave the ground briefly; no physical movement or hitbox change.
+  const beat=t*2.15,hop=Math.abs(Math.sin(Math.PI*beat)),side=Math.cos(Math.PI*beat);
+  pose.hip=[.24*side,.90+.18*hop,0];pose.body=[.025,.10*side,.15*side];pose.head=[-.04,-.08*side,-.11*side];
+  pose.hands=[[-.42+.18*side,1.07+.10*hop,-.06],[.20+.14*side,1.76+.15*hop,-.29]];pose.handRot[1]=[-.22,.13,-.30];pose.letter=true;
+  for(let i=0;i<2;i++){const k=i?1:-1,lift=Math.max(0,k*side);pose.feet[i]=[.24*side+k*(.16+.14*lift),.105+.14*hop+.14*lift,-.15*lift];pose.footRot[i]=[-.26*lift,k*.17,0];}
+  break;}
  case 'wave':
   pose.hands[1]=[.43+.09*sin(2.3),1.69+.06*cos(2.3),-.22];pose.handRot[1]=[-.2,0,.60*sin(2.3)];pose.body[2]=.04*sin(1);pose.head[2]=-.08;break;
  case 'robot':
@@ -99,6 +101,60 @@ function emotePose(id,t){
   pose.hands[1]=[.22,1.70,-.31];pose.handRot[1]=[-.07,0,-1.15];pose.hands[0]=[-.33,1.02,.04];pose.head=[-.04,0,0];pose.body=[-.03,0,0];break;
  }
  return pose;
+}
+
+/* V51: a triangle-interpolated heightfield, shared by mesh, collision and rays.
+   Villages and broad road junctions keep their original four-unit build grid. */
+const TERRAIN_STEP=4,TERRAIN_MIN=-176,TERRAIN_MAX=176,TERRAIN_N=(TERRAIN_MAX-TERRAIN_MIN)/TERRAIN_STEP+1;
+const FLAT_SITES=[[-105,-103,30,27],[105,-103,30,27],[105,103,30,27],[-105,103,30,27],[0,30,30,27],[-145,62,10,12],[145,-9,10,12]];
+const FLAT_ROADS=[[0,-82,268,8],[0,81,268,8],[-82,0,8,165],[82,0,8,165],[0,0,8,170],[0,0,170,7],[-105,-10,5,84],[107,6,5,82],[-39,111,85,5],[41,-115,88,5],[-144,26,4,50],[146,-46,4,52]];
+const HILLS=[[-43,-48,42,16],[46,-38,37,16],[-43,49,32,12],[47,44,32,12],[-128,-28,28,12],[128,37,32,12],[12,-132,34,12],[4,133,33,12],[-143,130,25,8],[143,-138,23,8]];
+const smooth01=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function rawTerrain(x,z){
+ let h=0;
+ for(const [a,b,r,high] of HILLS){const t=1-Math.max(0,Math.hypot(x-a,z-b)-7)/(r-7);if(t>0)h+=high*smooth01(t);}
+ // Low rolling detail around the big hills; base valleys remain level.
+ h+=1.3*(1-Math.min(1,h/8))*(.5+.5*Math.sin(x*.044+z*.035))*(.5+.5*Math.sin(z*.068-x*.026));
+ let mask=1;
+ for(const [a,b,w,d] of FLAT_SITES){
+  const outside=Math.max(Math.abs(x-a)-w,Math.abs(z-b)-d);mask=Math.min(mask,smooth01(outside/13));
+ }
+ for(const [a,b,w,d] of FLAT_ROADS){
+  const outside=Math.max(Math.abs(x-a)-w/2-2,Math.abs(z-b)-d/2-2);mask=Math.min(mask,smooth01(outside/15));
+ }
+ return Math.max(0,h*mask);
+}
+const TERRAIN_GRID=Float32Array.from({length:TERRAIN_N*TERRAIN_N},(_,i)=>rawTerrain(TERRAIN_MIN+(i%TERRAIN_N)*TERRAIN_STEP,TERRAIN_MIN+Math.floor(i/TERRAIN_N)*TERRAIN_STEP));
+function heightAt(x,z){
+ const gx=clamp((x-TERRAIN_MIN)/TERRAIN_STEP,0,TERRAIN_N-1.000001),gz=clamp((z-TERRAIN_MIN)/TERRAIN_STEP,0,TERRAIN_N-1.000001);
+ const i=Math.floor(gx),j=Math.floor(gz),u=gx-i,v=gz-j,k=j*TERRAIN_N+i;
+ const a=TERRAIN_GRID[k],b=TERRAIN_GRID[k+1],c=TERRAIN_GRID[k+TERRAIN_N],d=TERRAIN_GRID[k+TERRAIN_N+1];
+ // Same diagonal as the rendered triangles (upper-left to lower-right).
+ return u>=v?a+(b-a)*u+(d-b)*v:a+(d-c)*u+(c-a)*v;
+}
+const terrainBase=(x,z)=>Math.max(0,Math.floor((heightAt(x,z)+.48)/4)*4);
+const terrainAnchor=(type,x,y,z,rot)=>Math.abs(y-terrainBase(x,z))<.001;
+function fallDamage(distance,downSpeed){
+ if(distance<=4.6||downSpeed<11)return 0;
+ return clamp(Math.round((distance-4.6)*11),0,100);
+}
+function availableMaterial(inv,from=inv.material,keep=true){
+ const at=MATERIALS.indexOf(from);
+ for(let i=keep?0:1;i<(keep?3:4);i++){const k=MATERIALS[(Math.max(0,at)+i)%3];if((inv.mats[k]||0)>=COST)return k;}
+ return null;
+}
+const HEAL_RULES=Object.freeze({medkit:{duration:4.2,amount:50,key:'hp'},shield:{duration:2.35,amount:35,key:'shield'}});
+function healPose(heal,now){
+ if(!heal||!Object.hasOwn(HEAL_RULES,heal.id)||!Number.isFinite(heal.start))return null;
+ const t=now-heal.start,d=HEAL_RULES[heal.id].duration;
+ if(t<0||t>d+.05)return null;
+ const w=clamp(Math.min(t/.2,(d-t)/.18),0,1),p={weight:w,hip:[0,.926,0],body:[.05,0,0],head:[0,0,0],hands:[[-.28,1.34,-.32],[.27,1.35,-.32]],feet:[[-.164,.105,-.04],[.164,.105,.04]],handRot:[[0,0,0],[0,0,0]],footRot:[[0,0,0],[0,0,0]],letter:false,heal:heal.id};
+ if(heal.id==='shield'){
+  const raise=smooth01(t/.45);p.hands[1]=[.12,1.30+.32*raise,-.30];p.handRot[1]=[-.9*raise,0,-.17];p.head=[-.20*raise,0,0];p.hands[0]=[-.32,1.16,-.16];
+ }else{
+  const a=Math.sin(t*Math.PI*4);p.hands[0]=[-.15,1.26,-.36];p.hands[1]=[-.20+.12*a,1.25+.06*Math.cos(t*Math.PI*4),-.34];p.handRot[1]=[.1,0,.4*a];p.head=[.17,0,.07];
+ }
+ return p;
 }
 
 function recoil(player,engine,tool,aim,rng=Math.random){
@@ -373,11 +429,64 @@ function install(A){
    }
    return this.materialPool.get(key);
   }
+  groundHeight(x,z){return heightAt(x,z);}
+  groundPatch(w,h,kind,x,z,y=0,repeat=8,tint=0xffffff,base=false){
+   const x0=x-w/2,z0=z-h/2,x1=x+w/2,z1=z+h/2;
+   const cuts=(lo,hi)=>{const a=[lo];for(let q=TERRAIN_MIN+Math.ceil((lo-TERRAIN_MIN)/TERRAIN_STEP)*TERRAIN_STEP;q<hi;q+=TERRAIN_STEP)if(q>lo+.00001)a.push(q);a.push(hi);return a;};
+   const xs=cuts(x0,x1),zs=cuts(z0,z1),positions=[],uv=[],colors=[];
+   const vertex=(px,pz)=>{
+    const g=heightAt(px,pz);positions.push(px,g+y,pz);uv.push((px-x0)/repeat,(pz-z0)/repeat);
+    if(base){const slope=Math.hypot(heightAt(px+1,pz)-heightAt(px-1,pz),heightAt(px,pz+1)-heightAt(px,pz-1))*.5;
+     const shade=clamp(.93+g*.004-slope*.18,.73,1.06);colors.push(shade,shade,shade*.97);}
+   };
+   for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){
+    const a=xs[i],b=xs[i+1],c=zs[j],d=zs[j+1];
+    vertex(a,c);vertex(b,d);vertex(b,c);vertex(a,c);vertex(a,d);vertex(b,d);
+   }
+   const geometry=new Geometry;geometry.setAttribute('position',new Attribute(positions,3));geometry.setAttribute('uv',new Attribute(uv,2));geometry.computeVertexNormals();
+   if(base)geometry.setAttribute('color',new Attribute(colors,3));
+   const mat=base?new Lambert({map:this.texture(kind,1,1),color:0xffffff,vertexColors:true,side:DoubleSide}):this.textured(kind,1,1,tint);
+   if(base)this.materialPool.set('terrain-main',mat);
+   const mesh=new Mesh(geometry,mat);mesh.userData.terrain=base;this.group.add(mesh);this.geometryPool.set('ground-patch:'+this.geometryPool.size,geometry);if(base)this.terrainMesh=mesh;return mesh;
+  }
   surface(w,h,kind,x,z,y=.015,repeat=8,tint=0xffffff){
-   // Snap repeat count for reusing a bounded set of texture variants.
-   const rx=Math.max(.5,Math.round(w/repeat*2)/2),ry=Math.max(.5,Math.round(h/repeat*2)/2);
-   const p=new Mesh(this.geometry('plane',w,h),this.textured(kind,rx,ry,tint));
-   p.position.set(x,y,z);p.rotation.x=-Math.PI/2;this.group.add(p);return p;
+   return this.groundPatch(w,h,kind,x,z,y+(y>0?.055:0),repeat,tint);
+  }
+  terrainRay(origin,dir,far){
+   if(!Number.isFinite(far)||far<=0)return null;
+   // Early rejection above the highest sampled terrain, including shallow horizontal rays.
+   const gap=t=>origin.y+dir.y*t-heightAt(origin.x+dir.x*t,origin.z+dir.z*t);
+   if(origin.y>20&&origin.y+dir.y*far>20)return null;
+   let prev=0,last=gap(0);if(last<-.015)return {ground:true,distance:0,point:origin.clone()};
+   const step=1.5;
+   for(let t=Math.min(step,far);;t=Math.min(t+step,far)){
+    const g=gap(t);
+    if(g<=0&&last>0){let a=prev,b=t;for(let i=0;i<9;i++){const m=(a+b)/2;if(gap(m)>0)a=m;else b=m;}return {ground:true,distance:b,point:origin.clone().addScaledVector(dir,b)};}
+    if(t>=far)break;prev=t;last=g;
+   }
+   return null;
+  }
+  cameraRay(origin,dir,far,ignore=null){
+   const hit=this.e.world.ray(origin,dir,far,ignore),ground=this.terrainRay(origin,dir,hit?.distance??far);
+   return ground||hit;
+  }
+  afterMove(f,prior){
+   if(this.isAirborne(f)){f.fallPeak=null;f.fallSpeed=0;return;}
+   if(!f.grounded){
+    f.fallPeak=Math.max(f.fallPeak??prior.y,prior.y,f.pos.y);
+    f.fallSpeed=Math.max(f.fallSpeed||0,-prior.vy,-f.vel.y);return;
+   }
+   if(!prior.grounded||f.fallPeak!=null){
+    const distance=Math.max(0,(f.fallPeak??prior.y)-f.pos.y);
+    const damage=fallDamage(distance,Math.max(f.fallSpeed||0,-prior.vy));
+    if(damage>0){
+     f.hp=Math.max(0,f.hp-damage);
+     if(f===this.e.player){this.cancelHeal();this.e.hud.hurt();this.e.sound.play('hurt');}
+     else{const b=this.bots.find(b=>b.f===f);if(b)this.cancelBotHeal(b);}
+     if(f.hp<=0)this.eliminate(f,null);
+    }
+   }
+   f.fallPeak=null;f.fallSpeed=0;
   }
   buildSurface(kind,type='wall'){
    return this.textured(kind,.25,.25);
@@ -385,7 +494,7 @@ function install(A){
   stripe(w,h,color,x,z,y){
    if(!this.stripes.has(color))this.stripes.set(color,[]);
    const a=this.stripes.get(color),l=x-w/2,r=x+w/2,t=z-h/2,b=z+h/2;
-   a.push(l,y,t,l,y,b,r,y,b,l,y,t,r,y,b,r,y,t);
+   const q=y+.075;a.push(l,heightAt(l,t)+q,t,l,heightAt(l,b)+q,b,r,heightAt(r,b)+q,b,l,heightAt(l,t)+q,t,r,heightAt(r,b)+q,b,r,heightAt(r,t)+q,t);
   }
   batchStripes(){
    for(const [color,vertices] of this.stripes){
@@ -430,7 +539,7 @@ function install(A){
     this.prop(variant==='yard'?'metal':variant==='farm'?'wood':'brick',px,pz,variant==='yard'?'barrel':variant==='farm'?'crate':'planter');
    }
    // A compact sign marks the site in the world itself.
-   const g=new Group;g.position.set(x,z===0?.1:0,z+21);this.group.add(g);
+   const g=new Group;g.position.set(x,heightAt(x,z+21),z+21);this.group.add(g);
    this.mesh('box',[.13,2.65,.13],0x6a5942,-1.7,1.3,0,g);
    this.mesh('box',[.13,2.65,.13],0x6a5942,1.7,1.3,0,g);
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
@@ -440,7 +549,7 @@ function install(A){
    const sign=new Mesh(this.geometry('plane',3.65,.82),mat);sign.position.y=2.3;g.add(sign);
   }
   hiddenSign(x,z){
-   const g=new Group;g.position.set(x,0,z);g.rotation.y=.72;this.group.add(g);
+   const g=new Group;g.position.set(x,heightAt(x,z),z);g.rotation.y=.72;this.group.add(g);
    for(const dx of [-1.25,1.25])this.mesh('box',[.15,1.9,.15],0x72583e,dx,.95,0,g);
    const board=this.mesh('box',[3.05,.68,.12],0xa87e49,0,1.78,0,g);board.material=this.textured('wood',.5,.5);
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
@@ -454,7 +563,7 @@ function install(A){
    for(const [dx,dz] of [[-5,-2],[5,-3],[-3,5],[6,4]])if(!this.blocked(x+dx,z+dz,1))this.prop('wood',x+dx,z+dz,'pine');
   }
   landscape(){
-   this.surface(HALF*2+16,HALF*2+16,'grass',0,0,0,7);
+   this.groundPatch(TERRAIN_MAX-TERRAIN_MIN,TERRAIN_MAX-TERRAIN_MIN,'grass',0,0,0,7,0xffffff,true);
    // Ground-only biomes retain the building grid's level terrain.
    for(const [x,z,w,h,k] of [[-98,-78,83,56,'grass'],[91,-91,75,54,'dirt'],[90,87,68,75,'field'],[-96,91,62,54,'grass'],[0,14,55,47,'grass'],[0,-110,51,30,'dirt']]){
     this.surface(w,h,k,x,z,.004,7,k==='grass'?0xc9dcb6:0xffffff);
@@ -495,7 +604,7 @@ function install(A){
   }
   init(){
    const e=this.e;
-   e.classicScenery.forEach(o=>o.visible=false);e.scene.fog.near=70;e.scene.fog.far=290;e.world.brActive=true;
+   e.classicScenery.forEach(o=>o.visible=false);e.scene.fog.near=70;e.scene.fog.far=290;e.world.brActive=true;e.world.terrainHeight=heightAt;e.world.terrainBase=terrainBase;e.world.terrainAnchor=terrainAnchor;
    e.renderer.shadowMap.enabled=false;e.fx.clear(false);e.bot.avatar.root.visible=e.bot.shadow.visible=false;
    this.landscape();this.batchStripes();
    this.basePieces=e.world.count;
@@ -520,7 +629,7 @@ function install(A){
     for(const dist of [5,4,6,7,8]){
      for(const angle of offsets){
       const cx=spawn.x-Math.sin(a+angle)*dist,cz=spawn.z-Math.cos(a+angle)*dist;
-      if(this.blocked(cx,cz,1.0)||this.chests.some(c=>Math.hypot(c.x-cx,c.z-cz)<2)||!this.lootReachable(new V(spawn.x,0,spawn.z),{x:cx,z:cz}))continue;
+      if(this.blocked(cx,cz,1.0)||this.chests.some(c=>Math.hypot(c.x-cx,c.z-cz)<2)||!this.lootReachable(new V(spawn.x,heightAt(spawn.x,spawn.z),spawn.z),{x:cx,z:cz}))continue;
       starter=this.chest(cx,cz);if(starter)break;
      }
      if(starter)break;
@@ -535,13 +644,13 @@ function install(A){
     if(!this.blocked(x,z,2))this.chest(x,z);
    }
    const player=e.player,p=spawns[0];resetFighter(player,false);
-   player.pos.set(p.x,0,p.z);player.yaw=p.chest?Math.atan2(p.x-p.chest.x,p.z-p.chest.z):Math.atan2(p.x,p.z);player.pitch=-.042;player.shield=0;
+   player.pos.set(p.x,heightAt(p.x,p.z),p.z);player.yaw=p.chest?Math.atan2(p.x-p.chest.x,p.z-p.chest.z):Math.atan2(p.x,p.z);player.pitch=-.042;player.shield=0;
    e.ammo={};e.tool='pickaxe';e.countdown=2;e.clock=0;
-   const skills=[...Array(7).fill(0),...Array(9).fill(1),...Array(9).fill(2),...Array(4).fill(3)];
+   const skills=[...Array(5).fill(0),...Array(8).fill(1),...Array(10).fill(2),...Array(6).fill(3)];
    for(let i=skills.length-1;i>0;i--){const j=Math.floor(this.rand()*(i+1));[skills[i],skills[j]]=[skills[j],skills[i]];}
    for(let i=0;i<BOT_COUNT;i++){
-    const f=makeFighter(e.scene,'red'),p=spawns[i+1];resetFighter(f,true);f.pos.set(p.x,0,p.z);f.shield=0;
-    this.bots.push({f,id:i+1,tier:skills[i],gun:null,ammo:0,mat:0,think:this.rand()*.23,goal:p.chest,target:null,cd:.5+this.rand(),side:this.rand()<.5?-1:1,stuck:0,dead:false,builds:0,buildCd:0,fire:0,navAt:0,waypoint:null,lastLootAt:-100,strafeAt:0,intent:'loot'});
+    const f=makeFighter(e.scene,'red'),p=spawns[i+1];resetFighter(f,true);f.pos.set(p.x,heightAt(p.x,p.z),p.z);f.shield=0;
+    this.bots.push({f,id:i+1,tier:skills[i],gun:null,ammo:0,mat:0,think:this.rand()*.23,goal:p.chest,target:null,cd:.5+this.rand(),side:this.rand()<.5?-1:1,stuck:0,dead:false,builds:0,buildCd:0,fire:0,navAt:0,waypoint:null,lastLootAt:-100,strafeAt:0,intent:'loot',supplies:{medkit:0,shield:0}});
    }
    // Zone has an actual visible vertical perimeter, as well as the minimap.
    const vertices=[];
@@ -648,20 +757,20 @@ function install(A){
     if(this.e.clock>=this.flight.duration)this.jumpAir(f);
     return;
    }
-   if(a.state==='fall'&&f.pos.y<=22)this.deployGlider(f);
+   const ground=heightAt(f.pos.x,f.pos.z);if(a.state==='fall'&&f.pos.y-ground<=22)this.deployGlider(f);
    const speed=a.state==='glide'?12.6:11.2;
    const mag=Math.hypot(vx,vz);if(mag>1){vx/=mag;vz/=mag;}
    const mix=Math.min(1,dt*6.5);
    f.vel.x+=(vx*speed-f.vel.x)*mix;f.vel.z+=(vz*speed-f.vel.z)*mix;
    f.vel.y=a.state==='glide'?-4.8:Math.max(-27,f.vel.y-dt*23);
    f.pos.x=clamp(f.pos.x+f.vel.x*dt,-HALF+1,HALF-1);f.pos.z=clamp(f.pos.z+f.vel.z*dt,-HALF+1,HALF-1);
-   const y=f.pos.y+f.vel.y*dt;let surface=0;
-   if(y<=14){
-    const from=new V(f.pos.x,Math.max(f.pos.y+.05,14),f.pos.z),hit=this.e.world.ray(from,new V(0,-1,0),from.y+.05);
-    if(hit?.piece&&hit.point.y<=f.pos.y+.08&&hit.point.y>=0)surface=hit.point.y;
+   const y=f.pos.y+f.vel.y*dt;let surface=heightAt(f.pos.x,f.pos.z);
+   if(y<=surface+12){
+    const from=new V(f.pos.x,Math.max(f.pos.y+.05,surface+12),f.pos.z),hit=this.e.world.ray(from,new V(0,-1,0),from.y+.05);
+    if(hit?.piece&&hit.point.y<=f.pos.y+.08&&hit.point.y>=surface)surface=hit.point.y;
    }
    if(y<=surface){
-    f.pos.y=surface;f.vel.set(0,0,0);f.grounded=true;a.state='ground';
+    f.pos.y=surface;f.vel.set(0,0,0);f.grounded=true;a.state='ground';f.fallPeak=null;f.fallSpeed=0;
     this.collideProps(f,f.pos.x,f.pos.z);
     const g=this.gliders.get(f);if(g)g.visible=false;
     if(f===this.e.player)this.notice('Földet értél · '+A.key('door')+': láda / felvétel',true);
@@ -676,12 +785,12 @@ function install(A){
    e.anchor.copy(f.pos);e.anchor.y+=bus?-.65:2.1;
    let distance=bus?13:7.6;
    c.position.copy(e.anchor).addScaledVector(e.dir,-distance);
-   c.position.y=Math.max(.4,c.position.y);
+   c.position.y=Math.max(heightAt(c.position.x,c.position.z)+.4,c.position.y);
    // Near landing, favour a clear higher side of a roof rather than placing
    // the camera inside a wall or the canopy.
-   if(!bus&&f.pos.y<15){
+   if(!bus&&f.pos.y-heightAt(f.pos.x,f.pos.z)<15){
     const dir=c.position.clone().sub(e.anchor),len=dir.length();
-    const hit=this.e.world.ray(e.anchor,dir.normalize(),len);
+    const hit=this.cameraRay(e.anchor,dir.normalize(),len);
     if(hit){c.position.copy(e.anchor).add(new V(Math.sin(f.yaw)*6.7,4.1,Math.cos(f.yaw)*6.7));}
    }
    c.lookAt(e.anchor);c.getWorldDirection(e.dir);
@@ -700,7 +809,7 @@ function install(A){
    const f=b.f;
    if(f.brAir.state==='bus'&&this.e.clock>=b.jumpAt)this.jumpAir(f);
    const dx=b.landAt.x-f.pos.x,dz=b.landAt.z-f.pos.z,dist=Math.hypot(dx,dz),d=Math.max(1,dist);
-   if(f.brAir.state==='fall'&&dist>44&&f.pos.y<37)this.deployGlider(f);
+   if(f.brAir.state==='fall'&&dist>44&&f.pos.y-heightAt(f.pos.x,f.pos.z)<37)this.deployGlider(f);
    if(f.brAir.state!=='bus')f.yaw=Math.atan2(-dx,-dz);
    this.airMove(f,dt,dist<1.6?0:dx/d,dist<1.6?0:dz/d);
    if(!this.isAirborne(f)){b.think=0;b.goal=null;b.waypoint=null;}
@@ -744,7 +853,7 @@ function install(A){
    this.chest(x,z+7);
   }
   prop(kind,x,z,variant=null){
-   const g=new Group;g.position.set(x,0,z);this.group.add(g);
+   const g=new Group;const gy=heightAt(x,z);g.position.set(x,gy,z);this.group.add(g);
    let rx,rz,h,hp;
    const mesh=(type,dim,texture,x0,y,z0,scale=1,tint=0xffffff)=>{
     const m=new Mesh(this.geometry(type,...dim),this.textured(texture,scale,scale,tint));m.position.set(x0,y,z0);g.add(m);return m;
@@ -784,19 +893,19 @@ function install(A){
     for(const i of [-1,1])this.mesh('box',[.10,1.85,1.89],0x52646a,i*1.52,.93,0,g);
     this.mesh('box',[.08,.44,.28],0x344953,1.65,.95,0,g);
    }
-   const box=new Box3(new V(x-rx,0,z-rz),new V(x+rx,h,z+rz));
-   this.props.push({x,z,rx,rz,h,hp,kind,g,box,dead:false,variant});
+   const box=new Box3(new V(x-rx,gy,z-rz),new V(x+rx,gy+h,z+rz));
+   this.props.push({x,z,rx,rz,h:gy+h,gy,hp,kind,g,box,dead:false,variant});
   }
   chest(x,z){
    if(this.chests.some(c=>Math.hypot(c.x-x,c.z-z)<2))return;
-   const g=new Group;g.position.set(x,.04,z);this.group.add(g);
+   const g=new Group;g.position.set(x,heightAt(x,z)+.04,z);this.group.add(g);
    this.mesh('box',[1.25,.56,.78],0x9b692a,0,.28,0,g);
    const lid=this.mesh('box',[1.31,.24,.85],0xf1ba4b,0,.67,0,g);
    for(const dx of [-.42,.42])this.mesh('box',[.1,.71,.83],0x59462d,dx,.36,0,g);
    this.mesh('box',[.2,.22,.11],0xffe6a1,0,.45,.44,g,true);
    const glow=this.mesh('box',[.31,.12,.31],0xffe190,0,.98,0,g,true);glow.rotation.y=Math.PI/4;
    const id=pick(GUNS,this.rand),p=PROFILES[id];
-   const c={x,z,g,lid,glow,opened:false,item:{id,rarity:rarity(this.rand),reserve:p.reserve,loaded:p.capacity},supply:this.rand()<.53?(this.rand()<.5?'shield':'medkit'):null};this.chests.push(c);return c;
+   const c={x,z,g,lid,glow,opened:false,item:{id,rarity:rarity(this.rand),reserve:p.reserve,loaded:p.capacity},supply:this.rand()<.72?(this.rand()<.5?'shield':'medkit'):null};this.chests.push(c);return c;
   }
   openChest(c,bot=null){
    if(!c||c.opened)return false;
@@ -806,7 +915,7 @@ function install(A){
     // Keep a useful existing weapon instead of blindly exchanging it.
     if(!bot.gun||bot.ammo<=0||c.item.rarity>bot.gun.rarity){bot.gun={...c.item};bot.ammo=ammo;}
     else if(bot.gun.id===c.item.id)bot.ammo=Math.min(160,bot.ammo+ammo);
-    bot.mat+=25;bot.f.shield=Math.min(70,bot.f.shield+(c.supply==='shield'?55:35));if(c.supply==='medkit')bot.f.hp=Math.min(100,bot.f.hp+30);
+    bot.mat+=30;if(c.supply)bot.supplies[c.supply]=Math.min(3,bot.supplies[c.supply]+1);
    }
    else{
     this.drop(c.item,c.x+1.15,c.z);
@@ -872,7 +981,7 @@ function install(A){
   }
   drop(item,x,z){
    if(!item||this.drops.length>=80)return;
-   x=clamp(x,-HALF+1,HALF-1);z=clamp(z,-HALF+1,HALF-1);const g=new Group;g.position.set(x,.1,z);this.group.add(g);
+   x=clamp(x,-HALF+1,HALF-1);z=clamp(z,-HALF+1,HALF-1);const g=new Group;g.position.set(x,heightAt(x,z)+.1,z);this.group.add(g);
    const col=parseInt(COLORS[item.rarity??1].slice(1),16);
    const gun=!!PROFILES[item.id];
    this.mesh('box',[gun?1.85:.82,.035,gun?.66:.74],col,0,.032,0,g,true,{transparent:true,opacity:.76});
@@ -894,13 +1003,13 @@ function install(A){
    this.e.sound.play('select');this.notice((PROFILES[d.item.id]?.label||ITEM_LABEL[d.item.id])+' felvéve',true);return true;
   }
   lootReachable(p,a){
-   const dir=new V(a.x-p.x,.6-(p.y+1),a.z-p.z),len=dir.length();
-   return !this.e.world.ray(new V(p.x,p.y+1,p.z),dir.normalize(),Math.max(0,len-.22));
+   const dir=new V(a.x-p.x,heightAt(a.x,a.z)+.65-(p.y+1),a.z-p.z),len=dir.length();
+   return !this.cameraRay(new V(p.x,p.y+1,p.z),dir.normalize(),Math.max(0,len-.22));
   }
   near(p=this.e.player.pos){
    let best=null,dist=3.15;
-   for(const d of this.drops){const n=Math.hypot(p.x-d.x,p.z-d.z);if(n<dist&&p.y<2.8){best={d};dist=n;}}
-   for(const c of this.chests){if(c.opened)continue;const n=Math.hypot(p.x-c.x,p.z-c.z);if(n<dist&&p.y<2.8){best={c};dist=n;}}
+   for(const d of this.drops){const n=Math.hypot(p.x-d.x,p.z-d.z);if(n<dist&&Math.abs(p.y-heightAt(d.x,d.z))<2.8){best={d};dist=n;}}
+   for(const c of this.chests){if(c.opened)continue;const n=Math.hypot(p.x-c.x,p.z-c.z);if(n<dist&&Math.abs(p.y-heightAt(c.x,c.z))<2.8){best={c};dist=n;}}
    // Opening and picking up is blocked by a solid building wall.
    if(best&&!this.lootReachable(p,best.c||best.d))return null;
    return best;
@@ -926,47 +1035,67 @@ function install(A){
    this.inventory.selected=index;this.selectTool(slot.id);return true;
   }
   selectTool(id){
-   const e=this.e;if(e.world.editing)e.world.endEdit('cancel');e.world.preview(null);
+   const e=this.e;if(e.tool!==id)this.cancelHeal();if(e.world.editing)e.world.endEdit('cancel');e.world.preview(null);
    if(e.tool!==id){e.pendingBuild=null;e.swing=e.reload=e.rotation=e.player.fire=0;e.tool=id;e.sound.play('select');}
-   e.buildDelay=0;
+   e.buildDelay=0;if(this.isBuilding())this.ensureMaterial();
   }
   selectPickaxe(){this.inventory.selected=-1;this.selectTool('pickaxe');}
   isBuilding(){return ['wall','floor','ramp','roof'].includes(this.e.tool)&&!this.e.world.editing&&!this.isAirborne(this.e.player)&&!this.dead;}
   setMaterial(k){if(!this.isBuilding()||!MATERIALS.includes(k))return false;this.inventory.material=k;this.e.sound.play('select');this.uiAt=-1;return true;}
-  cycleMaterial(){const inv=this.inventory;return this.setMaterial(MATERIALS[(MATERIALS.indexOf(inv.material)+1)%MATERIALS.length]);}
+  cycleMaterial(){const inv=this.inventory;return this.setMaterial(availableMaterial(inv,inv.material,false)||MATERIALS[(MATERIALS.indexOf(inv.material)+1)%MATERIALS.length]);}
+  ensureMaterial(){const inv=this.inventory,k=availableMaterial(inv);if(k&&k!==inv.material){inv.material=k;this.uiAt=-1;}return k;}
   slotForGun(id){return this.inventory.slots.find(v=>v?.id===id);}
   finishReload(id){return reload(this.inventory,id,this.e.ammo);}
   damageMultiplier(id){const slot=this.slotForGun(id);return slot?MULT[slot.rarity]:1;}
   place(world){
-   const inv=this.inventory,k=inv.material;
-   if(inv.mats[k]<COST){this.notice('Kevés '+MATERIAL_LABEL[k].toLowerCase()+' · csákányozz nyersanyagot!');return false;}
+   const inv=this.inventory,k=this.ensureMaterial();
+   if(!k){this.notice('Kevés nyersanyag.');return false;}
    if(world.count>this.basePieces+330){this.notice('Elérted az építési korlátot.');return false;}
    const p=world.place();if(!p)return false;pay(inv,k);
-   this.tintBuild(p,k);return p;
+   this.tintBuild(p,k);this.ensureMaterial();return p;
   }
   tintBuild(p,k){
    p.brResource=null;p.brBuilt=k;
    p.hp=p.maxHp=Math.round(p.maxHp*({wood:.86,brick:1.18,metal:1.5}[k]));
    p.mesh.material=this.buildSurface(k,p.type);
   }
+  cancelHeal(){
+   if(!this.healing)return;
+   this.healing=null;this.e.player.heal=null;this.uiAt=-1;
+  }
   useItem(dt){
-   const e=this.e,slot=this.inventory.slots[this.inventory.selected];
-   e.cooldown=Math.max(0,e.cooldown-dt);if(!slot||!ITEM_LABEL[slot.id])return;
-   if(e.trigger&&e.cooldown===0){
-    const p=e.player,key=slot.id==='medkit'?'hp':'shield';
-    if(p[key]>=100){this.notice(key==='hp'?'Az életerőd tele van.':'A pajzsod tele van.');}
-    else if(slot.count>0){
-     p[key]=Math.min(100,p[key]+(key==='hp'?50:35));slot.count--;e.cooldown=.7;e.sound.play('select');
-     this.notice(key==='hp'?'Gyógyulás +50':'Pajzs +35',true);
-     if(slot.count<=0){this.inventory.slots[this.inventory.selected]=null;this.selectPickaxe();}
+   const e=this.e,p=e.player,inv=this.inventory,slot=inv.slots[inv.selected],rule=slot&&HEAL_RULES[slot.id];
+   e.cooldown=Math.max(0,e.cooldown-dt);
+   if(!rule||!p.grounded||p.hp<=0||this.dead||this.isAirborne(p)||e.pressed.has('sprint')||e.pressed.has('jump')){this.cancelHeal();e.trigger=false;return;}
+   if(this.healing&&this.healing.slot!==slot)this.cancelHeal();
+   if(this.healing){
+    if(e.time-this.healing.start>=rule.duration){
+     if(p[rule.key]<100&&slot.count>0){p[rule.key]=Math.min(100,p[rule.key]+rule.amount);slot.count--;e.sound.play('select');}
+     this.cancelHeal();e.cooldown=.35;
+     if(slot.count<=0){inv.slots[inv.selected]=null;this.selectPickaxe();}
     }
+   }else if(e.trigger&&e.cooldown===0&&p[rule.key]<100&&slot.count>0){
+    this.healing={slot,id:slot.id,start:e.time};p.heal={id:slot.id,start:e.time};e.sound.play('select');this.uiAt=-1;
    }
    e.trigger=false;
   }
+  cancelBotHeal(b){if(b.heal){b.heal=null;b.f.heal=null;}}
+  botHeal(b,dt){
+   const f=b.f,e=this.e;
+   if(b.heal){
+    const rule=HEAL_RULES[b.heal.id];
+    if(!f.grounded||b.target||b.intent==='rotate'||b.threat&&e.clock-b.threat.at<1.6){this.cancelBotHeal(b);return false;}
+    if(e.time-b.heal.start>=rule.duration){if(b.supplies[b.heal.id]>0){b.supplies[b.heal.id]--;f[rule.key]=Math.min(100,f[rule.key]+rule.amount);}this.cancelBotHeal(b);return false;}
+    return true;
+   }
+   if(b.target||b.intent==='rotate'||!f.grounded||b.threat&&e.clock-b.threat.at<2.2)return false;
+   const id=f.hp<=72&&b.supplies.medkit>0?'medkit':f.shield<=65&&b.supplies.shield>0?'shield':null;
+   if(!id)return false;b.heal={id,start:e.time};f.heal={...b.heal};return true;
+  }
   notice(){/* Match state, health, ammo and interaction prompts already live in the HUD. */}
-  trace(origin,dir,far,shooter=this.e.player,ignoreFighters=false){
+  trace(origin,dir,far,shooter=this.e.player,ignoreFighters=false,ignoreTerrain=false){
    let hit=this.e.world.ray(origin,dir,far),best=hit?.distance??far;
-   if(dir.y<-1e-5){const dist=-origin.y/dir.y;if(dist>=0&&dist<best){best=dist;hit={ground:true,distance:dist,point:origin.clone().addScaledVector(dir,dist)};}}
+   const ground=ignoreTerrain?null:this.terrainRay(origin,dir,best);if(ground){best=ground.distance;hit=ground;}
    this.ray.set(origin,dir);
    for(const p of this.props){
     if(p.dead||Math.abs(p.x-origin.x)>best+2||Math.abs(p.z-origin.z)>best+2)continue;
@@ -995,41 +1124,44 @@ function install(A){
    }else if(hit.fighter){
     const f=hit.fighter;if(f.hp<=0||this.isAirborne(f))return;
     damageFighter(f,amount,e.sound);e.fx.impact(hit.point,attacker===e.player?'red':'blue');
-    if(f===e.player){e.hud.hurt();e.sound.play('hurt');}
+    if(f===e.player){this.cancelHeal();e.hud.hurt();e.sound.play('hurt');}else{const b=this.bots.find(v=>v.f===f);if(b)this.cancelBotHeal(b);}
     if(f.hp<=0)this.eliminate(f,attacker);else if(f!==e.player&&attacker&&attacker!==f)this.threatened(f,attacker);
    }else if(hit.ground)e.fx.impact(hit.point,'ground');
   }
   collideProps(f,oldX,oldZ){
    for(const p of this.props){
-    if(p.dead||f.pos.y>p.h||Math.abs(f.pos.x-p.x)>=p.rx+.36||Math.abs(f.pos.z-p.z)>=p.rz+.36)continue;
+    if(p.dead||f.pos.y>p.h||f.pos.y+1.6<p.gy||Math.abs(f.pos.x-p.x)>=p.rx+.36||Math.abs(f.pos.z-p.z)>=p.rz+.36)continue;
     const ox=Math.abs(oldX-p.x)>=p.rx+.36,oz=Math.abs(oldZ-p.z)>=p.rz+.36;
     if(ox){f.pos.x=oldX;f.vel.x=0;}else if(oz){f.pos.z=oldZ;f.vel.z=0;}else{
      const dx=p.rx+.37-Math.abs(f.pos.x-p.x),dz=p.rz+.37-Math.abs(f.pos.z-p.z);
      if(dx<dz){f.pos.x=p.x+(f.pos.x>=p.x?1:-1)*(p.rx+.37);f.vel.x=0;}else{f.pos.z=p.z+(f.pos.z>=p.z?1:-1)*(p.rz+.37);f.vel.z=0;}
     }
    }
+   if(f.pos.y<heightAt(f.pos.x,f.pos.z)){f.pos.y=heightAt(f.pos.x,f.pos.z);f.vel.y=0;f.grounded=true;}
   }
   eliminate(f,attacker){
    if(this.isAirborne(f))return;
-   if(f===this.e.player){if(this.dead)return;this.dead=true;this.rank=this.aliveBots()+1;this.e.over=true;return;}
+   if(f===this.e.player){if(this.dead)return;this.cancelHeal();this.dead=true;this.rank=this.aliveBots()+1;this.e.over=true;return;}
    const b=this.bots.find(b=>b.f===f);if(!b||b.dead)return;
-   b.dead=true;f.avatar.root.visible=f.shadow.visible=false;
+   this.cancelBotHeal(b);b.dead=true;f.avatar.root.visible=f.shadow.visible=false;
    if(b.gun){const p=PROFILES[b.gun.id];this.drop({...b.gun,reserve:Math.max(0,Math.min(p.reserve*2,b.ammo-p.capacity)),loaded:Math.min(p.capacity,b.ammo)},f.pos.x,f.pos.z);}
    if(attacker===this.e.player){this.kills++;grant(this.inventory,'wood',Math.min(30,b.mat));this.notice('Kiesett egy ellenfél · +'+this.kills+' kiütés',true);}
   }
   aliveBots(){return this.bots.filter(b=>!b.dead).length;}
   alive(){return this.aliveBots()+(this.dead?0:1);}
   zoneDamage(f,dt){
-   if(this.isAirborne(f))return;const z=this.zone;if(Math.hypot(f.pos.x-z.x,f.pos.z-z.z)>z.r){f.hp=Math.max(0,f.hp-z.dps*dt);if(f.hp<=0)this.eliminate(f,null);}
+   if(this.isAirborne(f))return;const z=this.zone;if(Math.hypot(f.pos.x-z.x,f.pos.z-z.z)>z.r){f.hp=Math.max(0,f.hp-z.dps*dt);if(f===this.e.player)this.cancelHeal();if(f.hp<=0)this.eliminate(f,null);}
   }
   // Check paths against real build geometry and harvestable obstacles, not
   // against the decorative map. A bot probes alternate directions only when
   // its movement is obstructed; neither reaction nor accuracy is increased.
   pathClear(f,x,z,max=7){
    const dx=x-f.pos.x,dz=z-f.pos.z,len=Math.hypot(dx,dz);if(len<.1)return 0;
-   const d=Math.min(max,len),dir=new V(dx/len,0,dz/len),origin=new V(f.pos.x,f.pos.y+.8,f.pos.z);
-   const main=this.trace(origin,dir,d,f,true);
-   return main.distance;
+   const d=Math.min(max,len),origin=new V(f.pos.x,f.pos.y+.8,f.pos.z),tx=dx/len*d,tz=dz/len*d;
+   const dy=f.pos.y>heightAt(f.pos.x,f.pos.z)+1.6?0:heightAt(f.pos.x+tx,f.pos.z+tz)+.8-origin.y;
+   const dir=new V(tx,dy,tz),rayLen=dir.length();
+   const main=this.trace(origin,dir.normalize(),rayLen,f,true,true);
+   return main.distance/rayLen*d;
   }
   steer(b,gx,gz,vx,vz){
    const f=b.f,e=this.e;
@@ -1068,6 +1200,25 @@ function install(A){
     b.intent='rotate';return;
    }
    if(b.coverUntil>e.clock&&b.coverPos){b.goal=b.coverPos;b.intent='cover';return;}
+   if(b.gun&&b.ammo>0&&e.clock>=17){
+    let dist=TIERS[b.tier].range*1.55;
+    for(const enemy of [e.player,...this.bots.filter(v=>!v.dead&&v!==b).map(v=>v.f)]){
+     if(enemy.hp<=0||this.isAirborne(enemy))continue;
+     const raw=f.pos.distanceTo(enemy.pos),recent=enemy===b.threat?.source&&e.clock-b.threat.at<5,distance=raw*(recent?.53:1);
+     if(raw>TIERS[b.tier].range*(enemy===e.player?1.55:1.10))continue;
+     if(enemy!==e.player&&!recent&&e.clock<28)continue;
+     if(distance>=dist)continue;
+     const attackers=this.bots.filter(v=>v!==b&&!v.dead&&v.target===enemy).length;
+     if(!recent&&attackers>=(enemy===e.player?3:1))continue;
+     const from=f.pos.clone().add(new V(0,1.4,0)),to=enemy.pos.clone().add(new V(0,1.1,0)),dir=to.sub(from),len=dir.length();
+     const ray=this.trace(from,dir.normalize(),len,f,true);
+     if(ray.distance<len-.4)continue;
+     b.target=enemy;dist=distance;
+    }
+    if(b.target){
+     b.lastSeen={x:b.target.pos.x,z:b.target.pos.z,at:e.clock};b.goal=b.target.pos;b.intent='fight';return;
+    }
+   }
    const needLoot=!b.gun||b.ammo<=0;
    const needSupplies=b.gun&&(b.ammo<14||f.hp<45||f.shield<12)&&e.clock-b.lastLootAt>9;
    if(needLoot||needSupplies){
@@ -1087,22 +1238,7 @@ function install(A){
     }
     if(closest){b.goal=closest;b.intent='loot';return;}
    }
-   if(b.gun&&b.ammo>0&&e.clock>=30){
-    let dist=TIERS[b.tier].range*1.65;
-    for(const enemy of [e.player,...this.bots.filter(v=>!v.dead&&v!==b).map(v=>v.f)]){
-     if(enemy.hp<=0||this.isAirborne(enemy))continue;
-     const raw=f.pos.distanceTo(enemy.pos),distance=raw*(enemy===e.player&&raw<25?.82:1);
-     if(distance>=dist)continue;
-     const attackers=this.bots.filter(v=>v!==b&&!v.dead&&v.target===enemy).length;
-     if(e.clock<110&&attackers>=(enemy===e.player?3:1))continue;
-     const from=f.pos.clone().add(new V(0,1.4,0)),to=enemy.pos.clone().add(new V(0,1.1,0)),dir=to.sub(from),len=dir.length();
-     const ray=this.trace(from,dir.normalize(),len,f,true);
-     if(ray.distance<len-.4&&!ray.ground)continue;
-     b.target=enemy;dist=distance;
-    }
-    if(b.target){
-     b.lastSeen={x:b.target.pos.x,z:b.target.pos.z,at:e.clock};b.goal=b.target.pos;b.intent='fight';return;
-    }
+   if(b.gun&&b.ammo>0){
     // Search only the last visible spot, never a hidden opponent's live position.
     if(b.lastSeen&&e.clock-b.lastSeen.at<3.2&&Math.hypot(f.pos.x-b.lastSeen.x,f.pos.z-b.lastSeen.z)>3){
      b.goal=b.lastSeen;b.intent='search';return;
@@ -1118,29 +1254,29 @@ function install(A){
    const e=this.e,f=b.f,target=b.target,p=PROFILES[b.gun?.id],skill=TIERS[b.tier];
    if(!p||b.ammo<=0||!target||target.hp<=0||this.isAirborne(target))return;
    const origin=f.pos.clone().add(new V(0,1.43,0)),delta=target.pos.clone().add(new V(0,1.08,0)).sub(origin),range=delta.length();
-   if(range>skill.range*1.5)return;
-   if(this.trace(origin,delta.clone().normalize(),range,f,true).distance<range-.35)return;
+   if(range>skill.range*1.5){b.cd=.18;return;}
+   if(this.trace(origin,delta.clone().normalize(),range,f,true).distance<range-.35){b.cd=.20;b.think=0;return;}
    delta.x+=(this.rand()-.5)*skill.spread*2;delta.y+=(this.rand()-.5)*skill.spread;
    delta.z+=(this.rand()-.5)*skill.spread*2;
    const ray=this.trace(origin,delta.normalize(),Math.min(100,range+8),f);
-   b.ammo--;b.cd=Math.max(p.delay,skill.delay*(.85+this.rand()*.5)*(target===e.player?1:e.clock<110?3.5:2.0));f.fire=1;
+   b.ammo--;b.cd=Math.max(p.delay,skill.delay*(.85+this.rand()*.4)*(target===e.player?1:e.clock<85?2.45:1.75));f.fire=1;
    e.fx.tracer(origin,ray.point,true);
    // NPC weapons are balanced for free-for-all: damage profiles are lower
    // than player shots and vary with the NPC's skill tier.
    const amount=Math.max(4,Math.round(p.damage*(p.pellets?2.5:1)*skill.damage*MULT[b.gun.rarity]*(ray.head?1.18:1)));
-   this.collide(ray,ray.fighter===e.player?Math.min(43,amount):Math.max(2,Math.min(e.clock<110?5:e.clock<150?10:18,Math.round(amount*(e.clock<110?.24:.42)))),f);
+   this.collide(ray,ray.fighter===e.player?Math.min(64,amount):Math.max(3,Math.min(e.clock<85?4:e.clock<145?8:15,Math.round(amount*(e.clock<85?.16:.36)))),f);
    if(f.pos.distanceTo(e.player.pos)<22&&this.e.time-(this.lastBotSound||-10)>.17){this.lastBotSound=e.time;e.sound.play('bot');}
   }
   threatened(f,attacker){
    const b=this.bots.find(v=>v.f===f);if(!b||b.dead)return;
    const now=this.e.clock;
-   b.threat={x:attacker.pos.x,z:attacker.pos.z,at:now};
+   b.threat={x:attacker.pos.x,z:attacker.pos.z,at:now,source:attacker};
    if(b.coverAt==null&&!(b.coverUntil>now)&&!(b.reactAfter>now))b.coverAt=now+[.78,.63,.48,.35][b.tier];
   }
   respondToThreat(b){
    const e=this.e,f=b.f,t=b.threat;
    if(b.coverAt==null||e.clock<b.coverAt||!t)return;
-   b.coverAt=null;b.reactAfter=e.clock+3.1;
+   b.coverAt=null;b.reactAfter=e.clock+2.25;
    if(e.clock-t.at>3||this.isAirborne(f))return;
    const dx=t.x-f.pos.x,dz=t.z-f.pos.z,d=Math.hypot(dx,dz);if(d<.6)return;
    // Retreat short distances from the incoming fire. Prefer a wall if
@@ -1148,13 +1284,13 @@ function install(A){
    const built=this.buildBot(b,t);
    const distance=built?1.6:3.2;
    b.coverPos={x:clamp(f.pos.x-dx/d*distance,-HALF+1,HALF-1),z:clamp(f.pos.z-dz/d*distance,-HALF+1,HALF-1)};
-   b.coverUntil=e.clock+(built?1.8:1.2);b.goal=b.coverPos;b.target=null;b.intent='cover';
+   b.coverUntil=e.clock+(built?1.10:.67);b.goal=b.coverPos;b.target=null;b.intent='cover';
    b.waypoint=null;b.navAt=0;b.think=0;
   }
   buildBot(b,t=b.target?.pos){
-   if(b.mat<COST||b.builds>=4||b.buildCd>0||this.e.world.count>this.basePieces+270||!t)return false;
+   if(b.mat<COST||b.builds>=7||b.buildCd>0||this.e.world.count>this.basePieces+270||!t)return false;
    const f=b.f,dx=t.x-f.pos.x,dz=t.z-f.pos.z,side=Math.abs(dx)>Math.abs(dz);
-   if(f.pos.y>.2||!f.grounded)return false;
+   if(Math.abs(f.pos.y-heightAt(f.pos.x,f.pos.z))>.35||!f.grounded)return false;
    const sign=Math.sign(side?dx:dz)||1,coord=side?f.pos.x:f.pos.z;
    let boundary=Math.round(coord/4)*4+sign*2;
    if((boundary-coord)*sign<.80)boundary+=sign*4;
@@ -1162,11 +1298,12 @@ function install(A){
    const x=side?boundary:Math.round(f.pos.x/4)*4,z=side?Math.round(f.pos.z/4)*4:boundary;
    if(Math.abs(x)>HALF-2||Math.abs(z)>HALF-2)return false;
    // Never create a wall through a nearby fighter.
-   const occupied=[this.e.player,...this.bots.filter(v=>!v.dead).map(v=>v.f)].some(v=>!this.isAirborne(v)&&v.pos.y<3.6&&Math.abs((side?v.pos.x:v.pos.z)-boundary)<.48&&Math.abs(side?v.pos.z-z:v.pos.x-x)<2.35);
+   const level=terrainBase(x,z);
+   const occupied=[this.e.player,...this.bots.filter(v=>!v.dead).map(v=>v.f)].some(v=>!this.isAirborne(v)&&v.pos.y+1.8>level&&v.pos.y<level+3.6&&Math.abs((side?v.pos.x:v.pos.z)-boundary)<.48&&Math.abs(side?v.pos.z-z:v.pos.x-x)<2.35);
    if(occupied)return false;
-   const p=this.e.world.add('wall',x,0,z,side?1:0,'red');
+   const p=this.e.world.add('wall',x,level,z,side?1:0,'red');
    if(!p)return false;
-   b.mat-=COST;b.builds++;this.tintBuild(p,'wood');b.buildCd=7;return true;
+   b.mat-=COST;b.builds++;this.tintBuild(p,'wood');b.buildCd=[5.7,4.8,4.0,3.2][b.tier];return true;
   }
   botTick(b,dt){
    if(b.dead)return;const f=b.f,skill=TIERS[b.tier],e=this.e;
@@ -1174,31 +1311,33 @@ function install(A){
    this.zoneDamage(f,dt);if(b.dead)return;
    b.think-=dt;b.cd-=dt;b.buildCd-=dt;f.fire=Math.max(0,f.fire-dt*6);
    this.respondToThreat(b);
-   if(b.think<=0){b.think=.32+this.rand()*.2;this.choose(b);if(b.target&&b.cd<=0)this.fireBot(b);if(b.target&&f.hp<60&&this.rand()<skill.build)this.buildBot(b);}
+   if(b.think<=0){b.think=[.38,.30,.23,.18][b.tier]+this.rand()*.14;this.choose(b);if(b.target&&f.hp<60&&this.rand()<skill.build)this.buildBot(b);}
+   const healing=this.botHeal(b,dt);if(!healing&&b.target&&b.cd<=0)this.fireBot(b);
    if(!b.goal)return;
-   if(b.goal.item&&!b.goal.opened&&Math.hypot(f.pos.x-b.goal.x,f.pos.z-b.goal.z)<2.7&&f.pos.y<2.6&&this.lootReachable(f.pos,b.goal)){
+   if(b.goal.item&&!b.goal.opened&&Math.hypot(f.pos.x-b.goal.x,f.pos.z-b.goal.z)<2.7&&Math.abs(f.pos.y-heightAt(b.goal.x,b.goal.z))<2.6&&this.lootReachable(f.pos,b.goal)){
     if(this.chests.includes(b.goal))this.openChest(b.goal,b);
     else if(this.drops.includes(b.goal)&&PROFILES[b.goal.item.id]){b.gun={...b.goal.item};b.ammo=(b.gun.loaded??0)+(b.gun.reserve??0);this.group.remove(b.goal.g);this.drops.splice(this.drops.indexOf(b.goal),1);}
     b.lastLootAt=e.clock;b.goal=null;b.waypoint=null;b.think=0;return;
    }
    const dx=b.goal.x-f.pos.x,dz=b.goal.z-f.pos.z,dist=Math.max(.001,Math.hypot(dx,dz));
    let vx=dx/dist*skill.pace,vz=dz/dist*skill.pace;
+   if(healing){vx*=.30;vz*=.30;}
    if(b.intent==='cover'&&dist<.65){vx=vz=0;}
    f.yaw=Math.atan2(-dx,-dz);
    if(b.target){
     f.pitch=Math.atan2(b.target.pos.y-f.pos.y,dist);
     const ideal=skill.range*.66;
     if(dist<ideal){vx=-dz/dist*skill.pace*.54*b.side;vz=dx/dist*skill.pace*.54*b.side;if(dist<6||f.hp<30){vx-=dx/dist*skill.pace*.48;vz-=dz/dist*skill.pace*.48;}}
-    if(b.strafeAt<e.clock){b.side*=-1;b.strafeAt=e.clock+2+this.rand()*2;}
+    if(b.strafeAt<e.clock){b.side*=-1;b.strafeAt=e.clock+.65+this.rand()*1.25;}
    }else f.pitch=0;
    [vx,vz]=this.steer(b,b.goal.x,b.goal.z,vx,vz);
    if(b.stuck>2.4){if(b.intent==='loot'){b.failedGoal=b.goal;b.failedUntil=e.clock+12;}b.side*=-1;b.stuck=0;b.waypoint=null;b.navAt=0;b.goal=null;b.think=0;}
-   const ox=f.pos.x,oz=f.pos.z;
+   const ox=f.pos.x,oz=f.pos.z,prior={y:f.pos.y,vy:f.vel.y,grounded:f.grounded};
    f.vel.x+=(vx-f.vel.x)*Math.min(1,dt*11);f.vel.z+=(vz-f.vel.z)*Math.min(1,dt*11);
    if(f.grounded&&b.stuck>.3&&this.rand()<.06){f.vel.y=7;f.grounded=false;}
    f.vel.y=Math.max(-36,f.vel.y-dt*22);
    f.grounded=e.world.move(f.pos,f.vel,dt,false,f.grounded);
-   this.collideProps(f,ox,oz);
+   this.collideProps(f,ox,oz);this.afterMove(f,prior);
    if(Math.hypot(f.pos.x-ox,f.pos.z-oz)<dt*.6&&dist>2)b.stuck+=dt;else b.stuck=Math.max(0,b.stuck-dt*.3);
   }
   step(dt){
@@ -1224,7 +1363,7 @@ function install(A){
    const f=b.f,c=e.camera; c.position.copy(f.pos).add(new V(Math.sin(f.yaw)*4.5,4,Math.cos(f.yaw)*4.5));
    c.lookAt(f.pos.clone().add(new V(0,1.2,0)));c.updateMatrixWorld();
   }
-  paintZone(){const z=this.zone;this.zoneMesh.position.set(z.x,.05,z.z);this.zoneMesh.scale.set(z.r,28,z.r);}
+  paintZone(){const z=this.zone;this.zoneMesh.position.set(z.x,.05,z.z);this.zoneMesh.scale.set(z.r,48,z.r);}
   setupHUD(){
    document.body.classList.add('br-active');
    this.hud=document.getElementById('br-ui');this.hud.hidden=false;
@@ -1240,7 +1379,11 @@ function install(A){
   drawMap(){
    const ctx=this.mapCtx;if(!ctx)return;
    const w=this.minimap.width,h=this.minimap.height,s=w/(HALF*2),px=x=>(x+HALF)*s,pz=z=>(z+HALF)*s;
-   ctx.fillStyle='#56764d';ctx.fillRect(0,0,w,h);
+   if(!this.mapRelief||this.mapRelief.width!==w||this.mapRelief.height!==h){
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');
+    for(let i=0;i<w;i+=3)for(let j=0;j<h;j+=3){const x=i/s-HALF,z=j/s-HALF,g=heightAt(x,z),slope=heightAt(x+2,z+2)-heightAt(x-2,z-2);const l=clamp(Math.round(g*2-slope*4),-12,32);c.fillStyle='rgb('+(80+l)+','+(116+l)+','+(68+l)+')';c.fillRect(i,j,3,3);}
+    this.mapRelief=canvas;
+   }ctx.drawImage(this.mapRelief,0,0);
    ctx.fillStyle='#989779';for(const r of this.roads)ctx.fillRect(px(r.x-r.w/2),pz(r.z-r.h/2),r.w*s,r.h*s);
    ctx.fillStyle='#2d6345';for(const p of this.props)if(!p.dead&&p.kind==='wood'){ctx.beginPath();ctx.arc(px(p.x),pz(p.z),2,0,Math.PI*2);ctx.fill();}
    for(const b of this.houses){ctx.fillStyle={wood:'#dab681',brick:'#e8bea5',metal:'#bacdd0'}[b.kind]||'#e2d0b1';ctx.fillRect(px(b.x-4),pz(b.z-4),8*s,8*s);}
@@ -1285,7 +1428,9 @@ function install(A){
    this.hud.querySelector('#br-inventory-key').textContent=A.key('br-inventory');
    for(const n of this.slots)n.querySelector('kbd').textContent=A.key('br-slot-'+n.dataset.slot);
    const sel=this.hud.querySelector('#br-current'),v=inv.slots[inv.selected];
-   sel.textContent=this.spectating?'NÉZŐ MÓD':PROFILES[e.tool]?(PROFILES[e.tool].label+' · '+RARITY[v?.rarity??0]+(e.reload?' · Újratöltés…':'')):ITEM_LABEL[e.tool]?(ITEM_LABEL[e.tool]+' · Kattintás: használat'):e.tool==='pickaxe'?'Csákány · gyűjts nyersanyagot':'ÉPÍTÉS · 10 '+MATERIAL_LABEL[inv.material].toLowerCase()+'/elem';
+   sel.textContent=this.spectating?'NÉZŐ MÓD':PROFILES[e.tool]?(PROFILES[e.tool].label+' · '+RARITY[v?.rarity??0]+(e.reload?' · Újratöltés…':'')):ITEM_LABEL[e.tool]?(ITEM_LABEL[e.tool]+(this.healing?' · '+Math.max(0,HEAL_RULES[this.healing.id].duration-(e.time-this.healing.start)).toFixed(1)+' mp':' · Kattintás: használat')):e.tool==='pickaxe'?'Csákány · gyűjts nyersanyagot':'ÉPÍTÉS · 10 '+MATERIAL_LABEL[inv.material].toLowerCase()+'/elem';
+   const healing=this.hud.querySelector('#br-healing');healing.hidden=!this.healing;
+   if(this.healing){const rule=HEAL_RULES[this.healing.id],left=Math.max(0,rule.duration-(e.time-this.healing.start));healing.querySelector('b').textContent=(this.healing.id==='shield'?'Pajzsital':'Gyógycsomag')+' · '+left.toFixed(1)+' mp';healing.querySelector('i').style.width=(100*(1-left/rule.duration))+'%';}
    this.hud.querySelector('#br-alive').textContent=this.alive()+' / '+PLAYERS;
    this.hud.querySelector('#br-kills').textContent=String(this.kills);
    const z=this.zone;this.hud.querySelector('#br-zone').textContent=(z.closing?'Szűkül':'Szűkülés')+' '+Math.floor(z.remaining/60)+':'+String(z.remaining%60).padStart(2,'0');
@@ -1321,12 +1466,12 @@ function install(A){
    // The engine owns world meshes/collapse. Remove them before material disposal.
    this.e.world.clear();this.e.collapse.clear();this.e.scene.remove(this.group);
    for(const g of this.geometryPool.values())g.dispose();for(const m of this.materialPool.values())m.dispose();this.zoneGeometry?.dispose();this.canopyGeometry?.dispose();for(const t of this.textures.values())t.dispose();this.textures.clear();this.surfaceCanvases.clear();this.plateTexture?.dispose();this.plateMaterial?.dispose();
-   this.e.classicScenery.forEach(o=>o.visible=true);this.e.scene.fog.near=24;this.e.scene.fog.far=344;this.e.world.brActive=false;
+   this.e.classicScenery.forEach(o=>o.visible=true);this.e.scene.fog.near=24;this.e.scene.fog.far=344;this.e.world.brActive=false;delete this.e.world.terrainHeight;delete this.e.world.terrainBase;delete this.e.world.terrainAnchor;
    delete this.e.player.brAir;this.e.player.avatar.root.visible=true;this.e.fx.clear(false);
   }
  }
  return BattleRoyale;
 }
-const api={EMOTES,EMOTE_IDS,cancelsEmote,activeEmote,emoteWire,validEmoteWire,remoteEmote,emotePose,HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
+const api={heightAt,terrainBase,terrainAnchor,fallDamage,availableMaterial,HEAL_RULES,healPose,EMOTES,EMOTE_IDS,cancelsEmote,activeEmote,emoteWire,validEmoteWire,remoteEmote,emotePose,HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ArenaBR47=api;
 })(typeof window==='undefined'?globalThis:window);
