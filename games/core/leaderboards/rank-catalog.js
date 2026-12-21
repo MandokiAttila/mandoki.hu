@@ -7,3 +7,5 @@ window.MandokiRanks.neonstack={"name":"Neon Stack","categories":[{"key":"games_n
 
 window.MandokiRanks.neonmerge={"name": "Neon Merge", "categories": [{"key": "games_neonmerge_best", "label": "Legmagasabb pontszám", "unit": "pont"}]};
 
+
+window.MandokiRanks.melymerules={"name":"Mélymerülés","categories":[{"key":"games_melymerules_best_random","label":"Véletlen merülés – rekord","unit":"m"},{"key":"games_melymerules_best_daily","label":"Napi kihívás – rekord","unit":"m"}]};
