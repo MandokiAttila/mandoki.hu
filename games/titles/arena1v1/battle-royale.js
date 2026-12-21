@@ -157,14 +157,40 @@ function healPose(heal,now){
  return p;
 }
 
+// V52: weapon-space aim recoil, independent of player yaw/pitch. Radians
+// are shared between the shot ray and reticle. The camera gets only a
+// separate, small, smoothly damped cosmetic impulse.
+function resetRecoil(engine,tool=null){
+ engine.recoilTool=tool;engine.recoilX=engine.recoilY=engine.kick=engine.kickTarget=0;
+}
 function recoil(player,engine,tool,aim,rng=Math.random){
  const p=PROFILES[tool];if(!p)return;
+ if(engine.recoilTool!==tool)resetRecoil(engine,tool);
  const scale=aim?.84:1;
- // Lasting aim displacement plus a short camera impulse. Mouse input can
- // compensate the lasting displacement; automatic fire does not reset aim.
- player.pitch=clamp(player.pitch+p.recoil*scale,-1.34,1.32);
- player.yaw+=(rng()-.5)*2*p.side*scale;
- engine.kick=Math.min(.09,(Number(engine.kick)||0)*.35+p.kick*scale);
+ engine.recoilY=clamp((engine.recoilY||0)+p.recoil*.70*scale,0,.065);
+ engine.recoilX=clamp((engine.recoilX||0)+(rng()-.5)*2*p.side*.70*scale,-.026,.026);
+ engine.kickTarget=Math.min(.003,(engine.kickTarget||0)+p.kick*.085*scale);
+}
+function recoilStep(engine,dt,enabled=true){
+ if(!enabled||!PROFILES[engine.tool]||engine.recoilTool!==engine.tool){resetRecoil(engine,engine.tool);return;}
+ const time=Math.max(0,Number(dt)||0),recover=Math.exp(-6.5*time);
+ engine.recoilX=(engine.recoilX||0)*recover;
+ engine.recoilY=(engine.recoilY||0)*recover;
+ engine.kick=(engine.kick||0)+((engine.kickTarget||0)-(engine.kick||0))*(1-Math.exp(-22*time));
+ engine.kickTarget=(engine.kickTarget||0)*Math.exp(-18*time);
+}
+function recoilOffset(engine){
+ if(!PROFILES[engine.tool]||engine.recoilTool!==engine.tool||engine.world?.editing||engine.over)return [0,0];
+ return [Math.tan(engine.recoilX||0),Math.tan(engine.recoilY||0)];
+}
+function recoilDirection(engine,forward,right){
+ const [x,y]=recoilOffset(engine),direction=forward.clone();
+ if(x||y){const up=right.clone().cross(forward).normalize();direction.addScaledVector(right,x).addScaledVector(up,y).normalize();}
+ return direction;
+}
+function recoilPixels(engine,height){
+ const [x,y]=recoilOffset(engine),scale=height*.5/Math.tan(engine.camera.fov*Math.PI/360);
+ return [x*scale,-y*scale];
 }
 function zonePlan(seed){
  const rng=rngFor(seed^0x9e3779b9), phases=[];
@@ -1472,6 +1498,6 @@ function install(A){
  }
  return BattleRoyale;
 }
-const api={heightAt,terrainBase,terrainAnchor,fallDamage,availableMaterial,HEAL_RULES,healPose,EMOTES,EMOTE_IDS,cancelsEmote,activeEmote,emoteWire,validEmoteWire,remoteEmote,emotePose,HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
+const api={heightAt,terrainBase,terrainAnchor,fallDamage,availableMaterial,HEAL_RULES,healPose,EMOTES,EMOTE_IDS,cancelsEmote,activeEmote,emoteWire,validEmoteWire,remoteEmote,emotePose,HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,resetRecoil,recoilStep,recoilOffset,recoilDirection,recoilPixels,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ArenaBR47=api;
 })(typeof window==='undefined'?globalThis:window);
