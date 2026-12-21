@@ -3,7 +3,7 @@
    camera, settings and rendering. This mode does not write ranked results. */
 (function(root){
 'use strict';
-const HALF=150, PLAYERS=30, BOT_COUNT=PLAYERS-1, COST=10;
+const HALF=165, PLAYERS=30, BOT_COUNT=PLAYERS-1, COST=10;
 const MATERIALS=['wood','brick','metal'];
 const MATERIAL_LABEL={wood:'Fa',brick:'Tégla',metal:'Fém'};
 const COLORS=['#8c99a3','#63b981','#58a9e5','#af86f0','#f4bd4e'];
@@ -44,8 +44,8 @@ function recoil(player,engine,tool,aim,rng=Math.random){
 }
 function zonePlan(seed){
  const rng=rngFor(seed^0x9e3779b9), phases=[];
- let x=0,z=0,r=142,t=0;
- for(const [hold,shrink,next] of [[65,48,105],[29,40,65],[21,32,36],[16,25,17],[12,21,7],[8,16,2]]){
+ let x=0,z=0,r=157,t=0;
+ for(const [hold,shrink,next] of [[70,50,116],[31,42,70],[21,32,36],[16,25,17],[12,21,7],[8,16,2]]){
   const angle=rng()*Math.PI*2,dist=(r-next)*(.33+rng()*.42);
   const nx=x+Math.sin(angle)*dist,nz=z+Math.cos(angle)*dist;
   phases.push({from:{x,z,r},to:{x:nx,z:nz,r:next},start:t,hold,shrink,end:t+hold+shrink});
@@ -370,24 +370,43 @@ function install(A){
    const mat=new Basic({map:texture,side:DoubleSide});this.materialPool.set('sign:'+name,mat);
    const sign=new Mesh(this.geometry('plane',3.65,.82),mat);sign.position.y=2.3;g.add(sign);
   }
+  hiddenSign(x,z){
+   const g=new Group;g.position.set(x,0,z);g.rotation.y=.72;this.group.add(g);
+   for(const dx of [-1.25,1.25])this.mesh('box',[.15,1.9,.15],0x72583e,dx,.95,0,g);
+   const board=this.mesh('box',[3.05,.68,.12],0xa87e49,0,1.78,0,g);board.material=this.textured('wood',.5,.5);
+   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
+   const c=canvas.getContext('2d');c.fillStyle='#be9a62';c.fillRect(0,0,512,112);
+   c.strokeStyle='#59452d';c.lineWidth=7;c.strokeRect(4,4,504,104);
+   c.fillStyle='#30271f';c.font='bold 43px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('bereg cigizo hely',256,56);
+   const texture=new A.CanvasTexture(canvas);texture.colorSpace=A.srgb;this.textures.set('hidden-sign',texture);
+   const mat=new Basic({map:texture,side:DoubleSide});this.materialPool.set('hidden-sign',mat);
+   const sign=new Mesh(this.geometry('plane',2.92,.60),mat);sign.position.set(0,1.78,.066);g.add(sign);
+   this.secretSign=g;
+   for(const [dx,dz] of [[-5,-2],[5,-3],[-3,5],[6,4]])if(!this.blocked(x+dx,z+dz,1))this.prop('wood',x+dx,z+dz,'pine');
+  }
   landscape(){
    this.surface(HALF*2+16,HALF*2+16,'grass',0,0,0,7);
    // Ground-only biomes retain the building grid's level terrain.
    for(const [x,z,w,h,k] of [[-98,-78,83,56,'grass'],[91,-91,75,54,'dirt'],[90,87,68,75,'field'],[-96,91,62,54,'grass'],[0,14,55,47,'grass'],[0,-110,51,30,'dirt']]){
     this.surface(w,h,k,x,z,.004,7,k==='grass'?0xc9dcb6:0xffffff);
    }
-   for(const [x,z,w,h] of [[0,-82,242,8],[0,81,242,8],[-82,0,8,165],[82,0,8,165],[0,0,8,170],[0,0,170,7]])this.addRoad(x,z,w,h);
+   for(const [x,z,w,h] of [[0,-82,268,8],[0,81,268,8],[-82,0,8,165],[82,0,8,165],[0,0,8,170],[0,0,170,7]])this.addRoad(x,z,w,h);
    for(const [x,z,w,h] of [[-105,-10,5,84],[107,6,5,82],[-39,111,85,5],[41,-115,88,5]])this.addRoad(x,z,w,h,'dirt');
    this.landmark('FENYŐLIGET',-105,-103,'wood','woods');
    this.landmark('TÉGLAVÁROS',105,-103,'brick','village');
    this.landmark('VASUDVAR',105,103,'metal','yard');
    this.landmark('NAPMEZŐ',-105,103,'wood','farm');
    this.landmark('KÖZPONT',0,30,'brick','village');
+   // Small outskirts: trail, two abandoned shelters and a hidden wooden sign.
+   this.addRoad(-144,26,4,50,'dirt');this.addRoad(146,-46,4,52,'dirt');
+   this.house(-145,62,'wood','shed');this.house(145,-9,'metal','shed');
+   this.chest(-142,56);this.chest(144,-15);
+   this.hiddenSign(140,-147);
    // Numerous individual harvestable obstacles, with denser forests + open lanes.
-   for(let i=0,tries=0;i<155&&tries<1000;tries++){
+   for(let i=0,tries=0;i<175&&tries<1200;tries++){
     const forest=i<58,side=i%2===0?-1:1;
-    const x=Math.round(forest?side*(112+this.rand()*27):(this.rand()-.5)*280);
-    const z=Math.round(forest?(this.rand()-.5)*235:(this.rand()-.5)*280);
+    const x=Math.round(forest?side*(126+this.rand()*29):(this.rand()-.5)*(HALF*2-18));
+    const z=Math.round(forest?(this.rand()-.5)*265:(this.rand()-.5)*(HALF*2-18));
     if(this.blocked(x,z,2.2)||this.roads.some(r=>Math.abs(x-r.x)<r.w/2+2&&Math.abs(z-r.z)<r.h/2+2))continue;
     const k=forest?'wood':i%6===0?'metal':i%3===0?'brick':'wood';
     this.prop(k,x,z,k==='metal'&&i%2===0?'barrel':k==='wood'&&i%7===0?'crate':null);i++;
@@ -414,7 +433,7 @@ function install(A){
    const turn=this.rand()*Math.PI*2;
    const spawns=[];
    for(let i=0;i<PLAYERS;i++){
-    const a=turn+i*Math.PI*2/PLAYERS,rad=118+this.rand()*8;
+    const a=turn+i*Math.PI*2/PLAYERS,rad=131+this.rand()*8;
     let x=Math.sin(a)*rad,z=Math.cos(a)*rad;
     // Search open, separated ground; each participant gets a reachable
     // starter chest within several metres, even for an unlucky map seed.
@@ -471,7 +490,7 @@ function install(A){
   }
   setupFlight(spawns,turn){
    const a=turn+.6,dx=Math.sin(a),dz=Math.cos(a),r=HALF-7;
-   this.flight={x0:-dx*r,z0:-dz*r,x1:dx*r,z1:dz*r,dx,dz,y:72,duration:26};
+   this.flight={x0:-dx*r,z0:-dz*r,x1:dx*r,z1:dz*r,dx,dz,y:78,duration:28};
    const g=new Group;this.group.add(g);this.carrier=g;
    // Own design: yellow/grey transport coach with side lift fans and wings.
    this.mesh('box',[3.6,2.6,8.2],0xcfad45,0,0,0,g);
@@ -579,6 +598,28 @@ function install(A){
     if(f===this.e.player)this.notice('Földet értél · '+A.key('door')+': láda / felvétel',true);
    }else f.pos.y=y;
   }
+  airCamera(){
+   const e=this.e,f=e.player,c=e.camera,bus=f.brAir.state==='bus';
+   const pitch=clamp(f.pitch,-.80,.65);
+   e.zoom=false;e.focus=e.kick=e.squat=0;
+   // Vertical framing keeps both the pilot and canopy in view, even in a steep look.
+   c.rotation.set(pitch,f.yaw,0,'YXZ');c.getWorldDirection(e.dir);
+   e.anchor.copy(f.pos);e.anchor.y+=bus?-.65:2.1;
+   let distance=bus?13:7.6;
+   c.position.copy(e.anchor).addScaledVector(e.dir,-distance);
+   c.position.y=Math.max(.4,c.position.y);
+   // Near landing, favour a clear higher side of a roof rather than placing
+   // the camera inside a wall or the canopy.
+   if(!bus&&f.pos.y<15){
+    const dir=c.position.clone().sub(e.anchor),len=dir.length();
+    const hit=this.e.world.ray(e.anchor,dir.normalize(),len);
+    if(hit){c.position.copy(e.anchor).add(new V(Math.sin(f.yaw)*6.7,4.1,Math.cos(f.yaw)*6.7));}
+   }
+   c.lookAt(e.anchor);c.getWorldDirection(e.dir);
+   e.right.set(Math.cos(f.yaw),0,-Math.sin(f.yaw));
+   c.fov=Math.max(e.config.fov,Math.min(120,Math.max(92,e.config.fov+22)));
+   c.updateProjectionMatrix();c.updateMatrixWorld();f.avatar.root.visible=!bus;
+  }
   playerAir(dt){
    const e=this.e,f=e.player;
    let forward=Number(e.pressed.has('forward'))-Number(e.pressed.has('back'))+e.stickY;
@@ -599,9 +640,7 @@ function install(A){
    const air=f.brAir;
    if(air?.state==='glide'&&visible){
     const g=this.gliderFor(f);g.position.copy(f.pos);g.rotation.y=f.yaw;
-    // Keep the local player's view clear even when pitching the camera straight down.
-    if(f===this.e.player){const camera=this.e.camera,center=new V(f.pos.x,f.pos.y+3.75,f.pos.z),delta=center.sub(camera.position),d=delta.length(),forward=camera.getWorldDirection(new V),along=delta.dot(forward),lateral=Math.sqrt(Math.max(0,d*d-along*along));g.visible=d>2.65&&!(along>0&&along<7&&lateral<1.37);}
-    else g.visible=true;
+    g.visible=true;
    }
    else if(this.gliders.has(f))this.gliders.get(f).visible=false;
   }
@@ -708,21 +747,73 @@ function install(A){
    }
    return true;
   }
+  lootWeapon(id,parent){
+   const cached=this.weaponModels?.get(id);
+   if(cached){const clone=cached.clone(true);parent.add(clone);return clone;}
+   const g=new Group;g.position.set(0,.40,0);g.rotation.set(.16,.18,-.08);parent.add(g);
+   const p=PROFILES[id],pistol=id==='pistol',smg=id==='smg',shot=p.visual==='shotgun',scope=p.visual==='sniper',heavy=id==='lmg';
+   const body=pistol?.58:smg?.88:id==='heavyshot'?.93:shot?1.06:id==='marksman'?1.04:scope?1.17:id==='carbine'?.86:1.04;
+   const metal=this.textured('metal',.5,.5,0x697b87),dark=this.textured('metal',.5,.5,0x414b51),highlight=this.textured('metal',.5,.5,0xb7c4c6),wood=this.textured('wood',.5,.5,0xb99163);
+   const part=(type,dim,mat,x,y,z)=>{const m=new Mesh(this.geometry(type,...dim),mat);m.position.set(x,y,z);g.add(m);return m;};
+   const box=(dim,mat,x,y,z=0)=>part('box',dim,mat,x,y,z);
+   const barrel=(len,r,x,y,mat=dark)=>{const m=part('cyl',[r,r,len],mat,x,y,0);m.rotation.z=Math.PI/2;return m;};
+   const width=heavy?.34:id==='heavyshot'?.38:pistol?.20:.26;
+   box([body,.24,width],metal,0,.06);
+   box([body*.88,.06,width*.86],highlight,-.03,.20);
+   const grip=box([.19,.31,.17],dark,pistol?-.13:-.27,-.11);grip.rotation.z=-.22;
+   box([.16,.045,.11],highlight,pistol?-.07:-.15,-.27);
+   const len=pistol?.16:smg?.24:id==='heavyshot'?.45:shot?.72:id==='marksman'?.56:scope?.84:heavy?.60:id==='carbine'?.34:.47;
+   barrel(len,shot?.075:.055,body/2+len/2,.095,highlight);
+   barrel(.13,shot?.105:.084,body/2+len-.04,.095,dark);
+   if(!pistol){
+    const stock=shot||scope?wood:dark;
+    box([smg?.29:.43,.15,.19],stock,-body/2-.16,.015);
+    box([.075,.23,.22],dark,-body/2-(smg?.27:.36),.015);
+    box([.36,.18,.27],shot?wood:dark,body*.34,.02);
+    for(let i=0;i<4;i++)box([.036,.19,.28],highlight,body*.34-.13+i*.08,.02);
+    if(!shot){
+     const mag=box([heavy?.37:.23,heavy?.26:smg?.42:.34,heavy?.34:.19],dark,.10,-.18);
+     mag.rotation.z=heavy?0:-.16;
+    }
+    if(scope){barrel(id==='marksman'?.33:.47,.092,-.10,.33,dark);barrel(.13,.135,.13,.33,highlight);barrel(.10,.12,-.33,.33,highlight);box([.27,.09,.13],metal,-.1,.24);}
+    else if(id==='heavyshot'){box([.19,.22,.33],wood,.22,.03);}
+    else if(heavy){box([.27,.10,.26],dark,-.16,.27);box([.16,.09,.13],highlight,.32,.23);}
+    else {box([.08,.12,.10],dark,-.32,.22);box([.08,.09,.10],dark,body*.42,.23);}
+   }else{box([.39,.075,.22],dark,-.04,.21);box([.055,.065,.09],highlight,.19,.27);}
+   // Bake parts sharing a material into one mesh; all drops of the same
+   // weapon reuse the result, keeping the larger map's draw-call cost down.
+   const byMaterial=new Map;
+   for(const part of [...g.children]){
+    part.updateMatrix();
+    const geometry=part.geometry.index?part.geometry.toNonIndexed():part.geometry.clone();
+    geometry.applyMatrix4(part.matrix);
+    if(!byMaterial.has(part.material))byMaterial.set(part.material,{position:[],normal:[],uv:[]});
+    const group=byMaterial.get(part.material);
+    for(const a of ['position','normal','uv'])for(const v of geometry.attributes[a].array)group[a].push(v);
+    geometry.dispose();g.remove(part);
+   }
+   let i=0;
+   for(const [mat,group] of byMaterial){
+    const geometry=new Geometry;
+    for(const a of ['position','normal','uv'])geometry.setAttribute(a,new Attribute(group[a],a==='uv'?2:3));
+    this.geometryPool.set('weapon:'+id+':'+i++,geometry);g.add(new Mesh(geometry,mat));
+   }
+   g.scale.setScalar(pistol?1.38:1.0);
+   (this.weaponModels??=new Map).set(id,g.clone(true));return g;
+  }
   drop(item,x,z){
    if(!item||this.drops.length>=80)return;
    x=clamp(x,-HALF+1,HALF-1);z=clamp(z,-HALF+1,HALF-1);const g=new Group;g.position.set(x,.1,z);this.group.add(g);
    const col=parseInt(COLORS[item.rarity??1].slice(1),16);
-   this.mesh('box',[.95,.10,.9],col,0,.055,0,g,true);
-   if(PROFILES[item.id]){
-    const p=PROFILES[item.id],long=p.visual==='sniper'?1.25:p.visual==='shotgun'?.94:item.id==='pistol'?.44:.82;
-    this.mesh('box',[long,.19,.26],0x273238,0,.38,0,g);
-    this.mesh('box',[long*.5,.07,.07],0x80969b,long*.58,.40,0,g);
-    this.mesh('box',[.14,.3,.2],0x434d52,-long*.13,.26,0,g);
-   }else{
+   const gun=!!PROFILES[item.id];
+   this.mesh('box',[gun?1.85:.82,.035,gun?.66:.74],col,0,.032,0,g,true,{transparent:true,opacity:.76});
+   let model=null;
+   if(gun){model=this.lootWeapon(item.id,g);}
+   else{
     this.mesh('box',[.53,.46,.49],item.id==='shield'?0x49b8f5:0xf0f0d4,0,.34,0,g);
     this.mesh('box',[.32,.08,.51],item.id==='shield'?0xd0f5ff:0x9c4847,0,.34,0,g);
    }
-   const d={item:{...item},x,z,g};this.drops.push(d);return d;
+   const d={item:{...item},x,z,g,model};this.drops.push(d);return d;
   }
   collectDrop(d){
    const res=collect(this.inventory,d.item,this.e.ammo,A.lootPrefs());
@@ -803,7 +894,7 @@ function install(A){
    }
    e.trigger=false;
   }
-  notice(text,force=false){if(force||this.e.time-this.messageAt>.85){this.messageAt=this.e.time;this.e.hud.notice(text);}}
+  notice(){/* Match state, health, ammo and interaction prompts already live in the HUD. */}
   trace(origin,dir,far,shooter=this.e.player,ignoreFighters=false){
    let hit=this.e.world.ray(origin,dir,far),best=hit?.distance??far;
    if(dir.y<-1e-5){const dist=-origin.y/dir.y;if(dist>=0&&dist<best){best=dist;hit={ground:true,distance:dist,point:origin.clone().addScaledVector(dir,dist)};}}
@@ -836,7 +927,7 @@ function install(A){
     const f=hit.fighter;if(f.hp<=0||this.isAirborne(f))return;
     damageFighter(f,amount,e.sound);e.fx.impact(hit.point,attacker===e.player?'red':'blue');
     if(f===e.player){e.hud.hurt();e.sound.play('hurt');}
-    if(f.hp<=0)this.eliminate(f,attacker);
+    if(f.hp<=0)this.eliminate(f,attacker);else if(f!==e.player&&attacker&&attacker!==f)this.threatened(f,attacker);
    }else if(hit.ground)e.fx.impact(hit.point,'ground');
   }
   collideProps(f,oldX,oldZ){
@@ -907,6 +998,7 @@ function install(A){
     b.goal={x:z.next.x+Math.cos(a)*targetDist,z:z.next.z+Math.sin(a)*targetDist};
     b.intent='rotate';return;
    }
+   if(b.coverUntil>e.clock&&b.coverPos){b.goal=b.coverPos;b.intent='cover';return;}
    const needLoot=!b.gun||b.ammo<=0;
    const needSupplies=b.gun&&(b.ammo<14||f.hp<45||f.shield<12)&&e.clock-b.lastLootAt>9;
    if(needLoot||needSupplies){
@@ -947,7 +1039,7 @@ function install(A){
      b.goal=b.lastSeen;b.intent='search';return;
     }
    }
-   if(b.intent==='loot'||b.intent==='fight'||b.intent==='search'||b.intent==='rotate'||!b.goal||Math.hypot(f.pos.x-b.goal.x,f.pos.z-b.goal.z)<5||b.goal.opened||this.rand()<.08){
+   if(b.intent==='loot'||b.intent==='fight'||b.intent==='search'||b.intent==='rotate'||b.intent==='cover'||!b.goal||Math.hypot(f.pos.x-b.goal.x,f.pos.z-b.goal.z)<5||b.goal.opened||this.rand()<.08){
     const a=this.rand()*Math.PI*2,r=(e.clock<30?z.r*.68:Math.min(z.r*.75,65))*(.35+.65*this.rand());
     b.goal={x:(e.clock<50?z.x:z.next.x)+Math.sin(a)*r,z:(e.clock<50?z.z:z.next.z)+Math.cos(a)*r};
     b.intent='roam';
@@ -970,20 +1062,49 @@ function install(A){
    this.collide(ray,ray.fighter===e.player?Math.min(43,amount):Math.max(2,Math.min(e.clock<110?5:e.clock<150?10:18,Math.round(amount*(e.clock<110?.24:.42)))),f);
    if(f.pos.distanceTo(e.player.pos)<22&&this.e.time-(this.lastBotSound||-10)>.17){this.lastBotSound=e.time;e.sound.play('bot');}
   }
-  buildBot(b){
-   if(b.mat<COST||b.builds>=4||b.buildCd>0||this.e.world.count>this.basePieces+270||!b.target)return;
-   const f=b.f,t=b.target.pos,dx=t.x-f.pos.x,dz=t.z-f.pos.z,side=Math.abs(dx)>Math.abs(dz);
-   const x=side?Math.round(f.pos.x/4)*4+Math.sign(dx)*2:Math.round(f.pos.x/4)*4;
-   const z=side?Math.round(f.pos.z/4)*4:Math.round(f.pos.z/4)*4+Math.sign(dz)*2;
-   if(Math.abs(x)>HALF-2||Math.abs(z)>HALF-2||Math.hypot(x-f.pos.x,z-f.pos.z)<.7||f.pos.y>.2)return;
+  threatened(f,attacker){
+   const b=this.bots.find(v=>v.f===f);if(!b||b.dead)return;
+   const now=this.e.clock;
+   b.threat={x:attacker.pos.x,z:attacker.pos.z,at:now};
+   if(b.coverAt==null&&!(b.coverUntil>now)&&!(b.reactAfter>now))b.coverAt=now+[.78,.63,.48,.35][b.tier];
+  }
+  respondToThreat(b){
+   const e=this.e,f=b.f,t=b.threat;
+   if(b.coverAt==null||e.clock<b.coverAt||!t)return;
+   b.coverAt=null;b.reactAfter=e.clock+3.1;
+   if(e.clock-t.at>3||this.isAirborne(f))return;
+   const dx=t.x-f.pos.x,dz=t.z-f.pos.z,d=Math.hypot(dx,dz);if(d<.6)return;
+   // Retreat short distances from the incoming fire. Prefer a wall if
+   // materials, terrain, and the same ordinary build limits allow it.
+   const built=this.buildBot(b,t);
+   const distance=built?1.6:3.2;
+   b.coverPos={x:clamp(f.pos.x-dx/d*distance,-HALF+1,HALF-1),z:clamp(f.pos.z-dz/d*distance,-HALF+1,HALF-1)};
+   b.coverUntil=e.clock+(built?1.8:1.2);b.goal=b.coverPos;b.target=null;b.intent='cover';
+   b.waypoint=null;b.navAt=0;b.think=0;
+  }
+  buildBot(b,t=b.target?.pos){
+   if(b.mat<COST||b.builds>=4||b.buildCd>0||this.e.world.count>this.basePieces+270||!t)return false;
+   const f=b.f,dx=t.x-f.pos.x,dz=t.z-f.pos.z,side=Math.abs(dx)>Math.abs(dz);
+   if(f.pos.y>.2||!f.grounded)return false;
+   const sign=Math.sign(side?dx:dz)||1,coord=side?f.pos.x:f.pos.z;
+   let boundary=Math.round(coord/4)*4+sign*2;
+   if((boundary-coord)*sign<.80)boundary+=sign*4;
+   if((boundary-coord)*sign>4.65)return false;
+   const x=side?boundary:Math.round(f.pos.x/4)*4,z=side?Math.round(f.pos.z/4)*4:boundary;
+   if(Math.abs(x)>HALF-2||Math.abs(z)>HALF-2)return false;
+   // Never create a wall through a nearby fighter.
+   const occupied=[this.e.player,...this.bots.filter(v=>!v.dead).map(v=>v.f)].some(v=>!this.isAirborne(v)&&v.pos.y<3.6&&Math.abs((side?v.pos.x:v.pos.z)-boundary)<.48&&Math.abs(side?v.pos.z-z:v.pos.x-x)<2.35);
+   if(occupied)return false;
    const p=this.e.world.add('wall',x,0,z,side?1:0,'red');
-   if(p){b.mat-=COST;b.builds++;this.tintBuild(p,'wood');b.buildCd=7;}
+   if(!p)return false;
+   b.mat-=COST;b.builds++;this.tintBuild(p,'wood');b.buildCd=7;return true;
   }
   botTick(b,dt){
    if(b.dead)return;const f=b.f,skill=TIERS[b.tier],e=this.e;
    if(this.isAirborne(f)){this.botAir(b,dt);return;}
    this.zoneDamage(f,dt);if(b.dead)return;
    b.think-=dt;b.cd-=dt;b.buildCd-=dt;f.fire=Math.max(0,f.fire-dt*6);
+   this.respondToThreat(b);
    if(b.think<=0){b.think=.32+this.rand()*.2;this.choose(b);if(b.target&&b.cd<=0)this.fireBot(b);if(b.target&&f.hp<60&&this.rand()<skill.build)this.buildBot(b);}
    if(!b.goal)return;
    if(b.goal.item&&!b.goal.opened&&Math.hypot(f.pos.x-b.goal.x,f.pos.z-b.goal.z)<2.7&&f.pos.y<2.6&&this.lootReachable(f.pos,b.goal)){
@@ -993,6 +1114,7 @@ function install(A){
    }
    const dx=b.goal.x-f.pos.x,dz=b.goal.z-f.pos.z,dist=Math.max(.001,Math.hypot(dx,dz));
    let vx=dx/dist*skill.pace,vz=dz/dist*skill.pace;
+   if(b.intent==='cover'&&dist<.65){vx=vz=0;}
    f.yaw=Math.atan2(-dx,-dz);
    if(b.target){
     f.pitch=Math.atan2(b.target.pos.y-f.pos.y,dist);
