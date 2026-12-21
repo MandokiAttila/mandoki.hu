@@ -1855,6 +1855,12 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 @container(max-height:320px){#sio-overlay .overlay-badge{display:none}#sio-overlay #sio-modes button{padding:7px 2px}#sio-overlay .overlay-title{font-size:20px}}
 @container(max-height:222px){#sio-overlay .overlay-title,#sio-modes i{display:none}#sio-overlay{gap:5px;padding:5px}#sio-overlay .btn{min-height:30px;padding:6px 12px}}
 </style>
+<style>
+.app:has(#game-melymerules.active:not(.expanded-game)){--normal-game-width:1180px;--normal-game-height:790px;max-width:1180px}
+#game-melymerules.active{flex:1 1 0;min-height:0;overflow:hidden}
+#melymerules-host{display:block!important;flex:1 1 0;min-height:0;width:100%;padding:0!important;overflow:hidden}
+#melymerules-host iframe{display:block;width:100%;height:100%;border:0;border-radius:12px;background:#0e111a;touch-action:manipulation}
+</style>
 </head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
@@ -1950,6 +1956,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
         <button class="game-card" type="button" onclick="openGame('pixelhoops')"><div class="game-icon"><i class="fa-solid fa-basketball" aria-hidden="true"></i></div><div class="game-name">Pixel Hoops</div><div class="game-desc">2v2 kosárlabda gép vagy online játékos ellen. Egy gomb, változó fizika és öt kosár a győzelemhez.</div></button>
         <button class="game-card" type="button" onclick="openGame('neonstack')"><div class="game-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div><div class="game-name">Neon Stack</div><div class="game-desc">Építs minél magasabb neontornyot! A túllógó rész leesik, öt tökéletes illesztés után a platform visszanő.</div></button>
         <button class="game-card" type="button" onclick="openGame('neonmerge')"><div class="game-icon"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></div><div class="game-name">Neon Merge</div><div class="game-desc">Olvaszd össze az azonos színű gömböket, és építs egyre nagyobbakat, mielőtt megtelik a pálya!</div></button>
+        <button class="game-card" type="button" onclick="openGame('melymerules')"><div class="game-icon"><i class="fa-solid fa-anchor" aria-hidden="true"></i></div><div class="game-name">Mélymerülés</div><div class="game-desc">BÉTA – Adj ritka válaszokat, és merülj a lehető legmélyebbre.</div></button>
         <button class="game-card" type="button" onclick="openGame('arena1v1')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">1v1 Aréna</div><div class="game-desc">3D építős lövöldözős párbaj bot vagy másik játékos ellen, szabad építéssel.</div></button>
         <button class="game-card" type="button" onclick="openGame('survivalrace')"><div class="game-icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></div><div class="game-name">Survival Race</div><div class="game-desc">Száguldj a zsugorodó hatszög-arénában, lökd ki a 12 ellenfelet, gyűjts boostot és maradj utoljára a pályán!</div></button>
       </div>
@@ -2292,6 +2299,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     <section class="game-view" id="game-pixelhoops"><div class="game-header"><div class="game-title-group"><h2>Pixel Hoops</h2></div><button class="btn btn-primary" type="button" onclick="pixelHoopsNew()">Új játék</button></div><div class="play-space" id="pixelhoops-host"></div></section>
     <section class="game-view" id="game-neonstack"><div class="game-header"><div class="game-title-group"><h2>Neon Stack</h2></div><button class="btn btn-primary" type="button" onclick="neonStackNew()">Új játék</button></div><div class="play-space" id="neonstack-host"></div></section>
     <section class="game-view" id="game-neonmerge"><div class="game-header"><div class="game-title-group"><h2>Neon Merge</h2></div><button class="btn btn-primary" type="button" onclick="neonMergeNew()">Új játék</button></div><div class="play-space" id="neonmerge-host"></div></section>
+    <section class="game-view" id="game-melymerules"><div class="game-header"><div class="game-title-group"><h2>Mélymerülés</h2></div><button class="btn btn-primary" type="button" onclick="melymerulesNew()">Új játék</button></div><div class="play-space" id="melymerules-host"></div></section>
     <section class="game-view" id="game-arena1v1"><div class="game-header"><div class="game-title-group"><h2>1v1 Aréna</h2></div><button class="btn btn-primary" type="button" onclick="arena1v1New()">Új játék</button></div><div class="play-space" id="arena1v1-host"></div></section>
     <section class="game-view" id="game-survivalrace"><div class="game-header"><div class="game-title-group"><h2>Survival Race</h2></div><button class="btn btn-primary" type="button" onclick="survivalRaceNew()">Új futam</button></div><div class="play-space" id="survivalrace-host"></div></section>
     <section class="game-view" id="game-football"><div class="game-header"><div class="game-title-group"><h2>Dr Football</h2><span class="stat-pill">Eredmény: <span id="football-score">0 : 0</span></span><span class="stat-pill">Idő: <span id="football-clock">00:00</span></span></div><button class="btn btn-primary" type="button" onclick="footballNew()">Új mérkőzés</button></div><div class="play-space" id="football-host"></div></section>
@@ -2395,6 +2403,7 @@ try {
       if (typeof stopSlope === 'function') stopSlope();
       if (typeof stopNeonJump === 'function') stopNeonJump();
       stopArena1v1();
+      stopMelymerules();
       stopSurvivalRace();
       stopNeonTunnel();
       stopPixelHoops();
@@ -2436,6 +2445,7 @@ try {
       if (activeGame === "neonjump") stopNeonJump();
       if (activeGame === "neondash") stopNeonDash();
       if (activeGame === "arena1v1") stopArena1v1();
+      if (activeGame === "melymerules") stopMelymerules();
       if (activeGame === "survivalrace") stopSurvivalRace();
       if (activeGame === "neontunnel") stopNeonTunnel();
       if (activeGame === "pixelhoops") stopPixelHoops();
@@ -2471,6 +2481,7 @@ try {
       if (name === "wordle") initWordle();
       if (name === "neondash") initNeonDash();
       if (name === "arena1v1") initArena1v1();
+      if (name === "melymerules") initMelymerules();
       if (name === "survivalrace") initSurvivalRace();
       if (name === "neontunnel") initNeonTunnel();
       if (name === "pixelhoops") initPixelHoops();
@@ -2522,7 +2533,12 @@ function neonStackResult(source,score){if(activeGame!=='neonstack'||source!==neo
 function neonMergeResult(source,score){if(activeGame!=='neonmerge'||source!==neonMergeFrame?.contentWindow||!neonMergeRun||neonMergeRun.done||!Number.isInteger(score)||score<0||score>10000000)return;neonMergeRun.done=true;if(neonMergeRun.identity!==(window.MandokiFavorites?.identity()||null))return;window.gameAccountResult?.('games_neonmerge_best',score,false,true);}
 function neonStackPauseState(source,paused){if(activeGame==='neonstack'&&source===neonStackFrame?.contentWindow){window.MandokiSetGamePause?.('neonstack',paused===true);if(paused)window.MandokiSaves?.flushActive();}}
 function neonMergePauseState(source,paused){if(activeGame==='neonmerge'&&source===neonMergeFrame?.contentWindow){window.MandokiSetGamePause?.('neonmerge',paused===true);if(paused)window.MandokiSaves?.flushActive();}}
-const gameFiles={arena1v1:[],neonmerge:[],neonstack:[],pixelhoops:[],neontunnel:[],survivalrace:[],football:['football'],g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],neondash:['neondash'],snakeio:['snakeio'],paperio:['paperio']};
+let melymerulesFrame=null,melymerulesOwner=null;
+function melymerulesIdentity(source){const owner=window.MandokiSaveAPI?.identity();return source===melymerulesFrame?.contentWindow&&activeGame==='melymerules'&&owner&&owner===melymerulesOwner&&window.MandokiGameSession?.token()&&window.MandokiGameSession.canPlay()?owner:null;}
+function stopMelymerules(){melymerulesFrame?.remove();melymerulesFrame=null;melymerulesOwner=null;}
+function initMelymerules(){stopMelymerules();melymerulesOwner=window.MandokiSaveAPI?.identity();const f=document.createElement('iframe');f.title='Mélymerülés';f.src='/games/titles/melymerules/index.html?v=54';f.allow='fullscreen';f.allowFullscreen=true;melymerulesFrame=f;document.getElementById('melymerules-host').replaceChildren(f);}
+function melymerulesNew(){const child=melymerulesFrame?.contentWindow;if(child?.melymerulesHome){child.melymerulesHome();child.focus();}else initMelymerules();}
+const gameFiles={melymerules:[],arena1v1:[],neonmerge:[],neonstack:[],pixelhoops:[],neontunnel:[],survivalrace:[],football:['football'],g2048:['2048'],snake:['snake'],tetris:['tetris'],dino:['dino'],reaction:['reaction'],solitaire:['solitaire'],chess:['chess-rules','chess'],blast:['blockblast'],'21':['21'],wpm:['wpm'],runner:['runner'],arena:['arena'],slope:['slope'],neonjump:['neonjump'],wordle:['wordle'],neondash:['neondash'],snakeio:['snakeio'],paperio:['paperio']};
 const loadedScripts=new Map();
 function loadGameScript(file){
  if(loadedScripts.has(file))return loadedScripts.get(file);
@@ -2581,7 +2597,7 @@ async function openGame(name,takeover=false){
 }
     // Központi billentyűzetkezelés – játékfüggő SPACE-funkciókkal.
     window.addEventListener("keydown", (e) => {
-      if (!activeGame || activeGame==="arena1v1" || activeGame==="neonmerge" || activeGame==="neonstack" || activeGame==="pixelhoops" || activeGame==="survivalrace" || activeGame==="neontunnel" || activeGame==="football" || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="wordle" || activeGame==="neondash" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
+      if (!activeGame || activeGame==="melymerules" || activeGame==="arena1v1" || activeGame==="neonmerge" || activeGame==="neonstack" || activeGame==="pixelhoops" || activeGame==="survivalrace" || activeGame==="neontunnel" || activeGame==="football" || activeGame==="chess" || activeGame==="blast" || activeGame==="21" || activeGame==="wpm" || activeGame==="runner" || activeGame==="slope" || activeGame==="neonjump" || activeGame==="wordle" || activeGame==="neondash" || activeGame==="snakeio" || activeGame==="paperio" || activeGame==="arena") return;
       const key=e.key.toLowerCase(), space=e.code==="Space";
       if(space){
         e.preventDefault(); e.stopImmediatePropagation();
@@ -2890,7 +2906,7 @@ https://github.com/LexLuengas/chessnut-pieces
       if(!nativeGame())setExpanded(null);
     });
     for (const game of document.querySelectorAll('.game-view')) {
-      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage,.nd-stage,#football-host,#survivalrace-host,#neontunnel-host,#pixelhoops-host,#neonstack-host,#neonmerge-host,#arena1v1-host');
+      const board = game.querySelector('.stage-wrap,.reaction-stage,.chess-frame,.solitaire-wrap,.blast-stage,.twentyone-stage,.wpm-stage,.runner-stage,.slope-stage,.nj-stage,.snakeio-stage,.paperio-stage,.arena-stage,.wl-stage,.nd-stage,#football-host,#survivalrace-host,#neontunnel-host,#pixelhoops-host,#neonstack-host,#neonmerge-host,#arena1v1-host,#melymerules-host');
       if (!board) continue;
       // Football already has a play-space; do not nest or resize it twice.
       if (!board.classList.contains('play-space')) {
@@ -3078,9 +3094,9 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/leaderboards/rank-catalog.js?v=43"></script>
-<script src="/games/core/achievements/achievements.js?v=42"></script><script src="/games/core/categories/category-catalog.js?v=42"></script><script src="/games/core/content/game-names.js?v=41.1"></script><script src="/games/core/account/account.js?v=46.2"></script>
+<script src="/games/core/achievements/achievements.js?v=42"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=41.1"></script><script src="/games/core/account/account.js?v=46.2"></script>
 <script src="/site-content.js?v=21.1"></script>
-<script src="/games/core/content/games-content.js?v=42"></script>
+<script src="/games/core/content/games-content.js?v=54"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
 <script>
 
@@ -3109,5 +3125,5 @@ window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySe
 </script>
 <script>
 (()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar||id==='arena1v1')continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge','arena1v1'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='arena1v1'){const w=arena1v1Frame?.contentWindow;if(pause.dataset.wasPlaying==='true')w?.arena1v1Pause?.();else w?.arena1v1TogglePause?.();delete pause.dataset.wasPlaying;return;}if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){if(id==='arena1v1')pause.addEventListener('pointerdown',()=>{pause.dataset.wasPlaying=String(arena1v1Frame?.contentWindow?.arena1v1CurrentState?.()==='game')});pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="/games/titles/arena1v1/host.js?v=53"></script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
+})();</script><script src="/games/titles/arena1v1/host.js?v=53"></script><script src="/games/core/library/game-library.js?v=54"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
 </html>
