@@ -157,9 +157,8 @@ function healPose(heal,now){
  return p;
 }
 
-// V52: weapon-space aim recoil, independent of player yaw/pitch. Radians
-// are shared between the shot ray and reticle. The camera gets only a
-// separate, small, smoothly damped cosmetic impulse.
+// V53: recoil changes the shot ray, never the centered HUD reticle or
+// the player yaw/pitch. The camera gets only a separate micro impulse.
 function resetRecoil(engine,tool=null){
  engine.recoilTool=tool;engine.recoilX=engine.recoilY=engine.kick=engine.kickTarget=0;
 }
@@ -575,7 +574,7 @@ function install(A){
    const sign=new Mesh(this.geometry('plane',3.65,.82),mat);sign.position.y=2.3;g.add(sign);
   }
   hiddenSign(x,z){
-   const g=new Group;g.position.set(x,heightAt(x,z),z);g.rotation.y=.72;this.group.add(g);
+   const g=new Group;g.name="br-secret-sign";g.position.set(x,heightAt(x,z),z);g.rotation.y=Math.atan2(-x,-z);this.group.add(g);
    for(const dx of [-1.25,1.25])this.mesh('box',[.15,1.9,.15],0x72583e,dx,.95,0,g);
    const board=this.mesh('box',[3.05,.68,.12],0xa87e49,0,1.78,0,g);board.material=this.textured('wood',.5,.5);
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
@@ -585,8 +584,9 @@ function install(A){
    const texture=new A.CanvasTexture(canvas);texture.colorSpace=A.srgb;this.textures.set('hidden-sign',texture);
    const mat=new Basic({map:texture,side:DoubleSide});this.materialPool.set('hidden-sign',mat);
    const sign=new Mesh(this.geometry('plane',2.92,.60),mat);sign.position.set(0,1.78,.066);g.add(sign);
+   const back=new Mesh(sign.geometry,mat);back.position.set(0,1.78,-.066);back.rotation.y=Math.PI;g.add(back);
    this.secretSign=g;
-   for(const [dx,dz] of [[-5,-2],[5,-3],[-3,5],[6,4]])if(!this.blocked(x+dx,z+dz,1))this.prop('wood',x+dx,z+dz,'pine');
+   for(const [dx,dz] of [[-4,-7],[6,-4],[7,4],[-6,-6]])if(!this.blocked(x+dx,z+dz,1))this.prop('wood',x+dx,z+dz,'pine');
   }
   landscape(){
    this.groundPatch(TERRAIN_MAX-TERRAIN_MIN,TERRAIN_MAX-TERRAIN_MIN,'grass',0,0,0,7,0xffffff,true);
@@ -601,11 +601,12 @@ function install(A){
    this.landmark('VASUDVAR',105,103,'metal','yard');
    this.landmark('NAPMEZŐ',-105,103,'wood','farm');
    this.landmark('KÖZPONT',0,30,'brick','village');
-   // Small outskirts: trail, two abandoned shelters and a hidden wooden sign.
+   // Small outskirts: trails and two abandoned shelters.
    this.addRoad(-144,26,4,50,'dirt');this.addRoad(146,-46,4,52,'dirt');
    this.house(-145,62,'wood','shed');this.house(145,-9,'metal','shed');
    this.chest(-142,56);this.chest(144,-15);
-   this.hiddenSign(140,-147);
+   // Summit in the central area, with the sign facing the central crossroads.
+   this.hiddenSign(40,-36);
    // Numerous individual harvestable obstacles, with denser forests + open lanes.
    for(let i=0,tries=0;i<175&&tries<1200;tries++){
     const forest=i<58,side=i%2===0?-1:1;
@@ -757,7 +758,16 @@ function install(A){
     if(f===this.e.player)f.pitch=-.25;
     return true;
    }
-   if(a.state==='fall'&&this.e.clock-a.jumpedAt>=.65){this.deployGlider(f);return true;}
+   if(f===this.e.player){
+    if(a.state==='fall'){
+     a.manualGlider=true;this.deployGlider(f);this.airVisual(f);this.uiAt=-1;return true;
+    }
+    if(a.state==='glide'){
+     // Once the player takes manual control, the low-altitude automatic
+     // deployment must not immediately undo the next stow command.
+     a.manualGlider=true;a.state='fall';this.airVisual(f);this.uiAt=-1;return true;
+    }
+   }else if(a.state==='fall'&&this.e.clock-a.jumpedAt>=.65){this.deployGlider(f);return true;}
    return false;
   }
   deployGlider(f){
@@ -783,7 +793,7 @@ function install(A){
     if(this.e.clock>=this.flight.duration)this.jumpAir(f);
     return;
    }
-   const ground=heightAt(f.pos.x,f.pos.z);if(a.state==='fall'&&f.pos.y-ground<=22)this.deployGlider(f);
+   const ground=heightAt(f.pos.x,f.pos.z);if(a.state==='fall'&&f.pos.y-ground<=22&&(f!==this.e.player||!a.manualGlider))this.deployGlider(f);
    const speed=a.state==='glide'?12.6:11.2;
    const mag=Math.hypot(vx,vz);if(mag>1){vx/=mag;vz/=mag;}
    const mix=Math.min(1,dt*6.5);
@@ -849,7 +859,7 @@ function install(A){
    else if(this.gliders.has(f))this.gliders.get(f).visible=false;
   }
 
-  blocked(x,z,r=1){return Math.abs(x)>HALF-3||Math.abs(z)>HALF-3||this.houses.some(h=>Math.abs(h.x-x)<4+r&&Math.abs(h.z-z)<4+r)||this.props.some(p=>!p.dead&&Math.abs(p.x-x)<p.rx+r&&Math.abs(p.z-z)<p.rz+r);}
+  blocked(x,z,r=1){return (this.secretSign&&Math.hypot(x-this.secretSign.position.x,z-this.secretSign.position.z)<4+r)||Math.abs(x)>HALF-3||Math.abs(z)>HALF-3||this.houses.some(h=>Math.abs(h.x-x)<4+r&&Math.abs(h.z-z)<4+r)||this.props.some(p=>!p.dead&&Math.abs(p.x-x)<p.rx+r&&Math.abs(p.z-z)<p.rz+r);}
   house(x,z,kind='brick',variant='home'){
    x=Math.round(x/4)*4+2;z=Math.round(z/4)*4+2;
    this.houses.push({x,z,kind,variant});
@@ -1475,7 +1485,7 @@ function install(A){
    this.hud.querySelector('#br-interact').textContent=near?A.key('door')+' · '+(near.c?'Láda kinyitása':(PROFILES[near.d.item.id]?.label||ITEM_LABEL[near.d.item.id])+' felvétele'):'';
    const air=this.hud.querySelector('#br-air'),state=e.player.brAir?.state;
    air.hidden=this.dead||!this.isAirborne(e.player);
-   if(!air.hidden)air.textContent=state==='bus'?A.key('jump')+' · Kiugrás a szállítóból  ·  '+Math.max(0,Math.ceil(this.flight.duration-e.clock))+' mp':state==='fall'?'Szabadesés · '+A.key('jump')+': ernyő nyitása':'Siklóernyő · védett a földet érésig';
+   if(!air.hidden)air.textContent=state==='bus'?A.key('jump')+' · Kiugrás a szállítóból  ·  '+Math.max(0,Math.ceil(this.flight.duration-e.clock))+' mp':state==='fall'?'Szabadesés · '+A.key('jump')+': ernyő nyitása':'Siklóernyő · '+A.key('jump')+': ernyő összecsukása';
    this.drawMap();
   }
   dispose(){
