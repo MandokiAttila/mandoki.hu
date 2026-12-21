@@ -33,6 +33,74 @@ const between=(a,b,t)=>a+(b-a)*t;
 const pick=(arr,rng=Math.random)=>arr[Math.min(arr.length-1,Math.floor(rng()*arr.length))];
 function rngFor(seed){let x=seed>>>0||1;return ()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296);}
 function rarity(rng=Math.random){const x=rng();return x<.38?0:x<.70?1:x<.88?2:x<.97?3:4;}
+/* V50 – Original cosmetic gestures. All coordinates are avatar-local IK
+   targets, never physics or damage. No external animation/music assets. */
+const EMOTES=Object.freeze({
+ lsign:{label:'Take the L',symbol:'L',duration:5.6},
+ wave:{label:'Integetés',symbol:'👋',duration:3.2},
+ robot:{label:'Robot',symbol:'🤖',duration:5.4},
+ clap:{label:'Taps',symbol:'👏',duration:3.8},
+ victory:{label:'Győzelem',symbol:'★',duration:4.3},
+ goofy:{label:'Goofy',symbol:'😜',duration:5.8},
+ shuffle:{label:'Shuffle',symbol:'♫',duration:5.4},
+ salute:{label:'Tisztelgés',symbol:'✦',duration:3.1}
+});
+const EMOTE_IDS=Object.keys(EMOTES);
+const EMOTE_CANCEL=new Set(['forward','back','left','right','jump','sprint','crouch','shoot','scope','reload','door','edit','pickaxe','rifle','shotgun','sniper','wall','floor','ramp','roof','br-material']);
+const cancelsEmote=id=>EMOTE_CANCEL.has(id)||id.startsWith('br-slot-');
+function activeEmote(f,now){
+ const a=f?.emote,p=a&&EMOTES[a.id];return p&&Number.isFinite(a.start)&&now>=a.start-.001&&now-a.start<p.duration?{id:a.id,time:Math.max(0,now-a.start)}:null;
+}
+function emoteWire(f,now){
+ const a=activeEmote(f,now);return a?[a.id,+a.time.toFixed(2)]:null;
+}
+function validEmoteWire(value){
+ return value==null||Array.isArray(value)&&value.length===2&&typeof value[0]==='string'&&Object.hasOwn(EMOTES,value[0])&&typeof value[1]==='number'&&Number.isFinite(value[1])&&value[1]>=0&&value[1]<=EMOTES[value[0]].duration;
+}
+function remoteEmote(value,now,age){
+ if(!validEmoteWire(value)||!value||age>.8)return null;
+ const time=value[1]+Math.max(0,age);
+ return time<EMOTES[value[0]].duration?{id:value[0],start:now-time}:null;
+}
+function emotePose(id,t){
+ if(!Object.hasOwn(EMOTES,id)||!Number.isFinite(t)||t<0||t>=EMOTES[id].duration)return null;
+ const fade=Math.min(1,t/.19,(EMOTES[id].duration-t)/.22),phase=t*Math.PI*2;
+ const sin=(rate,offset=0)=>Math.sin(phase*rate+offset),cos=(rate,offset=0)=>Math.cos(phase*rate+offset);
+ const pose={weight:clamp(fade,0,1),hip:[0,.926,0],body:[0,0,0],head:[0,0,0],hands:[[-.40,1.05,-.13],[.40,1.05,-.13]],feet:[[-.164,.105,-.04],[.164,.105,.04]],handRot:[[0,0,0],[0,0,0]],footRot:[[0,0,0],[0,0,0]],letter:false};
+ const bounce=(rate,amount=.05)=>pose.hip[1]-=amount*(1+cos(rate))/2;
+ switch(id){
+ case 'lsign':
+  // Original L-shaped holographic sign + alternating sideways heel shuffle.
+  bounce(2.15,.095);pose.hip[0]=.065*sin(1.075);pose.body=[.025,.17*sin(1.075),.14*sin(1.075)];pose.head=[-.06,-.13*sin(1.075),-.10*sin(1.075)];
+  pose.hands=[[-.48,1.08,-.10],[.26,1.79,-.29]];pose.handRot[1]=[-.28,.15,-.22];pose.letter=true;
+  for(let i=0;i<2;i++){const side=i?1:-1,k=(1+sin(1.075,i*Math.PI))/2;pose.feet[i]=[side*(.18+.23*k),.105+.14*k*k,-.20*k];pose.footRot[i]=[-.22*k,side*.26,0];}
+  break;
+ case 'wave':
+  pose.hands[1]=[.43+.09*sin(2.3),1.69+.06*cos(2.3),-.22];pose.handRot[1]=[-.2,0,.60*sin(2.3)];pose.body[2]=.04*sin(1);pose.head[2]=-.08;break;
+ case 'robot':
+  {const step=Math.floor(t*5),a=sin(1.1),f=Math.sin(step*Math.PI/2),g=Math.cos(step*Math.PI/2);
+  bounce(1.1,.035);pose.body=[.07*g,.28*f,.12*g];pose.head=[-.08*g,-.20*f,.12*f];
+  pose.hands=[[-.40-.10*g,1.30+.24*f,-.30],[.40+.10*g,1.30-.24*f,-.30]];pose.handRot=[[0,.6,-.6],[0,-.6,.6]];
+  pose.feet=[[-.21,.105+.06*Math.max(a,0),-.08*f],[.21,.105+.06*Math.max(-a,0),.08*f]];}break;
+ case 'clap':
+  {const sep=.075+.28*(1+cos(2.7))/2;bounce(2.7,.045);pose.hands=[[-sep,1.43,-.44],[sep,1.43,-.44]];pose.handRot=[[0,.6,1.1],[0,-.6,-1.1]];pose.head[0]=.06*sin(2.7);}break;
+ case 'victory':
+  bounce(1.5,.075);pose.body[2]=.09*sin(.75);pose.hands=[[-.42,1.80+.08*sin(1.5),-.13],[.42,1.80-.08*sin(1.5),-.13]];pose.handRot=[[0,0,-.25],[0,0,.25]];
+  pose.feet=[[-.26,.105+.08*Math.max(sin(.75),0),-.08],[.26,.105+.08*Math.max(-sin(.75),0),.08]];break;
+ case 'goofy':
+  bounce(2.2,.10);pose.hip[0]=.10*sin(1.1);pose.body=[.08*cos(1.1),.29*sin(1.1),.23*sin(1.1)];pose.head=[.12*sin(2.2),-.20*sin(1.1),-.22*sin(1.1)];
+  pose.hands=[[-.45-.05*cos(2.2),1.37+.34*sin(1.1),-.28],[.45+.05*cos(2.2),1.37-.34*sin(1.1),-.28]];
+  pose.handRot=[[.15,0,-.7*sin(1.1)],[.15,0,.7*sin(1.1)]];
+  for(let i=0;i<2;i++){const side=i?1:-1,a=sin(1.1,i*Math.PI);pose.feet[i]=[side*(.17+.20*Math.max(a,0)),.105+.20*Math.max(a,0),-.15*a];pose.footRot[i]=[-.28*a,side*.35,0];}break;
+ case 'shuffle':
+  bounce(2.6,.065);pose.hip[0]=.11*sin(1.3);pose.body=[.09,.20*sin(1.3),-.13*sin(1.3)];
+  for(let i=0;i<2;i++){const side=i?1:-1,a=sin(1.3,i*Math.PI);pose.hands[i]=[side*(.37+.08*cos(1.3)),1.28+.18*a,-.25+.13*a];pose.feet[i]=[side*(.19+.10*side*sin(1.3)),.105+.12*Math.max(a,0),.25*a];pose.footRot[i]=[-.11*a,side*.12,0];}break;
+ case 'salute':
+  pose.hands[1]=[.22,1.70,-.31];pose.handRot[1]=[-.07,0,-1.15];pose.hands[0]=[-.33,1.02,.04];pose.head=[-.04,0,0];pose.body=[-.03,0,0];break;
+ }
+ return pose;
+}
+
 function recoil(player,engine,tool,aim,rng=Math.random){
  const p=PROFILES[tool];if(!p)return;
  const scale=aim?.84:1;
@@ -117,6 +185,7 @@ function resolveActions(keys,brKeys,mode,code,state={}){
  const has=a=>matched.includes(a),tool=state.tool,building=isBuildTool(tool);
  // Menu/inventory actions intentionally consume a shared key.
  if(has('br-inventory')&&mode==='br')return ['br-inventory'];
+ if(has('emote')&&!state.airborne&&!state.editing)return ['emote'];
  if(has('help'))return ['help'];
  const out=MOVE_ACTIONS.filter(has);
  if(state.airborne)return out;
@@ -1258,6 +1327,6 @@ function install(A){
  }
  return BattleRoyale;
 }
-const api={HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
+const api={EMOTES,EMOTE_IDS,cancelsEmote,activeEmote,emoteWire,validEmoteWire,remoteEmote,emotePose,HALF,PLAYERS,BOT_COUNT,COST,MATERIALS,MATERIAL_LABEL,COLORS,RARITY,MULT,PROFILES,GUNS,ITEM_LABEL,TIERS,rngFor,rarity,recoil,zonePlan,zoneAt,makeInventory,collect,reload,grant,pay,BR_BINDINGS,BR_DEFAULTS,LOOT_CATEGORIES,LOOT_DEFAULTS,categoryFor,normalizeLoot,modeKeys,normalizeBRKeys,rebindKey,bindConflicts,resolveActions,isBuildTool,swapSlots,lootSlot,install};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ArenaBR47=api;
 })(typeof window==='undefined'?globalThis:window);
