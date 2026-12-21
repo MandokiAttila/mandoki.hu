@@ -333,6 +333,20 @@
     },
     refresh:()=>void checkAndSync()
   };
+  // Arena: private room broadcast, movement only. RPC remains authoritative for events.
+  window.MandokiArenaLive={
+    open(room,onPose,onStatus){
+      const id=window.MandokiSaveAPI.identity(),client=db;if(!id||!client)return null;
+      let channel=null,closed=false,joined=false;
+      const valid=()=>!closed&&db===client&&window.MandokiSaveAPI.identity()===id;
+      (async()=>{try{await client.realtime.setAuth();if(!valid())return;
+        channel=client.channel('arena-v462:'+room,{config:{private:true,broadcast:{self:false,ack:false}}});
+        channel.on('broadcast',{event:'pose'},({payload})=>{if(valid())onPose(payload);});
+        channel.subscribe(status=>{if(!valid())return;joined=status==='SUBSCRIBED';onStatus(joined);});
+      }catch(e){if(valid())onStatus(false);}})();
+      return {send(payload){if(!joined||!valid())return false;void channel.send({type:'broadcast',event:'pose',payload}).catch(()=>{});return true;},close(){closed=true;joined=false;if(channel)void client.removeChannel(channel);}};
+    }
+  };
   window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
   updateHeader();
   const config=window.GAME_ACCOUNT_CONFIG||{};

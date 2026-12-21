@@ -54,7 +54,7 @@ function stopArena1v1(){
 }
 function initArena1v1(){
  stopArena1v1();const frame=document.createElement('iframe');frame.title=window.MandokiGameNames.name('arena1v1','1v1 Aréna');
- frame.allow='fullscreen';frame.allowFullscreen=true;frame.src='/games/titles/arena1v1/index.html?v=46';
+ frame.allow="fullscreen 'none'";frame.src='/games/titles/arena1v1/index.html?v=46.2';
  arena1v1Frame=frame;document.getElementById('arena1v1-host').replaceChildren(frame);
 }
 function arena1v1New(){if(arena1v1Frame?.contentWindow?.arena1v1Home){arena1v1Frame.contentWindow.arena1v1Home();arena1v1Frame.contentWindow.focus();}else initArena1v1();}
@@ -65,8 +65,11 @@ window.addEventListener('online',()=>{const owner=arena1v1Identity();if(!owner)r
 
 // V46: only the current authenticated Arena iframe may open/exchange a room.
 // Leave remains possible after the game session expires, with the original room token.
+let arena1v1LiveHandle=null;
+function arena1v1CloseLive(){arena1v1LiveHandle?.close();arena1v1LiveHandle=null;}
 let arena1v1OnlineRoom=null,arena1v1OnlineEpoch=0,arena1v1OnlineOpenQueue=Promise.resolve();
 function arena1v1CloseOnlineRoom(){
+ arena1v1CloseLive();
  ++arena1v1OnlineEpoch;const r=arena1v1OnlineRoom;arena1v1OnlineRoom=null;
  if(r&&r.owner===arena1v1Identity())void window.MandokiSaveAPI.rpc('arena_room_leave_v46',{p_token:r.token,p_room:r.id}).catch(()=>{});
 }
@@ -75,7 +78,7 @@ async function arena1v1OnlineRPC(source,op,args={}){
  if(op==='leave'){
   const r=arena1v1OnlineRoom;
   if(!r||r.id!==args.p_room)return false;
-  arena1v1OnlineRoom=null;
+  arena1v1CloseLive();arena1v1OnlineRoom=null;
   return window.MandokiSaveAPI.rpc('arena_room_leave_v46',{p_token:r.token,p_room:r.id});
  }
  if(!arena1v1CanLoad(source)||!arena1v1Identity())throw Error('ARENA_SESSION');
@@ -101,3 +104,13 @@ async function arena1v1OnlineRPC(source,op,args={}){
  throw Error('ARENA_ACCESS');
 }
 window.addEventListener('pagehide',arena1v1CloseOnlineRoom);
+
+function arena1v1Live(source,room,onPose,onStatus){
+ if(!arena1v1CanLoad(source)||arena1v1OnlineRoom?.id!==room||arena1v1OnlineRoom.token!==window.MandokiGameSession.token())return null;
+ arena1v1CloseLive();
+ const valid=()=>arena1v1CanLoad(source)&&arena1v1OnlineRoom?.id===room;
+ const handle=window.MandokiArenaLive?.open(room,p=>{if(valid())onPose(p)},state=>{if(valid())onStatus(state)});
+ if(!handle)return null;
+ arena1v1LiveHandle=handle;
+ return {send(p){return valid()&&arena1v1LiveHandle===handle&&handle.send(p)},close(){if(arena1v1LiveHandle===handle)arena1v1CloseLive();else handle.close();}};
+}

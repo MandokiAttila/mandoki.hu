@@ -2836,14 +2836,14 @@ https://github.com/LexLuengas/chessnut-pieces
     let expanded = null;
     const isArena = game => game?.id === 'game-arena1v1';
     const pauseArena = () => {try{document.querySelector('#arena1v1-host iframe')?.contentWindow?.arena1v1PauseForEscape?.()}catch{}};
-    const unlockEscape = () => {try{navigator.keyboard?.unlock?.()}catch{}};
     const nativeGame = () => document.fullscreenElement || document.webkitFullscreenElement;
     function setExpanded(game) {
+      if (expanded === game) return;
       if (expanded) {
         expanded.classList.remove('expanded-game');
         const button = expanded.querySelector('.game-screen-button');
         button.textContent = 'Teljes képernyő';
-        button.title = 'Teljes képernyő';
+        button.title = isArena(expanded) ? 'Kitöltött játéknézet · F11: böngésző teljes képernyő' : 'Teljes képernyő';
         button.setAttribute('aria-pressed', 'false');
       }
       expanded = game;
@@ -2857,13 +2857,13 @@ https://github.com/LexLuengas/chessnut-pieces
     }
     function syncNative() {
       const current = nativeGame();
-      if(!current && isArena(expanded) && expanded.classList.contains('active')){unlockEscape();pauseArena();return;}
+      if(!current && isArena(expanded) && expanded.classList.contains('active'))return;
       setExpanded(current?.matches('.game-view') ? current : null);
     }
     const closeOnMenu = new MutationObserver(() => {
       if (expanded && !expanded.classList.contains('active')) {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        unlockEscape();setExpanded(null);
+        setExpanded(null);
         if (nativeGame() && exit) Promise.resolve(exit.call(document)).catch(() => {});
       }
     });
@@ -2896,7 +2896,7 @@ https://github.com/LexLuengas/chessnut-pieces
       button.type = 'button';
       button.className = 'btn game-screen-button';
       button.textContent = 'Teljes képernyő';
-        button.title = 'Teljes képernyő';
+        button.title = isArena(game) ? 'Kitöltött játéknézet · F11: böngésző teljes képernyő' : 'Teljes képernyő';
       button.setAttribute('aria-pressed', 'false');
       game.querySelector('.game-header').append(button);
       button.addEventListener('keydown', e => {
@@ -2904,7 +2904,7 @@ https://github.com/LexLuengas/chessnut-pieces
       });
       button.onclick = async () => {
         if (expanded === game) {
-          unlockEscape();setExpanded(null);
+          setExpanded(null);
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (nativeGame() && exit) {
             try { await exit.call(document); } catch { if (!nativeGame()) setExpanded(null); }
@@ -2912,8 +2912,11 @@ https://github.com/LexLuengas/chessnut-pieces
           return;
         }
         const enter = game.requestFullscreen || game.webkitRequestFullscreen;
+        // Arena uses viewport fullscreen only. Native fullscreen reserves Escape
+        // (including while the iframe holds pointer lock). Browser F11 is optional.
+        if(isArena(game)){setExpanded(game);return;}
         try {
-          if (enter) { await enter.call(game); setExpanded(game); if(isArena(game)){try{await navigator.keyboard?.lock?.(['Escape'])}catch{}} }
+          if (enter) { await enter.call(game); setExpanded(game); }
           else setExpanded(game);
         } catch {
           setExpanded(game);
@@ -2952,7 +2955,7 @@ let currentDialog=null;
 window.addEventListener('keydown',e=>{if(!currentDialog?.open)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();currentDialog.close();}else if(!['Tab','Enter',' '].includes(e.key))e.preventDefault();},true);
 // Key-up must still reach the game to release any held movement key.
 for(const game of document.querySelectorAll('.game-view')){
- const id=game.id.slice(5),data=info[id];if(!data)continue;
+ const id=game.id.slice(5),data=info[id];if(!data||id==='arena1v1')continue;
  const header=game.querySelector('.game-header'), old=game.querySelector('.controls-hint');
  initial.set(id,old?.textContent.trim()||'');
  const card=[...document.querySelectorAll('.game-card')].find(c=>c.getAttribute('onclick')===`openGame('${id}')`);
@@ -3061,7 +3064,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/leaderboards/rank-catalog.js?v=43"></script>
-<script src="/games/core/achievements/achievements.js?v=42"></script><script src="/games/core/categories/category-catalog.js?v=42"></script><script src="/games/core/content/game-names.js?v=41.1"></script><script src="/games/core/account/account.js?v=42"></script>
+<script src="/games/core/achievements/achievements.js?v=42"></script><script src="/games/core/categories/category-catalog.js?v=42"></script><script src="/games/core/content/game-names.js?v=41.1"></script><script src="/games/core/account/account.js?v=46.2"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/core/content/games-content.js?v=42"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
@@ -3091,6 +3094,6 @@ window.MandokiPauseIcon=(button,paused=false)=>{if(!button)return;const cls='fa-
 window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySelector('#game-'+id+' .game-pause-button'),paused);
 </script>
 <script>
-(()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar)continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge','arena1v1'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='arena1v1'){const w=arena1v1Frame?.contentWindow;if(pause.dataset.wasPlaying==='true')w?.arena1v1Pause?.();else w?.arena1v1TogglePause?.();delete pause.dataset.wasPlaying;return;}if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){if(id==='arena1v1')pause.addEventListener('pointerdown',()=>{pause.dataset.wasPlaying=String(arena1v1Frame?.contentWindow?.arena1v1CurrentState?.()==='game')});pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="/games/titles/arena1v1/host.js?v=46"></script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
+(()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar||id==='arena1v1')continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge','arena1v1'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='arena1v1'){const w=arena1v1Frame?.contentWindow;if(pause.dataset.wasPlaying==='true')w?.arena1v1Pause?.();else w?.arena1v1TogglePause?.();delete pause.dataset.wasPlaying;return;}if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){if(id==='arena1v1')pause.addEventListener('pointerdown',()=>{pause.dataset.wasPlaying=String(arena1v1Frame?.contentWindow?.arena1v1CurrentState?.()==='game')});pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
+})();</script><script src="/games/titles/arena1v1/host.js?v=46.2"></script><script src="/games/core/library/game-library.js?v=41"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=41"></script></body>
 </html>
