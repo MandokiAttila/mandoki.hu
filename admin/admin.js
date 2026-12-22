@@ -129,14 +129,25 @@ async function players(epoch){
  }
  if(!rows.length)list.append(E('p','muted','Nincs találat.'));v.append(list);const pager=E('div','toolbar');const prev=button('Előző 50',()=>{offset=Math.max(0,offset-50);render('players');}),next=button('Következő 50',()=>{offset+=50;render('players');});prev.disabled=offset===0;next.disabled=rows.length<50;pager.append(prev,E('small','',rows.length?`${offset+1}–${offset+rows.length}`:'0 találat'),next);v.append(pager);
 }
+// V59: compare catalog identities, not a hard-coded release size.
+function achievementCatalogError(catalog,serverIds){
+ if(!Array.isArray(catalog)||!catalog.length||catalog.some(a=>!a||typeof a.id!=='string'||!a.id||typeof a.name!=='string'||!a.name||typeof a.icon!=='string'||!a.icon)||new Set(catalog.map(a=>a.id)).size!==catalog.length)return 'A weboldal jelvénykatalógusa hiányos vagy hibás. Töltsd fel a games/core/achievements/achievements.js fájlt, majd Ctrl+F5.';
+ if(!Array.isArray(serverIds)||!serverIds.length||serverIds.some(id=>typeof id!=='string'||!id)||new Set(serverIds).size!==serverIds.length)return 'Az adatbázis jelvénykatalógusa nem ellenőrizhető. Futtasd a V59 SQL-migrációt, majd frissítsd az adminoldalt.';
+ const client=new Set(catalog.map(a=>a.id)),server=new Set(serverIds);
+ const missing=[...server].filter(id=>!client.has(id)),uninstalled=[...client].filter(id=>!server.has(id));
+ if(missing.length||uninstalled.length)return 'A weboldal és az adatbázis jelvénylistája eltér. '+(missing.length?'A weboldalról hiányzik: '+missing.join(', ')+'. ':'')+(uninstalled.length?'Az adatbázisból hiányzik: '+uninstalled.join(', ')+'. ':'')+'Frissítsd a megfelelő fájlokat vagy SQL-migrációkat. A mentés a jelvények védelmében le van tiltva.';
+ return '';
+}
 async function achievementEditor(p,box){
  box.replaceChildren(E('p','muted','Jelvények betöltése…'));
- const catalog=window.MandokiAchievements||[];
- const helper=catalog.find(a=>a.id==='helper'), levels=catalog.filter(a=>/^xp_level_\d+$/.test(a.id)).sort((a,b)=>Number(a.id.split('_').pop())-Number(b.id.split('_').pop()));
- if(catalog.length!==149||!helper||levels.length!==20){box.replaceChildren(E('p','notice','A jelvénykatalógus nem a V39-es, 149 elemes változat. Töltsd fel a games/achievements.js fájlt is, majd frissítsd az adminoldalt (Ctrl+F5). A mentés biztonsági okból le van tiltva.'));return;}
+ const catalog=window.MandokiAchievements;
  const current=await rpc('site_admin_achievements_v33',{p_user:p.user_id});if(!box.isConnected)return;
- const previous=[...(current.earned||[])];let checked=new Set(previous);
- if(previous.some(id=>!catalog.some(a=>a.id===id))){box.replaceChildren(E('p','notice','Az adatbázis újabb jelvényeket tartalmaz, mint az adminfelület. Frissítsd a katalógust; mentés letiltva.'));return;}
+ const error=achievementCatalogError(catalog,current?.catalog_ids);
+ if(error){box.replaceChildren(E('p','notice',error));return;}
+ const known=new Set(catalog.map(a=>a.id));
+ if(!Array.isArray(current.earned)||current.earned.some(id=>!known.has(id))||new Set(current.earned).size!==current.earned.length){box.replaceChildren(E('p','notice','A játékos mentett jelvénylistája nem ellenőrizhető. A mentés a meglévő jelvények védelmében le van tiltva.'));return;}
+ const previous=[...current.earned];let checked=new Set(previous);
+ const helper=catalog.find(a=>a.id==='helper'),levels=catalog.filter(a=>/^xp_level_\d+$/.test(a.id)).sort((a,b)=>Number(a.id.split('_').pop())-Number(b.id.split('_').pop()));
  box.replaceChildren(E('h3','','Achievementek – '+p.nickname),E('p','muted','Pipáld be a kiosztandó teljesítményeket, majd mentsd. A kivett jelvény visszavonásra kerül, és automatikusan nem tér vissza.'));
  if(current.is_admin)box.append(E('p','muted','Adminisztrátor jelvény: aktív, szerepkörhöz kötött.'));
  const tools=E('div','row ach-admin-controls'), groups=E('div','stack ach-admin-groups'), count=E('small','muted');
@@ -146,8 +157,8 @@ async function achievementEditor(p,box){
    for(const a of items){const tone=a.id==='helper'?'helper':a.family?a.rarity:['first_game','first_win','explorer','record_breaker'].includes(a.id)?'common':'epic';const l=E('label','ach-'+tone),inp=E('input'),icon=E('i','fa-solid fa-'+a.icon+' ach-mini');inp.type='checkbox';inp.checked=checked.has(a.id);inp.onchange=()=>{if(inp.checked)checked.add(a.id);else checked.delete(a.id);updateCount();};l.title=a.description;l.append(inp,icon,E('span','',a.name+(a.id==='helper'?' · Csak admin':'')));grid.append(l);}
    panel.append(grid);groups.append(panel);
   }
-  section('Segítő – kézi kiosztás','Kizárólag adminisztrátori adományozás; megszerezhető jelvényként nem jelenik meg.',[helper]);
-  section('XP-szintjelvények (5–100)','Minden szintjelvény külön adható vagy vonható vissza, az XP módosítása nélkül.',levels);
+  if(helper)section('Segítő – kézi kiosztás','Kizárólag adminisztrátori adományozás; megszerezhető jelvényként nem jelenik meg.',[helper]);
+  if(levels.length)section('XP-szintjelvények ('+levels[0].id.split('_').pop()+'–'+levels[levels.length-1].id.split('_').pop()+')','Minden szintjelvény külön adható vagy vonható vissza, az XP módosítása nélkül.',levels);
   section('Játék- és egyéb teljesítmények','A korábbi jelvények és a pontszámfokozatok külön kezelhetők.',catalog.filter(a=>a!==helper&&!levels.includes(a)));
  }
  tools.append(button('Mind kijelölése',()=>{checked=new Set(catalog.map(x=>x.id));draw();}),button('Mind törlése a kijelölésből',()=>{checked.clear();draw();}),button('Jelvények mentése',()=>run(async()=>{if(!confirm('Elmented '+p.nickname+' jelvényeinek módosítását?'))return;await rpc('site_admin_achievements_save_v33',{p_user:p.user_id,p_ids:[...checked],p_previous:previous});await achievementEditor(p,box);status('Achievementek mentve.');}),'primary'),button('Bezárás',()=>{box.hidden=true;}));box.append(count,tools,groups);draw();
