@@ -27,5 +27,13 @@ window.MandokiSite=(()=>{
     for(const [key,value] of Object.entries({'--accent':a,'--accent-2':b,'--theme-primary-start':start,'--theme-primary-end':end,'--theme-on-primary':ink}))root.style.setProperty(key,value);
     root.dataset.mandokiPalette='active';
   }
-  return {load,safeUrl,icon,colors};
+  // Static head is authoritative fallback; saved SEO overrides are optional and text-only.
+  function seo(d){
+    if(!d||typeof d!=='object')return;
+    const valid=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max;
+    const set=(sel,value)=>{const el=document.querySelector(sel);if(el)el.setAttribute('content',value);};
+    if(valid(d.seoTitle,100)){const v=d.seoTitle.trim();document.title=v;set('meta[property="og:title"]',v);set('meta[name="twitter:title"]',v);}
+    if(valid(d.seoDescription,300)){const v=d.seoDescription.trim();set('meta[name="description"]',v);set('meta[property="og:description"]',v);set('meta[name="twitter:description"]',v);}
+  }
+  return {load,safeUrl,icon,colors,seo};
 })();

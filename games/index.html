@@ -3,8 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>mandoki.hu/games</title>
-  <meta name="description" content="Unatkozol a szünetben, lyukasórán vagy otthon? Nézz fel a mandoki.hu/games oldalra! Ingyenes böngészős játékok, rekordok és XP-ranglista vár!">
+  <title>mandoki.hu - ingyenes online játékok</title>
+  <meta name="description" content="Ingyenes online játékok böngészőből, letöltés nélkül – akár iskolai gépeken is. Játssz, gyűjts XP-t, szerezz jelvényeket és dönts rekordokat!">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mandoki.hu/games/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="mandoki.hu">
+  <meta property="og:title" content="mandoki.hu - ingyenes online játékok">
+  <meta property="og:description" content="Ingyenes online játékok böngészőből, letöltés nélkül – akár iskolai gépeken is. Játssz, gyűjts XP-t, szerezz jelvényeket és dönts rekordokat!">
+  <meta property="og:url" content="https://mandoki.hu/games/">
+  <meta property="og:image" content="https://mandoki.hu/assets/brand/ma-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Mándoki Attila MA logó">
+  <meta property="og:locale" content="hu_HU">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="mandoki.hu - ingyenes online játékok">
+  <meta name="twitter:description" content="Ingyenes online játékok böngészőből, letöltés nélkül – akár iskolai gépeken is. Játssz, gyűjts XP-t, szerezz jelvényeket és dönts rekordokat!">
+  <meta name="twitter:image" content="https://mandoki.hu/assets/brand/ma-512.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/ma-favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/ma-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/ma-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#101626">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -85,6 +106,10 @@
       color: #fff;
       box-shadow: 0 10px 24px rgba(59, 130, 246, 0.25);
     }
+
+    .brand-badge { flex: 0 0 42px; overflow: hidden; }
+    .brand-badge img { display: block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+    .brand > div:last-child { min-width:0; }
 
     .brand-title {
       font-size: 1.15rem;
@@ -1877,7 +1902,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     <p id="game-load-status" role="status" hidden style="text-align:center;margin:10px 0"></p>
     <div class="topbar">
       <div class="brand">
-        <div class="brand-badge"><i class="fa-solid fa-gamepad"></i></div>
+        <div class="brand-badge"><img src="/assets/brand/ma-192.png" width="42" height="42" alt="" aria-hidden="true"></div>
         <div>
           <div class="brand-title">mandoki.hu/games</div>
           <div class="brand-sub">Böngészős játékközpont</div>
@@ -1893,14 +1918,14 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 
     <!-- FŐMENÜ -->
     <section id="menu-view">
-      <div class="account-strip" aria-label="Játékos profil">
+      <div data-nosnippet class="account-strip" aria-label="Játékos profil">
         <div class="account-xp" id="ac-xp-panel" hidden><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small><button class="btn" type="button" id="ac-leaderboard"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranglista megtekintése</button></div>
         <div class="account-side"><button type="button" class="btn btn-primary" id="ac-profile-btn">Bejelentkezés</button><button type="button" id="ac-profile-hint" hidden>Kattints a profiladataid megtekintéséhez</button><span class="account-sync" id="ac-sync" aria-live="polite"></span></div>
       </div>
 
       <div class="hero">
         <h1>Válassz egy játékot</h1>
-        <p>Válassz a saját játékaink vagy a külső játékok közül.</p>
+        <p>Ingyenes böngészős játékok, letöltés nélkül, akár iskolai gépeken is.</p>
       </div>
 
       <p id="site-announcement" hidden role="status" style="padding:12px;margin:0 0 16px;border:1px solid var(--border);border-radius:12px;white-space:pre-wrap"></p>
@@ -1966,7 +1991,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 1. 2048 -->
-    <section class="game-view" id="game-g2048">
+    <section data-nosnippet class="game-view" id="game-g2048">
       <div class="game-header">
         <div class="game-title-group">
           <h2>2048</h2>
@@ -1997,7 +2022,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 2. KÍGYÓ -->
-    <section class="game-view" id="game-snake">
+    <section data-nosnippet class="game-view" id="game-snake">
       <div class="game-header">
         <div class="game-title-group">
           <h2>Klasszikus Snake</h2>
@@ -2030,7 +2055,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 3. TETRIS -->
-    <section class="game-view" id="game-tetris">
+    <section data-nosnippet class="game-view" id="game-tetris">
       <div class="game-header">
         <div class="game-title-group">
           <h2>Tetris</h2>
@@ -2057,7 +2082,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 4. DÍNÓ -->
-    <section class="game-view" id="game-dino">
+    <section data-nosnippet class="game-view" id="game-dino">
       <div class="game-header">
         <div class="game-title-group">
           <h2>Dínós játék</h2>
@@ -2078,7 +2103,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 5. REFLEX TESZT -->
-    <section class="game-view" id="game-reaction">
+    <section data-nosnippet class="game-view" id="game-reaction">
       <div class="game-header">
         <div class="game-title-group"><h2>Reflex teszt</h2><span class="stat-pill">Eredmény: <span id="reaction-best">—</span></span></div>
         <button class="btn btn-primary" onclick="startReaction()">Új próba</button>
@@ -2093,7 +2118,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
     <!-- 6. PASZIÁNSZ -->
-    <section class="game-view" id="game-chess">
+    <section data-nosnippet class="game-view" id="game-chess">
       <div class="game-header"><div class="game-title-group"><h2>Sakk</h2></div><button class="btn btn-primary" id="chess-restart" onclick="chessRestartOrResign()">Új parti</button></div>
       <div class="chess-area">
       <div id="chess-lobby" class="chess-lobby">
@@ -2131,7 +2156,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 
 
     
-    <section class="game-view" id="game-solitaire">
+    <section data-nosnippet class="game-view" id="game-solitaire">
       <div class="game-header">
         <div class="game-title-group"><h2>Pasziánsz</h2><span class="stat-pill">Lépések: <span id="sol-moves">0</span></span><span class="stat-pill">Játékidő: <span id="sol-time">00:00</span></span><span class="stat-pill">Kivitel: <span id="sol-finish-time">—</span></span></div>
         <div class="game-subcontrols" style="margin-top:0">
@@ -2166,7 +2191,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
 
-    <section class="game-view" id="game-blast">
+    <section data-nosnippet class="game-view" id="game-blast">
       <div class="game-header">
         <div class="game-title-group"><h2>Block Blast</h2><span class="stat-pill">Pont: <span id="blast-score">0</span></span><span class="stat-pill">Rekord: <span id="blast-best">0</span></span></div>
         <button class="btn btn-primary" type="button" onclick="initBlast()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
@@ -2182,7 +2207,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       <p class="blast-status" id="blast-status" role="status">Helyezd el a három alakzatot!</p>
     </section>
 
-    <section class="game-view" id="game-21">
+    <section data-nosnippet class="game-view" id="game-21">
       <div class="game-header">
         <div class="game-title-group"><h2>21 – Kártyapárbaj</h2><span class="stat-pill">Te: <span id="twentyone-total">0</span></span><span class="stat-pill"><span data-21-bot-name>Gép</span>: <span id="twentyone-machine-total">0</span></span></div>
         <button class="btn btn-primary" id="twentyone-mode-back" type="button" onclick="twentyoneBack()" hidden>Módváltás</button>
@@ -2214,7 +2239,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       </div>
     </section>
 
-    <section class="game-view" id="game-wpm">
+    <section data-nosnippet class="game-view" id="game-wpm">
       <div class="game-header">
         <div class="game-title-group"><h2>WPM – Gépelési teszt</h2><span class="stat-pill">Idő: <span id="wpm-time">60</span> mp</span><span class="stat-pill">WPM: <span id="wpm-speed">0</span></span><span class="stat-pill">Pontosság: <span id="wpm-accuracy">100</span>%</span><span class="stat-pill">Rekord: <span id="wpm-best">0</span></span></div>
         <button class="btn btn-primary" type="button" onclick="initWpm(true)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Új teszt</button>
@@ -2245,7 +2270,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     </section>
 
 
-    <section class="game-view" id="game-runner">
+    <section data-nosnippet class="game-view" id="game-runner">
       <div class="game-header">
         <div class="game-title-group"><h2>City Runner</h2><span class="stat-pill">Pont: <span id="runner-score">0</span></span><span class="stat-pill">Érmék: <span id="runner-coins">0</span></span><span class="stat-pill">Rekord: <span id="runner-best">0</span></span><span class="stat-pill">Tempó: <span id="runner-speed">1,0×</span></span></div>
         <button class="btn btn-primary" type="button" onclick="initRunner()"><i class="fa-solid fa-rotate-right"></i> Új játék</button>
@@ -2257,7 +2282,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       <div class="runner-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-runner="left" aria-label="Balra">←</button><button class="btn" type="button" data-runner="up" aria-label="Ugrás">↑ Ugrás</button><button class="btn" type="button" data-runner="down" aria-label="Csúszás">↓</button><button class="btn" type="button" data-runner="right" aria-label="Jobbra">→</button></div>
     </section>
 
-    <section class="game-view" id="game-snakeio">
+    <section data-nosnippet class="game-view" id="game-snakeio">
       <div class="game-header"><div class="game-title-group"><h2>Snake.io</h2><span class="stat-pill">Méret: <span id="sio-score">20</span></span><span class="stat-pill">Rekord: <span id="sio-best">0</span></span><span class="stat-pill">Helyezés: <span id="sio-rank">–</span></span></div><button class="btn btn-primary" type="button" id="sio-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="sio-pause">Szünet</button></div>
       <p class="controls-hint">Válassz egeres vagy billentyűzetes irányítást. Gyorsítás: SPACE vagy egérgomb (méretbe kerül). P: szünet.</p>
       <div class="snakeio-stage"><canvas id="sio-canvas" width="760" height="475" aria-label="Snake.io aréna"></canvas><div class="sio-leader"><strong>Aréna ranglista</strong><ol id="sio-leaders"></ol></div><div id="sio-overlay" class="board-overlay active"><div class="overlay-badge"><i class="fa-solid fa-worm"></i></div><h3 id="sio-title" class="overlay-title">Snake.io</h3><p class="overlay-desc" id="sio-description">Gyűjts fénygömböket és növekedj!</p><div id="sio-modes" role="group" aria-label="Irányítási mód">
@@ -2273,21 +2298,21 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       <div class="sio-controls"><button class="btn btn-primary" id="sio-boost" type="button"><i class="fa-solid fa-bolt"></i> Gyorsítás</button></div>
     </section>
 
-    <section class="game-view" id="game-paperio">
+    <section data-nosnippet class="game-view" id="game-paperio">
       <div class="game-header"><div class="game-title-group"><h2>Paper.io</h2><span class="stat-pill">Terület: <span id="pio-score">0%</span></span><span class="stat-pill">Rekord: <span id="pio-best">0%</span></span><span class="stat-pill">Helyezés: <span id="pio-rank">–</span></span></div><button class="btn btn-primary" type="button" id="pio-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="pio-pause">Szünet</button></div>
       <p class="controls-hint">WASD / nyilak: fordulás · P: szünet · Mobilon húzd az ujjad vagy használd a nyilakat. Térj vissza a saját területedre, hogy új mezőket foglalj!</p>
       <div class="paperio-stage"><canvas id="pio-canvas" width="760" height="475" aria-label="Paper.io területfoglaló aréna"></canvas><div class="sio-leader"><strong>Aréna ranglista</strong><ol id="pio-leaders"></ol></div><div id="pio-overlay" class="board-overlay active"><div class="overlay-badge"><i class="fa-solid fa-draw-polygon"></i></div><h3 id="pio-title" class="overlay-title">Paper.io</h3><p id="pio-description" class="overlay-desc">Foglalj területet!</p><button id="pio-start" class="btn btn-primary" type="button">Indítás</button></div></div>
       <div class="pio-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-pio-dir="2" aria-label="Balra">←</button><button class="btn" type="button" data-pio-dir="3" aria-label="Fel">↑</button><button class="btn" type="button" data-pio-dir="1" aria-label="Le">↓</button><button class="btn" type="button" data-pio-dir="0" aria-label="Jobbra">→</button></div>
     </section>
 
-    <section class="game-view" id="game-neonjump">
+    <section data-nosnippet class="game-view" id="game-neonjump">
       <div class="game-header"><div class="game-title-group"><h2>Neon Jump</h2><span class="stat-pill">Pont: <span id="nj-score">0</span></span><span class="stat-pill">Rekord: <span id="nj-best">0</span></span><span class="stat-pill">Szint: <span id="nj-level">1</span></span></div><button class="btn btn-primary" type="button" id="nj-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="nj-pause">Szünet</button></div>
       <p class="controls-hint">← → / A D: irányítás · SPACE / P: indítás vagy szünet. Automatikus ugrás. Mobilon tartsd nyomva a bal/jobb gombot vagy érintsd meg a játéktér megfelelő felét.</p>
       <div class="nj-legend" aria-label="Platformtípusok"><span><i style="--nj-color:#5be5a1"></i> Tartós</span><span><i style="--nj-color:#fbbf55"></i> Egyszeri</span><span><i class="nj-danger-icon" aria-hidden="true">▲</i> Tüskés – veszélyes</span><span><i class="nj-boost-icon" style="--nj-color:#52d9ff" aria-hidden="true">+</i> Szuperugrás – biztonságos</span></div>
       <div class="nj-stage"><canvas id="nj-canvas" width="400" height="600" aria-label="Neon Jump játéktér"></canvas><div class="board-overlay active" id="nj-overlay"><div class="overlay-badge"><i class="fa-solid fa-arrow-up"></i></div><h3 class="overlay-title" id="nj-title">Neon Jump</h3><p class="overlay-desc" id="nj-description">Ugrálj egyre magasabbra!</p><button class="btn btn-primary" type="button" id="nj-start">Indítás</button></div></div>
       <div class="nj-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-nj-dir="-1" aria-label="Balra">← Balra</button><button class="btn" type="button" data-nj-dir="1" aria-label="Jobbra">Jobbra →</button></div>
     </section>
-    <section class="game-view" id="game-wordle">
+    <section data-nosnippet class="game-view" id="game-wordle">
 <div class="game-header"><div class="game-title-group"><h2>Word.le</h2><span class="stat-pill">Próbálkozás: <span id="wl-attempt">0/6</span></span><span class="stat-pill">Rekordpont: <span id="wl-best">0</span>/6</span></div><button class="btn btn-primary" type="button" id="wl-new">Új szó</button></div>
 <p class="controls-hint">Írd be az ötkarakteres szót, majd Enter. Zöld: jó helyen · sárga: rossz helyen · szürke: nincs több ilyen betű. Magyar módban az ékezetek számítanak; a cs, sz stb. két mező.</p>
 <div class="wl-stage">
@@ -2297,15 +2322,15 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 <div id="wl-keyboard" class="wl-keyboard" aria-label="Játékbillentyűzet"></div>
 <div class="wl-legend"><span><i style="background:#397c42"></i>Jó helyen</span><span><i style="background:#9a761c"></i>Rossz helyen</span><span><i style="background:#50535b"></i>Nincs / többlet</span></div>
 </div></section>
-    <section class="game-view" id="game-neontunnel"><div class="game-header"><div class="game-title-group"><h2>Neon Tunnel</h2></div><button class="btn btn-primary" type="button" onclick="neonTunnelNew()">Új futam</button></div><div class="play-space" id="neontunnel-host"></div></section>
-    <section class="game-view" id="game-pixelhoops"><div class="game-header"><div class="game-title-group"><h2>Pixel Hoops</h2></div><button class="btn btn-primary" type="button" onclick="pixelHoopsNew()">Új játék</button></div><div class="play-space" id="pixelhoops-host"></div></section>
-    <section class="game-view" id="game-neonstack"><div class="game-header"><div class="game-title-group"><h2>Neon Stack</h2></div><button class="btn btn-primary" type="button" onclick="neonStackNew()">Új játék</button></div><div class="play-space" id="neonstack-host"></div></section>
-    <section class="game-view" id="game-neonmerge"><div class="game-header"><div class="game-title-group"><h2>Neon Merge</h2></div><button class="btn btn-primary" type="button" onclick="neonMergeNew()">Új játék</button></div><div class="play-space" id="neonmerge-host"></div></section>
-    <section class="game-view" id="game-melymerules"><div class="game-header"><div class="game-title-group"><h2>Mélymerülés</h2></div><button class="btn btn-primary" type="button" onclick="melymerulesNew()">Új játék</button></div><div class="play-space" id="melymerules-host"></div></section>
-    <section class="game-view" id="game-arena1v1"><div class="game-header"><div class="game-title-group"><h2>1v1 Aréna</h2></div><button class="btn btn-primary" type="button" onclick="arena1v1New()">Új játék</button></div><div class="play-space" id="arena1v1-host"></div></section>
-    <section class="game-view" id="game-survivalrace"><div class="game-header"><div class="game-title-group"><h2>Survival Race</h2></div><button class="btn btn-primary" type="button" onclick="survivalRaceNew()">Új futam</button></div><div class="play-space" id="survivalrace-host"></div></section>
-    <section class="game-view" id="game-football"><div class="game-header"><div class="game-title-group"><h2>Dr Football</h2><span class="stat-pill">Eredmény: <span id="football-score">0 : 0</span></span><span class="stat-pill">Idő: <span id="football-clock">00:00</span></span></div><button class="btn btn-primary" type="button" onclick="footballNew()">Új mérkőzés</button></div><div class="play-space" id="football-host"></div></section>
-    <section class="game-view" id="game-neondash">
+    <section data-nosnippet class="game-view" id="game-neontunnel"><div class="game-header"><div class="game-title-group"><h2>Neon Tunnel</h2></div><button class="btn btn-primary" type="button" onclick="neonTunnelNew()">Új futam</button></div><div class="play-space" id="neontunnel-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-pixelhoops"><div class="game-header"><div class="game-title-group"><h2>Pixel Hoops</h2></div><button class="btn btn-primary" type="button" onclick="pixelHoopsNew()">Új játék</button></div><div class="play-space" id="pixelhoops-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-neonstack"><div class="game-header"><div class="game-title-group"><h2>Neon Stack</h2></div><button class="btn btn-primary" type="button" onclick="neonStackNew()">Új játék</button></div><div class="play-space" id="neonstack-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-neonmerge"><div class="game-header"><div class="game-title-group"><h2>Neon Merge</h2></div><button class="btn btn-primary" type="button" onclick="neonMergeNew()">Új játék</button></div><div class="play-space" id="neonmerge-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-melymerules"><div class="game-header"><div class="game-title-group"><h2>Mélymerülés</h2></div><button class="btn btn-primary" type="button" onclick="melymerulesNew()">Új játék</button></div><div class="play-space" id="melymerules-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-arena1v1"><div class="game-header"><div class="game-title-group"><h2>1v1 Aréna</h2></div><button class="btn btn-primary" type="button" onclick="arena1v1New()">Új játék</button></div><div class="play-space" id="arena1v1-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-survivalrace"><div class="game-header"><div class="game-title-group"><h2>Survival Race</h2></div><button class="btn btn-primary" type="button" onclick="survivalRaceNew()">Új futam</button></div><div class="play-space" id="survivalrace-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-football"><div class="game-header"><div class="game-title-group"><h2>Dr Football</h2><span class="stat-pill">Eredmény: <span id="football-score">0 : 0</span></span><span class="stat-pill">Idő: <span id="football-clock">00:00</span></span></div><button class="btn btn-primary" type="button" onclick="footballNew()">Új mérkőzés</button></div><div class="play-space" id="football-host"></div></section>
+    <section data-nosnippet class="game-view" id="game-neondash">
       <div class="game-header"><div class="game-title-group"><h2>Neon Dash</h2><span class="stat-pill">Haladás: <span id="nd-progress">0%</span></span><span class="stat-pill">Rekord: <span id="nd-best">0%</span></span><span class="stat-pill">Próba: <span id="nd-attempt">0</span></span></div><button class="btn btn-primary" type="button" id="nd-restart">Új menet</button><button class="btn" type="button" id="nd-pause">Szünet</button></div>
       <p class="controls-hint">SPACE / ↑ / W / érintés: kocka – ugrás; űrhajó és wave – nyomva emelkedik, elengedve süllyed; golyó – gravitációváltás a talajon; UFO – újabb ugrás gombnyomásra. Fordított gravitációban az irányok megfordulnak. P: szünet. Gyakorlás: XP és rekord nélkül.</p>
       <div class="nd-tools"><label>Pálya: <select id="nd-level"><option value="0">Electric Dawn – Klasszikus · normál</option><option value="1">Pulse Circuit – Klasszikus · nehéz</option><option value="2">Aftershock – Klasszikus · extrém</option><option value="3" selected>Neon Horizon – Könnyű · 85 mp</option><option value="4">Skyline Rush – Normál · 99 mp</option><option value="5">Voltage Rift – Nehéz · 100 mp</option><option value="6">Gravity Breaker – Nagyon nehéz · 105 mp</option><option value="7">Overdrive – Extrém · 121 mp</option></select></label><label><input id="nd-practice" type="checkbox"> Gyakorlómód</label><label><input id="nd-auto" type="checkbox" checked> Automatikus újrapróbálás</label><span id="nd-checkpoint">Normál menet</span><strong id="nd-form" aria-live="off">Kocka</strong></div>
@@ -2313,7 +2338,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       <div class="nd-stage"><canvas id="nd-canvas" width="960" height="540" aria-label="Neon Dash – érintsd meg az ugráshoz"></canvas><div class="board-overlay active" id="nd-overlay"><div class="overlay-badge"><i class="fa-solid fa-cube"></i></div><h3 class="overlay-title" id="nd-title">Neon Dash</h3><p class="overlay-desc" id="nd-description">Juss el a pálya végéig!</p><button class="btn btn-primary" type="button" id="nd-start">Indítás</button></div></div>
       <p class="nd-caption">Piros tüskék és fűrészek: veszély · Sárga pad/gömb: ugrás · Színes portálok: játékmód, méret, gravitáció vagy sebesség váltása</p>
     </section>
-    <section class="game-view" id="game-slope">
+    <section data-nosnippet class="game-view" id="game-slope">
       <div class="game-header">
         <div class="game-title-group"><h2>Neon Slope</h2><span class="stat-pill">Pont: <span id="slope-score">0</span></span><span class="stat-pill">Rekord: <span id="slope-best">0</span></span><span class="stat-pill">Sebesség: <span id="slope-speed">54</span> km/h</span></div>
         <button class="btn btn-primary" type="button" id="slope-restart"><i class="fa-solid fa-rotate-right"></i> Új játék</button><button class="btn" type="button" id="slope-pause">Szünet</button>
@@ -2326,7 +2351,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
       <div class="slope-controls" aria-label="Mobil irányítás"><button class="btn" type="button" data-slope-dir="-1" aria-label="Balra">← Balra</button><button class="btn" type="button" data-slope-jump="1" aria-label="Ugrás">↑ Ugrás</button><button class="btn" type="button" data-slope-dir="1" aria-label="Jobbra">Jobbra →</button></div>
     </section>
 
-    <section class="game-view" id="game-arena">
+    <section data-nosnippet class="game-view" id="game-arena">
       <div class="game-header"><div class="game-title-group"><h2>Neon Arena – FPS</h2><span class="stat-pill">Robot: <span id="arena-score">0</span>/<span id="arena-target">12</span></span><span class="stat-pill">Hullám: <span id="arena-wave">1</span>/3</span><span class="stat-pill">Idő: <span id="arena-time">210</span> mp</span><span class="stat-pill">Rekord: <span id="arena-best">0</span></span></div><button class="btn btn-primary" type="button" onclick="initArena()">Új játék</button></div>
       <p class="controls-hint">WASD: mozgás · Egér: nézelődés minden irányba · Kattintás / Space: fényimpulzus · Szenzor: dupla találati érték · Esc / P: szünet. Mobilon joystick és húzás.</p>
       <div class="arena-stage">
@@ -3077,7 +3102,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 })();
 </script>
 
-<dialog id="ac-dialog" aria-labelledby="ac-title">
+<div data-nosnippet><dialog id="ac-dialog" aria-labelledby="ac-title">
   <div class="account-dialog-head"><h2 id="ac-title">Bejelentkezés</h2><button type="button" class="btn" id="ac-close" aria-label="Bezárás">✕</button></div>
   <form id="ac-auth-form">
     <label id="ac-name-wrap" hidden>Becenév<input id="ac-name" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Játékosneved"></label>
@@ -3097,16 +3122,16 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
     <div class="account-delete-area"><button class="btn account-danger" type="button" id="ac-request-delete">Fióktörlés kérése</button><p id="ac-delete-state" role="status" aria-live="polite"></p><button class="btn" type="button" id="ac-cancel-delete" hidden>Kérelem visszavonása</button></div>
   </div>
   <p id="ac-status" role="status" aria-live="polite"></p>
-</dialog>
-<dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><select id="ac-rank-category" aria-label="Ranglista kategória" hidden></select><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog>
+</dialog></div>
+<div data-nosnippet><dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><select id="ac-rank-category" aria-label="Ranglista kategória" hidden></select><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog></div>
 <script src="/ui-v321.js?v=32.1"></script>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/leaderboards/rank-catalog.js?v=58"></script>
 <script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=58"></script>
-<script src="/site-content.js?v=21.1"></script>
-<script src="/games/core/content/games-content.js?v=56"></script>
-<dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
+<script src="/site-content.js?v=60"></script>
+<script src="/games/core/content/games-content.js?v=60"></script>
+<div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>
 <script>
 
 (()=>{'use strict';

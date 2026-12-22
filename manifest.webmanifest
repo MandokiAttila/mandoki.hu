@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "mandoki.hu - Mándoki Attila",
+  "short_name": "mandoki.hu",
+  "lang": "hu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101626",
+  "theme_color": "#101626",
+  "icons": [
+    {
+      "src": "/assets/brand/ma-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/ma-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
