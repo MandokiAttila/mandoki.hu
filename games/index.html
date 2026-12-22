@@ -1861,7 +1861,9 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
 #melymerules-host{display:block!important;flex:1 1 0;min-height:0;width:100%;padding:0!important;overflow:hidden}
 #melymerules-host iframe{display:block;width:100%;height:100%;border:0;border-radius:12px;background:#0e111a;touch-action:manipulation}
 </style>
-</head>
+<style>
+@media (pointer:coarse){html:has(#game-melymerules.active) body{position:fixed;inset:0 auto auto 0;width:100%;height:var(--game-visible-height,100dvh);margin:0;transform:translateY(var(--mm-vv-top,0px))}body.mm-keyboard:has(#game-melymerules.active) .topbar,body.mm-keyboard:has(#game-melymerules.active) #game-melymerules .game-header{display:none}body.mm-keyboard:has(#game-melymerules.active) #game-melymerules{padding:2px}}
+</style></head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCHDMCR"></script>
 <script>
 
@@ -2535,8 +2537,10 @@ function neonStackPauseState(source,paused){if(activeGame==='neonstack'&&source=
 function neonMergePauseState(source,paused){if(activeGame==='neonmerge'&&source===neonMergeFrame?.contentWindow){window.MandokiSetGamePause?.('neonmerge',paused===true);if(paused)window.MandokiSaves?.flushActive();}}
 let melymerulesFrame=null,melymerulesOwner=null;
 function melymerulesIdentity(source){const owner=window.MandokiSaveAPI?.identity();return source===melymerulesFrame?.contentWindow&&activeGame==='melymerules'&&owner&&owner===melymerulesOwner&&window.MandokiGameSession?.token()&&window.MandokiGameSession.canPlay()?owner:null;}
-function stopMelymerules(){melymerulesFrame?.remove();melymerulesFrame=null;melymerulesOwner=null;}
-function initMelymerules(){stopMelymerules();melymerulesOwner=window.MandokiSaveAPI?.identity();const f=document.createElement('iframe');f.title='Mélymerülés';f.src='/games/titles/melymerules/index.html?v=57';f.allow='fullscreen';f.allowFullscreen=true;melymerulesFrame=f;document.getElementById('melymerules-host').replaceChildren(f);}
+function mmViewport(){const v=window.visualViewport;const active=activeGame==='melymerules';const focused=active&&melymerulesFrame?.contentDocument?.activeElement?.matches('input,textarea');const compact=active&&matchMedia('(pointer:coarse)').matches&&!!v&&(focused||innerHeight-v.height>100)&&v.height<520;document.body.classList.toggle('mm-keyboard',compact);document.documentElement.style.setProperty('--mm-vv-top',active&&v?Math.round(v.offsetTop)+'px':'0px');if(active&&v)document.documentElement.style.setProperty('--game-visible-height',Math.round(v.height)+'px');}
+window.visualViewport?.addEventListener('resize',mmViewport);window.visualViewport?.addEventListener('scroll',mmViewport);window.addEventListener('resize',mmViewport);
+function stopMelymerules(){document.body.classList.remove('mm-keyboard');melymerulesFrame?.remove();melymerulesFrame=null;melymerulesOwner=null;}
+function initMelymerules(){stopMelymerules();melymerulesOwner=window.MandokiSaveAPI?.identity();const f=document.createElement('iframe');f.title='Mélymerülés';f.src='/games/titles/melymerules/index.html?v=58';f.allow='fullscreen';f.allowFullscreen=true;melymerulesFrame=f;document.getElementById('melymerules-host').replaceChildren(f);mmViewport();}
 function melymerulesBest(source){if(!melymerulesIdentity(source))return 0;return Math.max(window.gameRecordGet?.('games_melymerules_best_random')||0,window.gameRecordGet?.('games_melymerules_best_daily')||0);}
 async function melymerulesStart(source,run,mode){if(!melymerulesIdentity(source)||!['random','daily'].includes(mode))throw Error('Munkamenet nem érvényes.');const token=window.MandokiGameSession.token();const result=await window.MandokiSaveAPI.rpc('melymerules_start_v57',{p_session:token,p_run:run,p_mode:mode});if(!melymerulesIdentity(source)||window.MandokiGameSession.token()!==token)throw Error('A munkamenet megváltozott.');return result;}
 async function melymerulesFinish(source,run,answers){if(!melymerulesIdentity(source)||!Array.isArray(answers)||answers.length!==8)throw Error('Munkamenet nem érvényes.');const token=window.MandokiGameSession.token();const result=await window.MandokiSaveAPI.rpc('melymerules_finish_v57',{p_session:token,p_run:run,p_answers:answers});if(!melymerulesIdentity(source)||window.MandokiGameSession.token()!==token)throw Error('A munkamenet megváltozott.');void window.MandokiRefreshResults?.().catch(console.warn);return result;}
@@ -3098,8 +3102,8 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="/ui-v321.js?v=32.1"></script>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/games/core/leaderboards/rank-catalog.js?v=56"></script>
-<script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=56"></script>
+<script src="/games/core/leaderboards/rank-catalog.js?v=58"></script>
+<script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=58"></script>
 <script src="/site-content.js?v=21.1"></script>
 <script src="/games/core/content/games-content.js?v=56"></script>
 <dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog>
