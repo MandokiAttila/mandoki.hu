@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101626">
+<title>Saját oldal – mandoki.hu</title>
+<link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
+<link rel="stylesheet" href="/profil/profile.css?v=61">
+<script defer src="/games/account-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/profil/profile.js?v=61"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/assets/brand/ma-web-192.png?v=60.2" alt="">mandoki.hu</a>
+  <nav><a href="/profil/" id="dashboard-link">Saját oldalam</a><button type="button" class="quiet" id="logout" hidden>Kijelentkezés</button></nav>
+</header>
+<main id="main">
+  <p id="status" role="status" aria-live="polite">Betöltés…</p>
+  <section id="landing" hidden class="landing">
+    <div class="hero"><span class="eyebrow">Személyes linkoldalad</span><h1>Egy link.<br>Minden elérhetőséged.</h1><p>Hozd létre saját mandoki.hu oldaladat, és oszd meg rajta a közösségi oldalaidat, elérhetőségeidet és kedvenc linkjeidet.</p><div class="example">mandoki.hu/profil/<strong>felhasznalonev</strong></div></div>
+    <div class="panel auth-card">
+      <h2 id="auth-title">Bejelentkezés</h2><p id="auth-note">A meglévő mandoki.hu fiókodat is használhatod.</p>
+      <form id="auth-form">
+        <label id="nickname-label" hidden>Becenév<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname"></label>
+        <label id="email-label">E-mail<input id="email" type="email" autocomplete="email" required></label>
+        <label id="password-label">Jelszó<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <label id="otp-label" hidden>Megerősítő kód<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code"></label>
+        <button id="auth-submit" class="primary" type="submit">Bejelentkezés</button>
+      </form>
+      <div class="auth-actions"><button type="button" class="text-btn" id="auth-toggle">Nincs fiókod? Regisztrálj</button><button type="button" class="text-btn" id="forgot">Elfelejtett jelszó</button><button type="button" class="text-btn" id="resend" hidden>Kód újraküldése</button></div>
+    </div>
+  </section>
+  <section id="public-view" class="profile-view" hidden>
+    <div id="public-card"></div>
+    <div class="public-actions"><button type="button" class="quiet" id="share">Link másolása</button><button type="button" class="primary" id="edit" hidden>Szerkesztés</button></div>
+    <a class="create-link" href="/profil/">Te is szeretnél ilyen oldalt?</a>
+  </section>
+  <section id="empty-view" class="panel empty" hidden><h1>Az oldal nem érhető el</h1><p>Lehet, hogy még nincs közzétéve, vagy megváltozott a címe.</p><a class="primary" href="/profil/">Saját oldal létrehozása</a><a href="/">Vissza a főoldalra</a></section>
+  <section id="workspace" hidden>
+    <div class="workspace-header"><div><h1 id="workspace-title">Saját oldal létrehozása</h1><p id="workspace-description">A módosítások csak mentés után kerülnek az oldaladra.</p></div><a id="open-page" class="quiet" hidden>Oldal megtekintése</a></div>
+    <div class="workspace-grid">
+      <form id="editor" class="panel">
+        <h2>Profil</h2>
+        <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/profil/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
+        <small>3–30 karakter, kisbetű, szám és kötőjel. A cím módosításakor a régi link megszűnik.</small>
+        <label>Megjelenített név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
+        <label>Bemutatkozás<textarea id="bio" rows="3" maxlength="240" placeholder="Néhány mondat rólad"></textarea></label>
+        <label>Profilkép HTTPS-címe (opcionális)<input id="avatar" type="url" maxlength="500" placeholder="https://…"></label>
+        <label>Megjelenés<select id="theme"><option value="classic">Mandoki – kék/lila</option><option value="midnight">Éjfekete</option><option value="ocean">Óceán</option><option value="forest">Erdő</option><option value="light">Világos</option></select></label>
+        <div class="section-head"><h2>Linkek</h2><button type="button" class="quiet" id="add-link">+ Link</button></div>
+        <div id="link-editor"></div>
+        <small>Legfeljebb 20 link. Webcím (HTTPS), mailto: vagy tel: megengedett. Csak azt add meg, amit bárkivel megosztanál.</small>
+        <label class="publish"><input type="checkbox" id="published"><span><strong>Nyilvános oldal</strong><small>Bekapcsolva bárki megtekintheti az általad megadott adatokat.</small></span></label>
+        <div class="actions"><button type="submit" class="primary" id="save">Mentés</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
+        <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button>
+      </form>
+      <aside class="preview"><h2>Élő előnézet</h2><div id="preview-card"></div><p>Ez még nem a nyilvános oldal.</p></aside>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><a href="/">© 2026 mandoki.hu</a><a href="/games/">Játékközpont</a></footer>
+</body></html>
