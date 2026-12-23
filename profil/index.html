@@ -6,22 +6,24 @@
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101626">
-<title>Saját oldal – mandoki.hu</title>
+<title>Mandoki Profiles – Saját miniweboldalad</title>
 <link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
-<link rel="stylesheet" href="/profil/profile.css?v=61">
+<link rel="stylesheet" href="/profil/fa/css/all.min.css?v=6.5.2">
+<link rel="stylesheet" href="/profil/profile.css?v=62">
 <script defer src="/games/account-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="/profil/profile.js?v=61"></script>
+<script defer src="/profil/fa/icons.js?v=6.5.2"></script>
+<script defer src="/profil/profile.js?v=62"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/"><img src="/assets/brand/ma-web-192.png?v=60.2" alt="">mandoki.hu</a>
+  <a class="brand" href="/"><img src="/assets/brand/ma-web-192.png?v=60.2" alt="">mandoki<span class="brand-accent">.profiles</span></a>
   <nav><a href="/profil/" id="dashboard-link">Saját oldalam</a><button type="button" class="quiet" id="logout" hidden>Kijelentkezés</button></nav>
 </header>
 <main id="main">
   <p id="status" role="status" aria-live="polite">Betöltés…</p>
   <section id="landing" hidden class="landing">
-    <div class="hero"><span class="eyebrow">Személyes linkoldalad</span><h1>Egy link.<br>Minden elérhetőséged.</h1><p>Hozd létre saját mandoki.hu oldaladat, és oszd meg rajta a közösségi oldalaidat, elérhetőségeidet és kedvenc linkjeidet.</p><div class="example">mandoki.hu/profil/<strong>felhasznalonev</strong></div></div>
+    <div class="hero"><span class="eyebrow">Mandoki Profiles</span><h1>A saját helyed<br>az interneten<span class="brand-accent">.</span></h1><p>Építs egy egyedi miniweboldalt átrendezhető widgetekből, és oszd meg egyetlen címmel.</p><div class="example">mandoki.hu/u/<strong>felhasznalonev</strong></div><div class="sample-grid"><div>◉ &nbsp; Rólam</div><div>♫ &nbsp; Zenéim</div><div>↗ &nbsp; Projektek</div><div>● &nbsp; Státusz</div></div><button type="button" class="quiet" id="demo">Kipróbálás fiók nélkül →</button></div>
     <div class="panel auth-card">
       <h2 id="auth-title">Bejelentkezés</h2><p id="auth-note">A meglévő mandoki.hu fiókodat is használhatod.</p>
       <form id="auth-form">
@@ -41,26 +43,76 @@
   </section>
   <section id="empty-view" class="panel empty" hidden><h1>Az oldal nem érhető el</h1><p>Lehet, hogy még nincs közzétéve, vagy megváltozott a címe.</p><a class="primary" href="/profil/">Saját oldal létrehozása</a><a href="/">Vissza a főoldalra</a></section>
   <section id="workspace" hidden>
-    <div class="workspace-header"><div><h1 id="workspace-title">Saját oldal létrehozása</h1><p id="workspace-description">A módosítások csak mentés után kerülnek az oldaladra.</p></div><a id="open-page" class="quiet" hidden>Oldal megtekintése</a></div>
+    <div class="workspace-header"><div><h1 id="workspace-title">Saját oldal létrehozása</h1><p id="workspace-description">A piszkozat mentése nem változtatja meg a nyilvános oldalt.</p></div><a id="open-page" class="quiet" hidden>Oldal megtekintése</a></div>
     <div class="workspace-grid">
-      <form id="editor" class="panel">
-        <h2>Profil</h2>
-        <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/profil/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
-        <small>3–30 karakter, kisbetű, szám és kötőjel. A cím módosításakor a régi link megszűnik.</small>
-        <label>Megjelenített név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
-        <label>Bemutatkozás<textarea id="bio" rows="3" maxlength="240" placeholder="Néhány mondat rólad"></textarea></label>
-        <label>Profilkép HTTPS-címe (opcionális)<input id="avatar" type="url" maxlength="500" placeholder="https://…"></label>
-        <label>Megjelenés<select id="theme"><option value="classic">Mandoki – kék/lila</option><option value="midnight">Éjfekete</option><option value="ocean">Óceán</option><option value="forest">Erdő</option><option value="light">Világos</option></select></label>
-        <div class="section-head"><h2>Linkek</h2><button type="button" class="quiet" id="add-link">+ Link</button></div>
-        <div id="link-editor"></div>
-        <small>Legfeljebb 20 link. Webcím (HTTPS), mailto: vagy tel: megengedett. Csak azt add meg, amit bárkivel megosztanál.</small>
-        <label class="publish"><input type="checkbox" id="published"><span><strong>Nyilvános oldal</strong><small>Bekapcsolva bárki megtekintheti az általad megadott adatokat.</small></span></label>
-        <div class="actions"><button type="submit" class="primary" id="save">Mentés</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
-        <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button>
+      <form id="editor" class="panel" novalidate>
+        <div class="studio-tabs" role="tablist" aria-label="Oldalszerkesztő">
+          <button type="button" class="studio-tab" data-panel="profile-panel" id="tab-profile" role="tab" aria-controls="profile-panel" aria-selected="true"><i class="fa-solid fa-user" aria-hidden="true"></i> Profil</button>
+          <button type="button" class="studio-tab" data-panel="design-panel" id="tab-design" role="tab" aria-controls="design-panel" aria-selected="false"><i class="fa-solid fa-palette" aria-hidden="true"></i> Dizájn</button>
+          <button type="button" class="studio-tab" data-panel="widgets-panel" id="tab-widgets" role="tab" aria-controls="widgets-panel" aria-selected="false"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Widgetek</button>
+        </div>
+        <button type="button" class="quiet jump-preview" id="jump-preview">Élő előnézet ↓</button>
+        <section id="profile-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-profile">
+          <h2>Profil</h2>
+          <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/u/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
+          <small>3–30 karakter, kisbetű, szám és kötőjel. Az első mentéskor rögzül a címed.</small>
+          <label>Megjelenített név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
+          <label>Bemutatkozás<textarea id="bio" rows="3" maxlength="240" placeholder="Néhány mondat rólad"></textarea></label>
+          <label>Profilkép HTTPS-címe (opcionális)<input id="avatar" type="url" maxlength="500" placeholder="https://…"></label>
+          <div class="design-options">
+            <label>Profilkép alakja<select id="avatar-shape"><option value="circle">Kör</option><option value="rounded">Lekerekített</option><option value="square">Négyzet</option></select></label>
+            <label>Fejléc elrendezése<select id="alignment"><option value="center">Középen</option><option value="left">Balra</option></select></label>
+          </div>
+        </section>
+        <section id="design-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-design" hidden>
+          <h2>Válassz stílust</h2>
+          <div class="style-tiles" id="style-tiles"></div>
+          <h2>Háttérszínek</h2>
+          <div class="color-pair">
+            <label>Első szín<input id="bg1" type="color" value="#172a5c"><small id="bg1-value">#172A5C</small></label>
+            <div id="gradient-sample" class="gradient-sample" aria-hidden="true"></div>
+            <label>Második szín<input id="bg2" type="color" value="#3c195d"><small id="bg2-value">#3C195D</small></label>
+          </div>
+          <div class="color-presets" id="color-presets" aria-label="Színpárok"></div>
+          <div class="design-options">
+            <label>Színátmenet<select id="gradient"><option value="diagonal">Átlós</option><option value="vertical">Függőleges</option><option value="horizontal">Vízszintes</option><option value="radial">Középről</option></select></label>
+            <label>Háttérminta<select id="pattern"><option value="none">Nincs</option><option value="dots">Pontok</option><option value="grid">Rács</option><option value="waves">Vonalak</option></select></label>
+          </div>
+          <details class="advanced"><summary>További megjelenési beállítások</summary>
+            <div class="design-options">
+              <label>Kiemelőszín<input id="accent" type="color" value="#7798ff"></label>
+              <label>Elrendezés<select id="layout"><option value="bento">Rács (Bento)</option><option value="stack">Egymás alatt</option></select></label>
+              <label>Kártyaforma<select id="radius"><option value="soft">Finoman kerekített</option><option value="round">Kerek</option><option value="sharp">Szögletes</option></select></label>
+              <label>Betűtípus<select id="font"><option value="sans">Modern</option><option value="serif">Elegáns</option><option value="mono">Monospace</option></select></label>
+              <label>Ikonstílus<select id="icon-style"><option value="badge">Kártyás</option><option value="circle">Kerek</option><option value="plain">Egyszerű</option></select></label>
+              <label>Kártyák közti távolság<select id="spacing"><option value="normal">Normál</option><option value="compact">Kompakt</option><option value="wide">Szellős</option></select></label>
+            </div>
+          </details>
+          <input id="theme" type="hidden" value="classic"><input id="style" type="hidden" value="glass">
+        </section>
+        <section id="widgets-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-widgets" hidden>
+          <div class="section-head"><h2>Widgetek</h2><span id="widget-count"></span></div>
+          <div class="widget-palette" id="widget-palette"></div>
+          <small>Kattints egy widgetre a hozzáadásához. Húzd a fogantyút vagy használd a nyilakat a sorrendhez.</small>
+          <div id="link-editor"></div>
+          <small>Legfeljebb 24 widget. Külső képek és linkek esetén csak megosztásra szánt adatokat használj.</small>
+        </section>
+        <div class="save-bar"><p id="publish-state" class="publish">Még nincs közzétéve.</p>
+          <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
+          <button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
+          <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button>
+        </div>
       </form>
-      <aside class="preview"><h2>Élő előnézet</h2><div id="preview-card"></div><p>Ez még nem a nyilvános oldal.</p></aside>
+      <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices"><button type="button" id="desktop-preview" aria-pressed="true">▰ Asztali</button><button type="button" id="mobile-preview" aria-pressed="false">▯ Mobil</button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p>Ez még nem a nyilvános oldal.</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>
     </div>
   </section>
 </main>
 <footer class="site-footer"><a href="/">© 2026 mandoki.hu</a><a href="/games/">Játékközpont</a></footer>
+<dialog id="icon-dialog" class="icon-dialog" aria-labelledby="icon-picker-title">
+  <div class="icon-dialog-head"><div><h2 id="icon-picker-title">Font Awesome ikonok</h2><p>Válassz az ingyenes ikonok közül.</p></div><button type="button" class="quiet" id="icon-close" aria-label="Bezárás">×</button></div>
+  <label class="icon-search-label">Ikon keresése<input id="icon-search" type="search" placeholder="pl. house, Instagram, heart…" autocomplete="off"></label>
+  <div class="icon-categories" id="icon-categories"><button type="button" data-icon-group="solid">Solid</button><button type="button" data-icon-group="regular">Regular</button><button type="button" data-icon-group="brands">Brands</button></div>
+  <div class="icon-special"><button type="button" id="icon-auto">Automatikus ikon</button><button type="button" id="icon-none">Nincs ikon</button><span id="icon-count" role="status"></span></div>
+  <div id="icon-scroll" class="icon-scroll" tabindex="0" aria-label="Görgethető ikonlista"><div id="icon-grid" class="icon-grid"></div><button type="button" id="icon-more" class="quiet" hidden>További ikonok</button></div>
+</dialog>
 </body></html>

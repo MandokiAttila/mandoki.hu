@@ -295,7 +295,27 @@ async function diveQuestions(epoch){
  await refresh();
 }
 
-async function render(next){if(!active)return;if(tab==='melymerules'&&diveQuestionDirty){if(!confirm('Eldobod a nem mentett kérdés módosításait?'))return;diveQuestionDirty=false;}void refreshFeedbackCount();stopDeletionCounter();const epoch=++viewEpoch;tab=next;const selected=tab==='deletions'?'players':tab;const nav=document.querySelector('[data-tab="'+selected+'"]');$('workspace-path').textContent=(nav?.closest('.nav-group')?.querySelector('p')?.textContent||'Központ')+' / '+(tab==='deletions'?'Törlési kérelmek':nav?.querySelector('span')?.textContent||'');for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===(tab==='deletions'?'players':tab)));v.replaceChildren(E('p','muted','Betöltés…'));try{if(tab==='home'||tab==='games')editor(tab);else if(tab==='melymerules')await diveQuestions(epoch);else if(tab==='saves')await saveAdmin(epoch);else if(tab==='rankings')await rankings(epoch);else if(tab==='overview')await overview(epoch);else if(tab==='players')await players(epoch);else if(tab==='feedback')await feedback(epoch);else if(tab==='deletions')await deletions(epoch);else await audit(epoch);}catch(e){if(epoch===viewEpoch){v.replaceChildren(E('p','','Nem sikerült betölteni.'));status(fail(e),true);}}}
+async function profilesAdmin(epoch){
+ heading('Mandoki Profiles','Felhasználói miniweboldalak. Letiltáskor a közzétett oldal azonnal elérhetetlenné válik.');
+ const controls=E('div','row'),input=E('input'),list=E('div','stack'),pageText=E('span','muted');input.placeholder='Keresés cím vagy név alapján';input.maxLength=80;input.setAttribute('aria-label','Profilkeresés');let page=0,seq=0;
+ const alive=()=>active&&epoch===viewEpoch&&tab==='profiles';
+ const back=button('← Előző',()=>{page=Math.max(0,page-1);load();}),next=button('Következő →',()=>{page++;load();});
+ const searchBtn=button('Keresés',()=>{page=0;load();});
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();page=0;load();}};
+ controls.append(input,searchBtn);const pager=E('div','row');pager.append(back,pageText,next);v.append(controls,list,pager);
+ async function load(){const num=++seq;list.replaceChildren(E('p','muted','Betöltés…'));back.disabled=next.disabled=true;try{
+ const rows=await rpc('site_admin_profiles_list_v611',{p_search:input.value.trim(),p_offset:page*50});if(!alive()||num!==seq)return;
+ list.replaceChildren();if(!rows.length)list.append(E('p','muted','Nincs találat.'));
+ for(const r of rows){const line=E('article','entry'),head=E('div','row'),info=E('div','stack');info.append(E('strong','',r.name),E('span','muted','/u/'+r.slug+' · '+(r.blocked?'Letiltva':r.published?'Nyilvános':'Privát piszkozat')));
+ head.append(info);
+ if(r.published&&!r.blocked){const a=E('a','','Megnyitás ↗');a.href='/u/'+encodeURIComponent(r.slug);a.target='_blank';a.rel='noopener noreferrer';head.append(a);}
+ const toggle=button(r.blocked?'Tiltás feloldása':'Letiltás',async()=>{if(!confirm(r.blocked?'Feloldod a tiltást? A tulajdonosnak újra közzé kell tennie az oldalt.':'Letiltod ezt a profilt? A nyilvános változat eltűnik.'))return;toggle.disabled=true;try{await rpc('site_admin_profiles_block_v611',{p_slug:r.slug,p_revision:r.revision,p_blocked:!r.blocked});if(alive()){status('Profil állapota frissítve.');await load();}}catch(e){if(alive())status(fail(e),true);}finally{toggle.disabled=false;}});
+ head.append(toggle);line.append(head,E('small','muted','Frissítve: '+new Date(r.updated_at).toLocaleString('hu-HU')));list.append(line);}
+ pageText.textContent=(page+1)+'. oldal';back.disabled=page===0;next.disabled=rows.length<50;
+ }catch(e){if(alive()&&num===seq){list.replaceChildren(E('p','notice',fail(e)));back.disabled=page===0;}}}
+ await load();
+}
+async function render(next){if(!active)return;if(tab==='melymerules'&&diveQuestionDirty){if(!confirm('Eldobod a nem mentett kérdés módosításait?'))return;diveQuestionDirty=false;}void refreshFeedbackCount();stopDeletionCounter();const epoch=++viewEpoch;tab=next;const selected=tab==='deletions'?'players':tab;const nav=document.querySelector('[data-tab="'+selected+'"]');$('workspace-path').textContent=(nav?.closest('.nav-group')?.querySelector('p')?.textContent||'Központ')+' / '+(tab==='deletions'?'Törlési kérelmek':nav?.querySelector('span')?.textContent||'');for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===(tab==='deletions'?'players':tab)));v.replaceChildren(E('p','muted','Betöltés…'));try{if(tab==='home'||tab==='games')editor(tab);else if(tab==='profiles')await profilesAdmin(epoch);else if(tab==='melymerules')await diveQuestions(epoch);else if(tab==='saves')await saveAdmin(epoch);else if(tab==='rankings')await rankings(epoch);else if(tab==='overview')await overview(epoch);else if(tab==='players')await players(epoch);else if(tab==='feedback')await feedback(epoch);else if(tab==='deletions')await deletions(epoch);else await audit(epoch);}catch(e){if(epoch===viewEpoch){v.replaceChildren(E('p','','Nem sikerült betölteni.'));status(fail(e),true);}}}
 async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){status(fail(e),true);}finally{busy=false;}}
 let feedbackCountTimer=null,feedbackCountEpoch=0;
 const feedbackTab=document.querySelector('[data-tab="feedback"]');const feedbackBadge=E('span','feedback-unread-v321');feedbackBadge.hidden=true;feedbackBadge.setAttribute('aria-live','polite');feedbackTab?.append(feedbackBadge);
