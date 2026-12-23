@@ -9,18 +9,19 @@
 <title>Mandoki Profiles – Saját miniweboldalad</title>
 <link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
 <link rel="stylesheet" href="/profil/fa/css/all.min.css?v=6.5.2">
-<link rel="stylesheet" href="/profil/profile.css?v=63">
+<link rel="stylesheet" href="/profil/profile.css?v=63.1">
 <script defer src="/games/account-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/profil/fa/icons.js?v=6.5.2"></script>
-<link rel="stylesheet" href="/profil/profile-v63.css?v=63">
+<link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
-<script defer src="/profil/profile.js?v=63"></script>
+<link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
+<script defer src="/profil/profile.js?v=63.1"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/"><img src="/assets/brand/ma-web-192.png?v=60.2" alt="">mandoki<span class="brand-accent">.profiles</span></a>
-  <nav><a href="/profil/" id="dashboard-link">Saját oldalam</a><button type="button" class="quiet" id="logout" hidden>Kijelentkezés</button></nav>
+  <a class="brand" href="/" aria-label="Mandoki Profiles – főoldal"><img src="/assets/brand/ma-web-192.png?v=60.2" alt=""><span class="brand-wordmark">mandoki<span class="brand-accent">.profiles</span></span></a>
+  <nav><a class="header-create" id="create-link" href="/profil/" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Készíts te is saját oldalt</span><span class="create-short">Saját oldal készítése</span></a><button type="button" class="quiet header-icon" id="edit" title="Szerkesztés" aria-label="Szerkesztés" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i></button><button type="button" class="quiet header-icon" id="share" title="Megosztás" aria-label="Megosztás" hidden><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></button><a href="/profil/" id="dashboard-link">Saját oldalam</a><button type="button" class="quiet" id="logout" hidden>Kijelentkezés</button></nav>
 </header>
 <main id="main">
   <p id="status" role="status" aria-live="polite">Betöltés…</p>
@@ -30,30 +31,29 @@
       <h1>Minden, ami te vagy.<br><span class="hero-highlight">Egyetlen linken.</span></h1>
       <p>Hozd létre a saját miniweboldaladat. Linkek, közösségi oldalak, bemutatkozás és egyedi widgetek, a te stílusodban.</p>
       <div class="hero-buttons"><button type="button" class="primary" id="start-free">Készíts saját oldalt <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" class="quiet" id="demo">Kipróbálom fiók nélkül</button></div>
-      <div class="hero-address"><i class="fa-solid fa-globe" aria-hidden="true"></i> mandoki.hu/u/<b>felhasznalonev</b></div></div>
+      <div class="mobile-landing-actions"><button type="button" class="quiet" id="mobile-login">Bejelentkezés</button><button type="button" class="quiet" id="mobile-templates">Dizájnsablonok</button></div><div class="hero-address"><i class="fa-solid fa-globe" aria-hidden="true"></i> mandoki.hu/u/<b>felhasznalonev</b></div></div>
       <div class="hero-showcase" id="hero-showcase" aria-label="Példák a profiloldalakra"></div>
     </div>
     <div class="panel auth-card" id="auth-card">
       <h2 id="auth-title">Bejelentkezés</h2><p id="auth-note">A meglévő mandoki.hu fiókodat is használhatod.</p>
       <form id="auth-form">
-        <label id="nickname-label" hidden>Becenév<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname"></label>
+        <label id="username-label" hidden>Felhasználónév<input id="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nagyszabolcs"></label>
+        <label id="nickname-label" hidden>Megjelenített név<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Nagy Szabolcs"></label>
         <label id="email-label">E-mail<input id="email" type="email" autocomplete="email" required></label>
         <label id="password-label">Jelszó<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
         <label id="otp-label" hidden>Megerősítő kód<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code"></label>
         <button id="auth-submit" class="primary" type="submit">Bejelentkezés</button>
       </form>
-      <div class="auth-actions"><button type="button" class="text-btn" id="auth-toggle">Nincs fiókod? Regisztrálj</button><button type="button" class="text-btn" id="forgot">Elfelejtett jelszó</button><button type="button" class="text-btn" id="resend" hidden>Kód újraküldése</button></div>
+      <div class="auth-actions"><button type="button" class="text-btn" id="auth-toggle">Nincs fiókod? Regisztrálj</button><button type="button" class="text-btn" id="forgot">Elfelejtett jelszó</button><button type="button" class="text-btn" id="auth-resume">Van megerősítőkódom</button><button type="button" class="text-btn" id="resend" hidden>Kód újraküldése</button></div>
     </div>
     <section class="template-section"><div class="section-head"><div><h2>Válassz egy kiindulópontot</h2><p>A sablonok szabadon alakíthatók. Kattints, és próbáld ki.</p></div></div><div class="landing-templates" id="landing-templates"></div></section>
   </section>
   <section id="public-view" class="profile-view" hidden>
-    <div class="public-actions"><button type="button" class="quiet" id="share"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Megosztás</button><button type="button" class="primary" id="edit" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i> Szerkesztés</button></div>
     <div id="public-card"></div>
-    <a class="create-link" href="/profil/"><span><img src="/assets/brand/ma-web-192.png?v=60.2" alt=""> <span><b>Mandoki Profiles</b><small>Készíts te is egy saját oldalt</small></span></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </section>
   <section id="empty-view" class="panel empty" hidden><h1>Az oldal nem érhető el</h1><p>Lehet, hogy még nincs közzétéve, vagy megváltozott a címe.</p><a class="primary" href="/profil/">Saját oldal létrehozása</a><a href="/">Vissza a főoldalra</a></section>
   <section id="workspace" hidden>
-    <div class="workspace-header"><div><h1 id="workspace-title">Saját oldal létrehozása</h1><p id="workspace-description">A piszkozat mentése nem változtatja meg a nyilvános oldalt.</p></div><a id="open-page" class="quiet" hidden>Oldal megtekintése</a></div>
+    <div class="workspace-header"><div><h1 id="workspace-title">Saját oldal létrehozása</h1><p id="workspace-description">A piszkozat mentése nem változtatja meg a nyilvános oldalt.</p></div><div class="workspace-header-actions"><button type="button" class="quiet" id="account-settings" hidden><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Fiókbeállítások</button><a id="open-page" class="quiet" hidden>Oldal megtekintése</a></div></div>
     <div class="workspace-grid">
       <form id="editor" class="panel" novalidate>
         <div class="studio-tabs" role="tablist" aria-label="Oldalszerkesztő">
@@ -65,8 +65,8 @@
         <section id="profile-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-profile">
           <h2>Profil</h2>
           <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/u/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
-          <small>3–30 karakter, kisbetű, szám és kötőjel. Az első mentéskor rögzül a címed.</small>
-          <label>Megjelenített név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
+          <small>3–30 karakter, kisbetű, szám és kötőjel.</small><button type="button" class="quiet" id="rename-slug" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i> Profilcím módosítása</button>
+          <label>Az oldaladon megjelenő név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
           <label>Bemutatkozás<textarea id="bio" rows="3" maxlength="240" placeholder="Néhány mondat rólad"></textarea></label>
           <label>Profilkép HTTPS-címe (opcionális)<input id="avatar" type="url" maxlength="500" placeholder="https://…"></label>
           <div class="design-options">
@@ -91,7 +91,7 @@
           <details class="advanced"><summary>További megjelenési beállítások</summary>
             <div class="design-options">
               <label>Kiemelőszín<input id="accent" type="color" value="#7798ff"></label>
-              <label>Elrendezés<select id="layout"><option value="bento">Rács (Bento)</option><option value="stack">Egymás alatt</option></select></label>
+              <label>Új widgetek alapmérete<select id="layout"><option value="bento">Típus szerinti (rács)</option><option value="stack">Teljes sor (lista)</option></select><small>Az egyes widgetek mérete külön állítható.</small></label>
               <label>Kártyaforma<select id="radius"><option value="soft">Finoman kerekített</option><option value="round">Kerek</option><option value="sharp">Szögletes</option></select></label>
               <label>Betűtípus<select id="font"><option value="sans">Modern</option><option value="serif">Elegáns</option><option value="mono">Monospace</option></select></label>
               <label>Ikonstílus<select id="icon-style"><option value="badge">Kártyás</option><option value="circle">Kerek</option><option value="plain">Egyszerű</option></select></label>
@@ -117,13 +117,22 @@
     </div>
   </section>
 </main>
-<footer class="site-footer"><a href="/">© 2026 mandoki.hu</a><a href="/games/">Játékközpont</a></footer>
+<footer class="site-footer"><a href="/">© 2026 mandoki.hu</a></footer>
 <dialog id="icon-dialog" class="icon-dialog" aria-labelledby="icon-picker-title">
   <div class="icon-dialog-head"><div><h2 id="icon-picker-title">Font Awesome ikonok</h2><p>Válassz az ingyenes ikonok közül.</p></div><button type="button" class="quiet" id="icon-close" aria-label="Bezárás">×</button></div>
   <label class="icon-search-label">Ikon keresése<input id="icon-search" type="search" placeholder="pl. house, Instagram, heart…" autocomplete="off"></label>
   <div class="icon-categories" id="icon-categories"><button type="button" data-icon-group="solid">Solid</button><button type="button" data-icon-group="regular">Regular</button><button type="button" data-icon-group="brands">Brands</button></div>
   <div class="icon-special"><button type="button" id="icon-auto">Automatikus ikon</button><button type="button" id="icon-none">Nincs ikon</button><span id="icon-count" role="status"></span></div>
   <div id="icon-scroll" class="icon-scroll" tabindex="0" aria-label="Görgethető ikonlista"><div id="icon-grid" class="icon-grid"></div><button type="button" id="icon-more" class="quiet" hidden>További ikonok</button></div>
+</dialog>
+<dialog id="landing-dialog" class="landing-dialog" aria-label="Profiloldal létrehozása"><button type="button" id="landing-close" class="quiet" aria-label="Bezárás">×</button><div id="landing-dialog-content"></div><p id="landing-dialog-status" role="status"></p></dialog>
+<dialog id="account-dialog" class="share-dialog settings-dialog" aria-labelledby="account-dialog-title">
+  <div class="icon-dialog-head"><div><h2 id="account-dialog-title">Fiókbeállítások</h2><p>A fiókod neve és a profiloldalad címe külön módosítható.</p></div><button type="button" class="quiet" id="account-close" aria-label="Bezárás">×</button></div>
+  <form id="account-form"><label>Felhasználónév<input id="account-username" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Megjelenített fióknév<input id="account-display" required minlength="2" maxlength="24" autocomplete="nickname"></label><small>A bejelentkezés továbbra is az e-mail-címeddel történik.</small><button type="submit" class="primary">Mentés</button><p id="account-feedback" role="status"></p></form>
+</dialog>
+<dialog id="rename-dialog" class="share-dialog settings-dialog" aria-labelledby="rename-dialog-title">
+  <div class="icon-dialog-head"><div><h2 id="rename-dialog-title">Profilcím módosítása</h2><p>A korábbi linkjeid az új címre vezetnek.</p></div><button type="button" class="quiet" id="rename-close" aria-label="Bezárás">×</button></div>
+  <form id="rename-form"><label>Új profilcím<div class="slug-field"><span>mandoki.hu/u/</span><input id="rename-input" required minlength="3" maxlength="30" autocapitalize="none" spellcheck="false"></div></label><small>A cím azonnal megváltozik. Az oldalad tartalma és közzétételi állapota megmarad.</small><button type="submit" class="primary">Cím módosítása</button><p id="rename-feedback" role="status"></p></form>
 </dialog>
 <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
   <div class="icon-dialog-head"><div><h2 id="share-title">Oszd meg az oldalad</h2><p>Linkkel vagy a saját QR-kódoddal.</p></div><button type="button" class="quiet" id="share-close" aria-label="Bezárás">×</button></div>

@@ -1229,6 +1229,7 @@
     #ac-rank-dialog .account-rank-note,#ac-rank-status,#ac-delete-state{color:var(--muted);font-size:.82rem;line-height:1.45;overflow-wrap:anywhere;margin:10px 0;}
     #ac-rank-list{margin-top:12px;padding:0;gap:8px;} #ac-rank-list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);}
     #ac-rank-list li span:nth-child(2){overflow-wrap:anywhere;} #ac-rank-list li strong{font-variant-numeric:tabular-nums;white-space:nowrap;}
+    #ac-username-display{color:var(--muted);font-size:.85rem;margin:0 0 6px;}
     #ac-rename-form{margin:0!important;padding:10px;border:1px solid var(--border);border-radius:12px;}
     .account-delete-area{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--border);} .account-delete-area .account-danger{color:#fca5a5;border-color:#ef444477;background:#ef444414;} [data-theme=light] .account-delete-area .account-danger{color:#b91c1c;} #ac-delete-state:empty{display:none;}
     /* Reszponzív profil: széles asztali nézetben a főmenü két szélén. */
@@ -3107,7 +3108,8 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <div data-nosnippet><dialog id="ac-dialog" aria-labelledby="ac-title">
   <div class="account-dialog-head"><h2 id="ac-title">Bejelentkezés</h2><button type="button" class="btn" id="ac-close" aria-label="Bezárás">✕</button></div>
   <form id="ac-auth-form">
-    <label id="ac-name-wrap" hidden>Becenév<input id="ac-name" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Játékosneved"></label>
+    <label id="ac-username-wrap" hidden>Felhasználónév<input id="ac-username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nagyszabolcs"></label>
+    <label id="ac-name-wrap" hidden>Megjelenített név<input id="ac-name" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Játékosneved"></label>
     <label id="ac-email-wrap">E-mail cím<input id="ac-email" type="email" autocomplete="email" required maxlength="254" placeholder="nev@pelda.hu"></label>
     <label id="ac-password-wrap">Jelszó<input id="ac-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Legalább 8 karakter"></label>
     <label id="ac-code-wrap" hidden>Megerősítőkód<input id="ac-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="E-mailben kapott kód"></label>
@@ -3115,10 +3117,10 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
     <div class="account-links"><button class="btn" id="ac-switch" type="button">Új fiók létrehozása</button><button class="btn" id="ac-forgot" type="button">Elfelejtett jelszó</button><button class="btn" id="ac-resume" type="button">Már van megerősítőkódom</button><button class="btn" id="ac-back" type="button" hidden>Vissza</button><button class="btn" id="ac-resend" type="button" hidden>Új kód küldése</button></div>
   </form>
   <div id="ac-profile-panel" hidden>
-    <h3 id="ac-nickname"></h3><p id="ac-stats"></p><section id="ac-achievements" class="ach-section" aria-label="Teljesítmények"></section><h4>Saját rekordok</h4><div id="ac-records"></div>
-    <label class="account-check"><input type="checkbox" id="ac-rank-opt"> Becenevem és XP-m megjelenhet a ranglistán</label>
-    <button class="btn" type="button" id="ac-rename" aria-expanded="false">Felhasználónév módosítása</button>
-    <form id="ac-rename-form" hidden><label>Új becenév<input id="ac-new-name" minlength="2" maxlength="24" autocomplete="nickname" required></label><div class="account-links"><button class="btn btn-primary" type="submit">Mentés</button><button class="btn" type="button" id="ac-rename-cancel">Mégse</button></div></form>
+    <h3 id="ac-nickname"></h3><p id="ac-username-display" class="account-handle"></p><p id="ac-stats"></p><section id="ac-achievements" class="ach-section" aria-label="Teljesítmények"></section><h4>Saját rekordok</h4><div id="ac-records"></div>
+    <label class="account-check"><input type="checkbox" id="ac-rank-opt"> Megjelenített nevem és XP-m megjelenhet a ranglistán</label>
+    <button class="btn" type="button" id="ac-rename" aria-expanded="false">Névbeállítások</button>
+    <form id="ac-rename-form" hidden><label>Felhasználónév<input id="ac-new-username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Megjelenített név<input id="ac-new-name" minlength="2" maxlength="24" autocomplete="nickname" required></label><p class="account-rank-note">A ranglistán a megjelenített neved látszik. Bejelentkezés e-mail-címmel.</p><div class="account-links"><button class="btn btn-primary" type="submit">Mentés</button><button class="btn" type="button" id="ac-rename-cancel">Mégse</button></div></form>
     <button class="btn" type="button" id="ac-change-password">Jelszó módosítása</button>
     <button class="btn" type="button" id="ac-logout">Kijelentkezés</button>
     <div class="account-delete-area"><button class="btn account-danger" type="button" id="ac-request-delete">Fióktörlés kérése</button><p id="ac-delete-state" role="status" aria-live="polite"></p><button class="btn" type="button" id="ac-cancel-delete" hidden>Kérelem visszavonása</button></div>
@@ -3130,10 +3132,10 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/leaderboards/rank-catalog.js?v=58"></script>
-<script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=58"></script>
+<script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=63.1"></script>
 <script src="/site-content.js?v=60"></script>
 <script src="/games/core/content/games-content.js?v=60"></script>
-<div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a becenevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>
+<div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a megjelenített nevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>
 <script>
 
 (()=>{'use strict';

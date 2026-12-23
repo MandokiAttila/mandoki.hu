@@ -108,18 +108,19 @@ function startDeletionCounter(epoch,badge){
 }
 async function players(epoch){
  heading('Játékosok és rekordok','Fiókok, e-mail-címek, XP, ranglista-moderáció és felhőrekordok.');
- const bar=E('div','toolbar player-toolbar'),input=E('input');input.placeholder='Keresés becenévre vagy e-mailre';input.value=search;input.style.maxWidth='380px';
+ const bar=E('div','toolbar player-toolbar'),input=E('input');input.placeholder='Keresés felhasználónévre, megjelenített névre vagy e-mailre';input.value=search;input.style.maxWidth='380px';
  const find=()=>{search=input.value;offset=0;render('players');};input.onkeydown=e=>{if(e.key==='Enter')find();};const controls=E('div','row player-toolbar-actions'),requests=button('Fióktörlési kérelmek',()=>render('deletions'),'deletion-requests-button'),badge=E('span','deletion-count','…');badge.setAttribute('aria-live','polite');badge.setAttribute('aria-label','Kérelmek számának betöltése');badge.title='Kérelmek számának betöltése';requests.append(badge);controls.append(requests,button('Keresés',find));bar.append(input,controls);v.append(bar);startDeletionCounter(epoch,badge);
- const rows=await rpc('site_admin_players_v16',{p_search:search,p_offset:offset});if(epoch!==viewEpoch)return;
+ const rows=await rpc('site_admin_players_v631',{p_search:search,p_offset:offset});if(epoch!==viewEpoch)return;
  const list=E('div','stack');
  for(const p of rows){
   const edit=clone(p),card=E('div','entry'),head=E('div','entry-head'),identity=E('div','stack');identity.style.minWidth='0';identity.style.gap='4px';
   identity.append(E('strong','',p.nickname||'Profil nélküli fiók'),E('small','account-email',p.email||'Nincs e-mail-cím'));
+  if(p.username)identity.append(E('small','muted','@'+p.username));
   if(p.is_admin)identity.append(E('small','muted','Adminisztrátor · védett fiók'));
   head.append(identity,E('small','',`${p.games_played??0} játék`));card.append(head);
   const actions=E('div','row'),recordBox=E('div','stack');recordBox.hidden=true;const achBox=E('div','stack ach-section');achBox.hidden=true;
   if(p.has_profile){
-   const fields=E('div','fields');fields.append(field('Becenév',edit,'nickname',{max:24}),field('Összes XP',edit,'xp',{type:'number'}),field('Ranglistáról letiltva (admin)',edit,'rank_blocked',{type:'checkbox'}));card.append(fields);
+   const fields=E('div','fields');fields.append(field('Megjelenített név',edit,'nickname',{max:24}),field('Összes XP',edit,'xp',{type:'number'}),field('Ranglistáról letiltva (admin)',edit,'rank_blocked',{type:'checkbox'}));card.append(fields);
    const rankText=p.rank_blocked?'Adminisztrátor letiltotta':!p.public_rank?'A játékos nem engedélyezte':p.rank_position>50?`${p.rank_position}. hely (az első 50-en kívül)`:`${p.rank_position??'—'}. hely`;
    card.append(E('p','muted',`Ranglista: ${rankText} · Játékos hozzájárulása: ${p.public_rank?'igen':'nem'}`));
    actions.append(button('Achievementek',()=>run(async()=>{recordBox.hidden=true;achBox.hidden=false;await achievementEditor(p,achBox);})));
