@@ -9,11 +9,13 @@
 <title>Mandoki Profiles – Saját miniweboldalad</title>
 <link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
 <link rel="stylesheet" href="/profil/fa/css/all.min.css?v=6.5.2">
-<link rel="stylesheet" href="/profil/profile.css?v=62">
+<link rel="stylesheet" href="/profil/profile.css?v=63">
 <script defer src="/games/account-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/profil/fa/icons.js?v=6.5.2"></script>
-<script defer src="/profil/profile.js?v=62"></script>
+<link rel="stylesheet" href="/profil/profile-v63.css?v=63">
+<script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
+<script defer src="/profil/profile.js?v=63"></script>
 </head>
 <body>
 <header class="topbar">
@@ -23,8 +25,15 @@
 <main id="main">
   <p id="status" role="status" aria-live="polite">Betöltés…</p>
   <section id="landing" hidden class="landing">
-    <div class="hero"><span class="eyebrow">Mandoki Profiles</span><h1>A saját helyed<br>az interneten<span class="brand-accent">.</span></h1><p>Építs egy egyedi miniweboldalt átrendezhető widgetekből, és oszd meg egyetlen címmel.</p><div class="example">mandoki.hu/u/<strong>felhasznalonev</strong></div><div class="sample-grid"><div>◉ &nbsp; Rólam</div><div>♫ &nbsp; Zenéim</div><div>↗ &nbsp; Projektek</div><div>● &nbsp; Státusz</div></div><button type="button" class="quiet" id="demo">Kipróbálás fiók nélkül →</button></div>
-    <div class="panel auth-card">
+    <div class="hero">
+      <div class="hero-main"><span class="hero-category"><i class="fa-solid fa-link" aria-hidden="true"></i> Mandoki Profiles</span>
+      <h1>Minden, ami te vagy.<br><span class="hero-highlight">Egyetlen linken.</span></h1>
+      <p>Hozd létre a saját miniweboldaladat. Linkek, közösségi oldalak, bemutatkozás és egyedi widgetek, a te stílusodban.</p>
+      <div class="hero-buttons"><button type="button" class="primary" id="start-free">Készíts saját oldalt <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" class="quiet" id="demo">Kipróbálom fiók nélkül</button></div>
+      <div class="hero-address"><i class="fa-solid fa-globe" aria-hidden="true"></i> mandoki.hu/u/<b>felhasznalonev</b></div></div>
+      <div class="hero-showcase" id="hero-showcase" aria-label="Példák a profiloldalakra"></div>
+    </div>
+    <div class="panel auth-card" id="auth-card">
       <h2 id="auth-title">Bejelentkezés</h2><p id="auth-note">A meglévő mandoki.hu fiókodat is használhatod.</p>
       <form id="auth-form">
         <label id="nickname-label" hidden>Becenév<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname"></label>
@@ -35,11 +44,12 @@
       </form>
       <div class="auth-actions"><button type="button" class="text-btn" id="auth-toggle">Nincs fiókod? Regisztrálj</button><button type="button" class="text-btn" id="forgot">Elfelejtett jelszó</button><button type="button" class="text-btn" id="resend" hidden>Kód újraküldése</button></div>
     </div>
+    <section class="template-section"><div class="section-head"><div><h2>Válassz egy kiindulópontot</h2><p>A sablonok szabadon alakíthatók. Kattints, és próbáld ki.</p></div></div><div class="landing-templates" id="landing-templates"></div></section>
   </section>
   <section id="public-view" class="profile-view" hidden>
+    <div class="public-actions"><button type="button" class="quiet" id="share"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Megosztás</button><button type="button" class="primary" id="edit" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i> Szerkesztés</button></div>
     <div id="public-card"></div>
-    <div class="public-actions"><button type="button" class="quiet" id="share">Link másolása</button><button type="button" class="primary" id="edit" hidden>Szerkesztés</button></div>
-    <a class="create-link" href="/profil/">Te is szeretnél ilyen oldalt?</a>
+    <a class="create-link" href="/profil/"><span><img src="/assets/brand/ma-web-192.png?v=60.2" alt=""> <span><b>Mandoki Profiles</b><small>Készíts te is egy saját oldalt</small></span></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </section>
   <section id="empty-view" class="panel empty" hidden><h1>Az oldal nem érhető el</h1><p>Lehet, hogy még nincs közzétéve, vagy megváltozott a címe.</p><a class="primary" href="/profil/">Saját oldal létrehozása</a><a href="/">Vissza a főoldalra</a></section>
   <section id="workspace" hidden>
@@ -65,7 +75,7 @@
           </div>
         </section>
         <section id="design-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-design" hidden>
-          <h2>Válassz stílust</h2>
+          <h2>Kezdő sablonok</h2><div class="editor-templates" id="editor-templates"></div><h2>Kártyák megjelenése</h2>
           <div class="style-tiles" id="style-tiles"></div>
           <h2>Háttérszínek</h2>
           <div class="color-pair">
@@ -92,8 +102,8 @@
         </section>
         <section id="widgets-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-widgets" hidden>
           <div class="section-head"><h2>Widgetek</h2><span id="widget-count"></span></div>
-          <div class="widget-palette" id="widget-palette"></div>
-          <small>Kattints egy widgetre a hozzáadásához. Húzd a fogantyút vagy használd a nyilakat a sorrendhez.</small>
+          <div class="quick-social" id="quick-social" aria-label="Gyors közösségi linkek"></div><div class="widget-palette" id="widget-palette"></div>
+          <small>Kattints a hozzáadáshoz. A widgeteket a fogantyúval vagy a nyilakkal rendezheted.</small>
           <div id="link-editor"></div>
           <small>Legfeljebb 24 widget. Külső képek és linkek esetén csak megosztásra szánt adatokat használj.</small>
         </section>
@@ -103,7 +113,7 @@
           <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button>
         </div>
       </form>
-      <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices"><button type="button" id="desktop-preview" aria-pressed="true">▰ Asztali</button><button type="button" id="mobile-preview" aria-pressed="false">▯ Mobil</button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p>Ez még nem a nyilvános oldal.</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>
+      <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices"><button type="button" id="desktop-preview" aria-pressed="true">▰ Asztali</button><button type="button" id="mobile-preview" aria-pressed="false">▯ Mobil</button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p id="preview-note">Élő előnézet</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>
     </div>
   </section>
 </main>
@@ -114,5 +124,12 @@
   <div class="icon-categories" id="icon-categories"><button type="button" data-icon-group="solid">Solid</button><button type="button" data-icon-group="regular">Regular</button><button type="button" data-icon-group="brands">Brands</button></div>
   <div class="icon-special"><button type="button" id="icon-auto">Automatikus ikon</button><button type="button" id="icon-none">Nincs ikon</button><span id="icon-count" role="status"></span></div>
   <div id="icon-scroll" class="icon-scroll" tabindex="0" aria-label="Görgethető ikonlista"><div id="icon-grid" class="icon-grid"></div><button type="button" id="icon-more" class="quiet" hidden>További ikonok</button></div>
+</dialog>
+<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+  <div class="icon-dialog-head"><div><h2 id="share-title">Oszd meg az oldalad</h2><p>Linkkel vagy a saját QR-kódoddal.</p></div><button type="button" class="quiet" id="share-close" aria-label="Bezárás">×</button></div>
+  <div class="share-qr"><canvas id="qr-canvas" width="228" height="228" aria-label="A profiloldal QR-kódja"></canvas></div>
+  <label>Profilcím<input type="url" readonly id="share-url"></label>
+  <div class="share-buttons"><button type="button" class="primary" id="share-copy"><i class="fa-regular fa-copy" aria-hidden="true"></i> Link másolása</button><button type="button" class="quiet" id="qr-download"><i class="fa-solid fa-download" aria-hidden="true"></i> QR letöltése</button><button type="button" class="quiet" id="share-native" hidden><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Megosztás</button></div>
+  <p id="share-feedback" role="status"></p>
 </dialog>
 </body></html>
