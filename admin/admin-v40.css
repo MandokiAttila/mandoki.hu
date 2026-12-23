@@ -1,1 +1,37 @@
 :root{--bg:#0b101a;--card:#151e2e;--line:#28354a;--text:#eef3fb;--muted:#a6b3c7;--accent:#6095ff;--purple:#a78bfa}body{background:var(--bg)}main{max-width:1540px;padding:24px 28px 64px}header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}header .logo{background:#243e70;color:#c5d8ff}#workspace{display:grid;grid-template-columns:244px minmax(0,1fr);gap:24px;align-items:start}.admin-sidebar{position:sticky;top:16px;background:#111927;border:1px solid var(--line);border-radius:18px;padding:16px 12px}.sidebar-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px 12px}.tabs{display:grid;gap:16px;margin:0}.nav-group{display:grid;gap:4px}.nav-group p{font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px 3px}.tabs button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;border:1px solid transparent;background:transparent;padding:11px 10px;font-size:13px;border-radius:9px}.tabs button i{width:18px;text-align:center;color:#91a5c5;flex-shrink:0}.tabs button span{min-width:0}.tabs button:hover{background:#1b2940}.tabs button[aria-selected=true]{background:#233b61;border-color:#41639a;color:#fff}.tabs button[aria-selected=true] i{color:#a8c7ff}.sidebar-links{display:grid;gap:8px;border-top:1px solid var(--line);margin-top:20px;padding:14px 10px 0;font-size:13px}.admin-content{min-width:0}.workspace-path{font-size:13px;color:var(--muted);margin:0 0 12px}.panel{background:#111927;border-radius:18px;padding:24px}.entry{background:#151f30;border-radius:12px;padding:16px}.stat{background:#182438;border-radius:12px}.stat strong{color:#dbe8ff;margin-top:8px}.workspace-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:24px}.workspace-card{display:grid;gap:8px;text-align:left;background:#192a43;border-color:#38537a;padding:20px;border-radius:14px}.workspace-card:nth-child(2){background:#251f3d;border-color:#514473}.workspace-card i{font-size:24px;color:#a8c7ff}.workspace-card:nth-child(2) i{color:#c4b5fd}.workspace-card strong{font-size:20px}.workspace-open{font-size:13px;color:#b9d1ff;margin-top:8px}.editor-search{width:min(100%,300px);margin-left:auto}.toolbar{gap:12px}.fields{gap:14px}.game-settings summary{padding:10px;background:#1c2a40;border-radius:8px}.primary{background:#315fae;border-color:#527fce}.primary:hover{background:#3a70c7}button:focus-visible,a:focus-visible{outline:2px solid #a8c7ff;outline-offset:3px}#view>h2{font-size:26px}#view>p.muted{margin-bottom:16px}.notice{background:#192a43}.notice[data-error=true]{background:#39202b}.login{margin-top:10vh}.table-scroll{max-width:100%} @media(max-width:850px){main{padding:16px}#workspace{grid-template-columns:1fr;gap:16px}.admin-sidebar{position:static}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sidebar-links{display:flex;gap:20px}.panel{padding:16px}}@media(max-width:550px){.tabs{grid-template-columns:1fr}.nav-group{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-group p{grid-column:1/-1}.tabs button{font-size:12px;min-height:44px}.workspace-cards{grid-template-columns:1fr}.editor-search{width:100%;margin:0}.panel{padding:12px}.entry{padding:12px}main{padding:12px}#view>h2{font-size:22px}}
+
+/* V64.1 – independently scrollable workspace navigation */
+#workspace{--nav-top:76px;grid-template-columns:244px minmax(0,1fr);column-gap:24px;row-gap:12px}
+#workspace.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+.workspace-toolbar{position:sticky;top:8px;grid-column:1/-1;z-index:20;min-height:54px;display:flex;align-items:center;gap:14px;padding:7px 10px;background:#111927;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 18px #0003}
+.workspace-toolbar .workspace-path{margin:0;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;flex-shrink:0;padding:7px 12px;font-size:13px;font-weight:650;color:#dbe8ff}
+.sidebar-menu-icon{display:inline-block;width:17px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:relative}
+.sidebar-menu-icon:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid currentColor}
+.admin-sidebar{top:var(--nav-top);max-height:calc(100vh - var(--nav-top) - 16px);max-height:calc(100dvh - var(--nav-top) - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#506480 #111927;scrollbar-gutter:stable;align-self:start}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sidebar-heading .sidebar-title{padding:4px 10px 12px}
+.sidebar-close{display:none}
+.sidebar-backdrop{display:none}
+@media(max-width:850px){
+ #workspace,#workspace.sidebar-collapsed{grid-template-columns:minmax(0,1fr);gap:12px}
+ .workspace-toolbar{top:6px;min-height:52px;gap:10px}
+ .sidebar-toggle{min-width:44px;min-height:40px;padding:7px 10px}
+ .admin-sidebar{position:fixed;z-index:101;top:0;bottom:0;left:0;width:min(320px,calc(100vw - 32px));height:100vh;height:100dvh;max-height:none;max-width:100%;border-radius:0 18px 18px 0;padding:12px 12px max(16px,env(safe-area-inset-bottom));box-shadow:12px 0 42px #0008;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .sidebar-heading{position:sticky;z-index:1;top:0;background:#111927;padding:3px 4px 9px;border-bottom:1px solid var(--line);margin-bottom:10px}
+ .sidebar-heading .sidebar-title{padding:0 6px}
+ .sidebar-close{display:grid;place-items:center;width:44px;height:44px;padding:0;font-size:26px;line-height:1;color:#dbe8ff}
+ .admin-sidebar .tabs{grid-template-columns:1fr;gap:14px}
+ .admin-sidebar .nav-group{grid-template-columns:1fr}
+ .admin-sidebar .tabs button{min-height:44px;font-size:14px}
+ .admin-sidebar .sidebar-links{display:grid;gap:12px}
+ .sidebar-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:100;background:#0009;touch-action:none}
+ body.admin-drawer-open{overflow:hidden;overscroll-behavior:none}
+}
+@media(max-width:360px){.sidebar-toggle{font-size:12px}.workspace-toolbar .workspace-path{font-size:12px}}
+@media(max-width:850px) and (prefers-reduced-motion:no-preference){
+ .admin-sidebar:not([hidden]){animation:admin-drawer-in .18s ease-out}
+ .sidebar-backdrop:not([hidden]){animation:admin-backdrop-in .18s ease-out}
+ @keyframes admin-drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+ @keyframes admin-backdrop-in{from{opacity:0}to{opacity:1}}
+}
