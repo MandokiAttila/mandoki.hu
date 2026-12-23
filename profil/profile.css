@@ -52,3 +52,5 @@ body.public-profile-mode{background-attachment:scroll;background-size:var(--body
 .icon-categories button{font-size:.87rem}
 .widget-row-top .row-toggle .row-chevron{margin-left:auto;color:#a6b0c1;flex-shrink:0}.widget-row-top .row-toggle[aria-expanded=true] .row-chevron{transform:rotate(180deg)}
 @media(max-width:460px){.icon-choice span{font-size:.65rem}.icon-categories button{font-size:.72rem;white-space:nowrap;gap:2px}.style-tiles .style-sample{height:52px}}
+
+.account-delete64{border-top:1px solid var(--border);margin-top:14px;padding-top:12px;font-size:.86rem;color:var(--muted)}.account-delete64 summary{cursor:pointer;color:var(--ink);font-weight:600}.account-delete64 p{line-height:1.55}.account-delete64 #account-delete-request{color:#fda4af;border-color:#f43f5e70}.account-delete64 button{margin:4px 4px 0 0}.account-delete64 button:disabled{opacity:.5}

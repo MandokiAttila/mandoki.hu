@@ -9,14 +9,14 @@
 <title>Mandoki Profiles – Saját miniweboldalad</title>
 <link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
 <link rel="stylesheet" href="/profil/fa/css/all.min.css?v=6.5.2">
-<link rel="stylesheet" href="/profil/profile.css?v=63.1">
+<link rel="stylesheet" href="/profil/profile.css?v=64">
 <script defer src="/games/account-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/profil/fa/icons.js?v=6.5.2"></script>
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<script defer src="/profil/profile.js?v=63.1"></script>
+<script defer src="/profil/profile.js?v=64"></script>
 </head>
 <body>
 <header class="topbar">
@@ -129,6 +129,7 @@
 <dialog id="account-dialog" class="share-dialog settings-dialog" aria-labelledby="account-dialog-title">
   <div class="icon-dialog-head"><div><h2 id="account-dialog-title">Fiókbeállítások</h2><p>A fiókod neve és a profiloldalad címe külön módosítható.</p></div><button type="button" class="quiet" id="account-close" aria-label="Bezárás">×</button></div>
   <form id="account-form"><label>Felhasználónév<input id="account-username" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Megjelenített fióknév<input id="account-display" required minlength="2" maxlength="24" autocomplete="nickname"></label><small>A bejelentkezés továbbra is az e-mail-címeddel történik.</small><button type="submit" class="primary">Mentés</button><p id="account-feedback" role="status"></p></form>
+  <details class="account-delete64"><summary>Fiók törlése</summary><p>A teljes mandoki.hu-fiók törlését kérheted; ez nem ugyanaz, mint csak a saját oldalad törlése. Jóváhagyás után minden kapcsolódó felhőadat végleg törlődik.</p><p id="account-delete-status" role="status" aria-live="polite"></p><button type="button" class="quiet" id="account-delete-request" disabled>Fióktörlés kérése</button><button type="button" class="quiet" id="account-delete-cancel" hidden>Kérelem visszavonása</button></details>
 </dialog>
 <dialog id="rename-dialog" class="share-dialog settings-dialog" aria-labelledby="rename-dialog-title">
   <div class="icon-dialog-head"><div><h2 id="rename-dialog-title">Profilcím módosítása</h2><p>A korábbi linkjeid az új címre vezetnek.</p></div><button type="button" class="quiet" id="rename-close" aria-label="Bezárás">×</button></div>

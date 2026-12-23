@@ -313,8 +313,17 @@ function addRow(item={},open=false){
  rows.push(r);$('link-editor').append(row);reorder();
 }
 function reorder(){for(const r of rows)$('link-editor').append(r.row);$('widget-count').textContent=rows.length+' / 24';for(const b of document.querySelectorAll('[data-widget],[data-quick-social]'))b.disabled=rows.length>=24;preview();}
+let usageUser64=null,usageAt64=0,usagePending64=false;
+async function touchUsage64(){
+ const uid=user?.id;if(!uid||recovery||!db||!navigator.onLine||demo||document.body.dataset.view!=='workspace')return;
+ if(usageUser64===uid&&(usagePending64||Date.now()-usageAt64<900000))return;
+ usageUser64=uid;usagePending64=true;usageAt64=Date.now();
+ try{const result=await db.rpc('mandoki_account_touch_v64',{p_service:'profiles',p_user:uid});if(result.error&&usageUser64===uid)usageAt64=Date.now()-840000;}
+ catch{if(usageUser64===uid)usageAt64=Date.now()-840000;}
+ finally{if(usageUser64===uid)usagePending64=false;}
+}
 function editor(p){
- show('workspace');document.title='Saját oldal – Mandoki Profiles';
+ show('workspace');if(!demo)void touchUsage64();document.title='Saját oldal – Mandoki Profiles';
  $('workspace-title').textContent=demo?'Próba szerkesztő':p?'Profilstúdió':'Saját oldal létrehozása';
  $('workspace-description').textContent=demo?'A próba nem ment adatokat. A publikáláshoz lépj be.':'A piszkozat mentése nem módosítja a nyilvános oldalt.';
  $('slug').value=p?.slug||account?.username||'';$('slug').readOnly=!!p?.revision&&!demo;$('name').value=p?.name||account?.display_name||user?.user_metadata?.nickname||'';$('bio').value=p?.bio||'';$('avatar').value=p?.avatar||'';
@@ -360,7 +369,7 @@ $('auth-form').onsubmit=e=>{e.preventDefault();void run(async()=>{
    const nameCheck=nickname.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[013457@$]/g,c=>({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s'})[c]).replace(/[^a-z]/g,'');
    if(/(?:kurva|baszd|bazdmeg|geci|fasz|picsa|szar|kocsog|rohadek|ciganyoz|fuck|shit|bitch|cunt|asshole|motherfucker|nigger|faggot)/.test(nameCheck)){note('Válassz másik becenevet.',true);return;}
    if(!check(await db.rpc('mandoki_username_available_v631',{p_username:username})))throw Error('username_taken');
-   const data=check(await db.auth.signUp({email,password,options:{data:{nickname,mandoki_username:username}}}));
+   const data=check(await db.auth.signUp({email,password,options:{data:{nickname,mandoki_username:username,mandoki_service:'profiles'}}}));
    if(data.session){await db.auth.signOut({scope:'local'});note('Az e-mailes megerősítés nincs beállítva. Kérd az admin segítségét.',true);return;}
    pendingEmail=email;authMode('confirm');note('Ellenőrizd a postaládádat és a spam mappát.');
  }else if(mode==='confirm'){
@@ -409,7 +418,26 @@ $('cancel').onclick=()=>{if(demo){demo=false;dirty=false;show('landing');authMod
 // Account name and profile address are deliberately independent. Renaming a
 // published address must not publish unsaved edits or reset the current editor.
 const accountDialog=$('account-dialog'),renameDialog=$('rename-dialog');
-$('account-settings').onclick=()=>{if(!user||!account)return;$('account-username').value=account.username;$('account-display').value=account.display_name;$('account-feedback').textContent='';accountDialog.showModal();};
+$('account-settings').onclick=()=>{if(!user||!account)return;$('account-username').value=account.username;$('account-display').value=account.display_name;$('account-feedback').textContent='';accountDialog.showModal();void loadDelete64();};
+let deleteStatus64=null,deleteBusy64=false,deleteSeq64=0;
+function renderDelete64(){
+ $('account-delete-request').disabled=deleteBusy64||!['none','rejected'].includes(deleteStatus64);
+ $('account-delete-cancel').hidden=deleteStatus64!=='pending';$('account-delete-cancel').disabled=deleteBusy64;
+ $('account-delete-status').textContent=({pending:'A kérelem adminisztrátori jóváhagyásra vár.',rejected:'Az előző kérelmet elutasították. Új kérelmet küldhetsz.',protected:'Az adminisztrátori fiók innen nem törölhető.',none:'Nincs függőben lévő kérelmed.',error:'A kérelem állapota nem tölthető be. Nyisd meg újra a fiókbeállításokat.'})[deleteStatus64]||'Betöltés…';
+}
+async function loadDelete64(){const uid=user?.id,seq=++deleteSeq64;deleteStatus64=null;renderDelete64();if(!uid)return;
+ try{const state=check(await db.rpc('game_deletion_status_v22'));if(user?.id===uid&&seq===deleteSeq64)deleteStatus64=['pending','rejected','protected','none'].includes(state)?state:'error';}catch{if(user?.id===uid&&seq===deleteSeq64)deleteStatus64='error';}
+ if(user?.id===uid&&seq===deleteSeq64)renderDelete64();
+}
+async function changeDelete64(cancel){
+ const uid=user?.id;if(!uid||deleteBusy64||(cancel?deleteStatus64!=='pending':!['none','rejected'].includes(deleteStatus64)))return;
+ if(!confirm(cancel?'Visszavonod a törlési kérelmet?':'A TELJES mandoki.hu-fiókod törlését kéred. Jóváhagyás után a saját oldalad, korábbi címeid és minden kapcsolódó felhőadat végleg törlődik. Biztosan kéred?'))return;
+ deleteBusy64=true;renderDelete64();
+ try{check(await db.rpc(cancel?'game_cancel_deletion_v22':'game_request_deletion_v22'));if(user?.id===uid)await loadDelete64();}
+ catch(e){if(user?.id===uid){await loadDelete64();$('account-delete-status').textContent=niceError(e);}}
+ finally{deleteBusy64=false;renderDelete64();}
+}
+$('account-delete-request').onclick=()=>void changeDelete64(false);$('account-delete-cancel').onclick=()=>void changeDelete64(true);
 $('account-close').onclick=()=>accountDialog.close();
 $('account-form').onsubmit=async e=>{e.preventDefault();if(!user||!account||busy)return;const uid=user.id,old={...account},n=cleanHandle($('account-username').value),display=$('account-display').value.trim();if(!slugPattern.test(n)||reserved.has(n)){$('account-feedback').textContent=niceError('username_invalid');return;}busy=true;const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;$('account-feedback').textContent='Mentés…';try{const result=check(await db.rpc('mandoki_account_update_v631',{p_username:n===old.username?null:n,p_display_name:display===old.display_name?null:display}));if(user?.id!==uid)return;account=result;if(!own){if($('slug').value===old.username)$('slug').value=result.username;if($('name').value===old.display_name)$('name').value=result.display_name;preview();}accountDialog.close();note('A fiókadataid módosítva.');}catch(e){$('account-feedback').textContent=niceError(e);}finally{busy=false;button.disabled=false;}};
 $('rename-slug').onclick=()=>{if(!own||own.blocked||!user)return;$('rename-input').value=own.slug;$('rename-feedback').textContent='';renameDialog.showModal();};
@@ -454,6 +482,7 @@ async function saveProfile(action){
 }
 $('editor').onsubmit=e=>{e.preventDefault();void saveProfile('save');};
 $('publish').onclick=()=>void saveProfile('publish');$('unpublish').onclick=()=>void saveProfile('unpublish');
+window.addEventListener('online',()=>void touchUsage64());window.addEventListener('focus',()=>void touchUsage64());setInterval(()=>{if(!document.hidden)void touchUsage64();},60000);
 window.addEventListener('beforeunload',e=>{if(dirty&&!demo){e.preventDefault();e.returnValue='';}});
 setInterval(()=>{for(const n of document.querySelectorAll('.countdown-value'))n.textContent=countdown(n.dataset.date);},60000);
 if(route&&!slugPattern.test(route)){show('empty-view');note();return;}
