@@ -479,10 +479,20 @@ $('share-close').onclick=()=>shareDialog.close();
 $('share-copy').onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText($('share-url').value);else{$('share-url').select();if(!document.execCommand('copy'))throw Error();}$('share-feedback').textContent='A link kimásolva.';}catch{$('share-url').select();$('share-feedback').textContent='A link kijelölve. Másold ki kézzel.';}};
 $('qr-download').onclick=()=>{const a=el('a');a.href=$('qr-canvas').toDataURL('image/png');a.download=route+'-qr.png';a.click();};
 $('share-native').onclick=async()=>{try{await navigator.share({title:document.title,url:$('share-url').value});}catch(e){if(e.name!=='AbortError')$('share-feedback').textContent='A megosztás nem sikerült.';}};
-$('delete-page').onclick=()=>run(async()=>{
- if(!user||!own||own.blocked||!confirm('Biztosan törlöd a profiloldaladat? Ezzel a link és a tartalom törlődik, a játékfiókod megmarad.'))return;
- check(await db.rpc('mandoki_page_delete_v61',{p_revision:own.revision}));own=null;location.assign('/profil/');
-});
+async function deletePage68(){
+ if(!user||own?.blocked||!confirm('Végleg törlöd a profiloldaladat és feltöltött fájljait? A közös fiók és a játékadatok megmaradnak.'))return;
+ const uid=user.id;
+ try{
+ if(own?.revision){check(await db.rpc('mandoki_page_delete_v61',{p_revision:own.revision}));own=null;dirty=false;}
+ const paths=check(await db.rpc('mandoki_page_media_delete_list_v68'));
+ if(user?.id!==uid)throw Error('A fiók megváltozott.');
+ if(paths.length){const r=await db.storage.from('mandoki-profile-media-v65').remove(paths);if(r.error)throw r.error;}
+ if(check(await db.rpc('mandoki_page_media_delete_list_v68')).length)throw Error('A médiafájlok törlése nem teljes.');
+ location.assign('/profil/');
+ }catch(e){$('page-delete-status68').textContent='A törlés nem teljes: '+niceError(e)+' Próbáld újra a fiókbeállításokban.';note($('page-delete-status68').textContent,true);}
+}
+$('delete-page').onclick=()=>run(deletePage68);
+$('account-delete-page68').onclick=()=>run(deletePage68);
 async function saveProfile(action){
  if(demo){demoDraft=formDocument();demo=false;dirty=false;show('landing');authMode(action==='publish'?'register':'login');note('Jelentkezz be vagy regisztrálj a saját oldalad mentéséhez.');openLandingPanel('auth');return;}
  if(!user||recovery){note('Jelentkezz be újra.',true);return;}
