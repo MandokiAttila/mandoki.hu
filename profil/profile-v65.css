@@ -102,3 +102,6 @@ body.has-player65{padding-bottom:86px}
 .media-preview65[data-pattern=grid]:not(.gradient-motion65){background-size:28px 28px,28px 28px,100% 100%}
 .media-preview65:not(.gradient-motion65){background-repeat:repeat,no-repeat}
 @media(pointer:fine){body.public-profile-mode[data-profile-cursor=crosshair]{cursor:crosshair}body.public-profile-mode[data-profile-cursor=star]{cursor:url("./fonts/cursor-star.png") 12 12,auto}body.public-profile-mode[data-profile-cursor=heart]{cursor:url("./fonts/cursor-heart.png") 12 12,auto}}
+
+/* V65.1 */
+body.public-profile-mode .topbar{margin:10px auto;width:calc(100% - 24px);max-width:1100px;border-radius:20px;background:#14182199!important;backdrop-filter:blur(20px);border:1px solid #ffffff25;color:#fff;box-shadow:0 6px 24px #0002}body.public-profile-mode .topbar nav a,body.public-profile-mode .topbar nav button{background:#ffffff12!important;color:#fff!important;border:1px solid #ffffff22!important;border-radius:12px!important}body.public-profile-mode .topbar .brand{color:#fff}.track-edit65{grid-template-columns:1fr auto!important}.design-nav65 button{position:relative;z-index:2;pointer-events:auto}.player-public65{width:auto!important;max-width:calc(100vw - 20px)}

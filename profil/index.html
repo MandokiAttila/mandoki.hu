@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<link rel="stylesheet" href="/profil/profile-v65.css?v=65">
-<script defer src="/profil/media-v65.js?v=65"></script>
-<script defer src="/profil/profile.js?v=65"></script>
+<link rel="stylesheet" href="/profil/profile-v65.css?v=65.1">
+<script defer src="/profil/media-v65.js?v=65.1"></script>
+<script defer src="/profil/profile.js?v=65.1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -103,14 +103,14 @@
             <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-film"></i><div><h3>Videós háttér</h3><small>MP4 vagy WebM · 20 MB/fájl</small></div></div>
             <div class="media-slot65"><div><strong>Asztali háttér</strong><small id="media-desktop-name">Nincs videó</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="desktop">Feltöltés</button><button type="button" class="quiet" data-remove-media="desktop" aria-label="Asztali videó eltávolítása">×</button></div></div>
             <div class="media-slot65"><div><strong>Mobil háttér</strong><small id="media-mobile-name">Az asztali háttér használata</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="mobile">Feltöltés</button><button type="button" class="quiet" data-remove-media="mobile" aria-label="Mobil videó eltávolítása">×</button></div></div>
-            <label>Sötétítés <output id="dim-read65"></output><input type="range" id="media-dim" min="0" max="90" value="45"></label>
+            <label>Asztali közvetlen videólink<input id="direct-desktop" type="url" placeholder="https://…/video.mp4"></label><label>Mobil közvetlen videólink<input id="direct-mobile" type="url" placeholder="https://…/video.mp4"></label><label>Sötétítés <output id="dim-read65"></output><input type="range" id="media-dim" min="0" max="90" value="45"></label>
             <label>Elmosás <output id="blur-read65"></output><input type="range" id="media-blur" min="0" max="12" value="0"></label>
             <small>A videó hangtalanul ismétlődik. Ha nem tölthető be, a színátmenet marad.</small></div>
-            <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-music"></i><div><h3>Háttérzene</h3><small>MP3, OGG, WAV, M4A · max. 4 szám</small></div></div>
+            <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-music"></i><div><h3>Háttérzene</h3><small>MP3, OGG, WAV, M4A · 1 zeneszám</small></div></div>
             <div id="track-list65"></div><button type="button" class="quiet add-track65" data-upload-media="track"><i class="fa-solid fa-plus"></i> Zeneszám feltöltése</button>
-            <label>Kezdő hangerő <output id="volume-read65"></output><input type="range" id="media-volume" min="0" max="100" value="40"></label>
-            <label class="check65"><input type="checkbox" id="media-loop" checked> Lejátszási lista ismétlése</label>
-            <label class="check65"><input type="checkbox" id="media-entry"> Belépőképernyő a zene indításához</label>
+            <label>Közvetlen hangfájllink<input id="direct-track" type="url" placeholder="https://…/music.mp3"></label><label>Kezdő hangerő <output id="volume-read65"></output><input type="range" id="media-volume" min="0" max="100" value="40"></label>
+            <label class="check65"><input type="checkbox" id="media-loop" checked> Zene ismétlése</label>
+            <input type="checkbox" id="media-entry" checked hidden>
             <label>Belépőgomb felirata<input id="media-entry-text" maxlength="60" placeholder="Kattints a belépéshez"></label>
             <small>Az oldal látogatója bármikor szüneteltetheti vagy lenémíthatja a zenét.</small></div>
             <div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button><p id="media-upload-note65" role="status" aria-live="polite"></p></div>

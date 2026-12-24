@@ -415,7 +415,7 @@ async function refresh(){
      if(other.data&&slugPattern.test(other.data.slug)&&other.data.slug!==route){route=other.data.slug;history.replaceState(null,'','/u/'+route+location.hash);}
      const isOwner=!!own&&own.slug===route,p=other.data||(isOwner?own:null);
      if(!p){show('empty-view');note();return;}
-     card($('public-card'),p);show('public-view');$('share').hidden=!other.data;document.title=p.name+' – mandoki.hu';$('edit').hidden=!isOwner;
+     card($('public-card'),p);show('public-view');$('share').hidden=!other.data;document.title='@'+(p.username||(isOwner&&account?.username)||p.slug||route);$('edit').hidden=!isOwner;
      note(isOwner&&own.blocked?'A közzététel letiltva. Csak te láthatod a piszkozatot.':isOwner&&!own.published?'Privát piszkozat. Csak te láthatod.':'');
    }else if(user){
      if(mine.error)throw mine.error;if(identity.error)throw identity.error;
