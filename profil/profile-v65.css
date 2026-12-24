@@ -182,3 +182,19 @@ body.public-profile-mode:has(.media-public65.gradient-motion65) #public-card>.pr
 #widget-picker65 .quick-social-button{min-height:0;padding:4px 0;gap:4px}
 #widget-picker65 .quick-social-button i{padding:7px;font-size:1rem}
 @media(max-width:420px){#widget-picker65{padding:14px}#widget-picker65 .quick-social{grid-template-columns:repeat(3,minmax(0,1fr))}#widget-picker65 .widget-palette button{font-size:.73rem;padding:5px;gap:5px}}
+
+/* V66.3: compact non-sticky header and consistent editor accordion. */
+body.public-profile-mode .topbar{position:relative;top:auto;margin:8px auto;padding:7px 14px;max-width:980px;border-radius:12px;box-shadow:none;background:#14182180!important;gap:8px}
+body.public-profile-mode .topbar .brand img{width:26px;height:26px}body.public-profile-mode .topbar .brand{font-size:.85rem}
+body.public-profile-mode .topbar nav{gap:5px}body.public-profile-mode .topbar nav a,body.public-profile-mode .topbar nav button{font-size:.73rem;min-height:28px;padding:5px 8px}body.public-profile-mode .topbar nav .header-icon{width:28px;min-width:28px;height:28px;min-height:28px;padding:0}
+#design-panel .settings-group663{border:1px solid #303747;border-radius:12px;background:#1a1f2b;overflow:hidden;margin:0 0 8px}
+#design-panel .settings-group663>summary{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer;list-style:none;font-weight:650;font-size:.88rem}
+#design-panel .settings-group663>summary::-webkit-details-marker{display:none}
+#design-panel .settings-group663>summary>i:first-child{width:32px;height:32px;display:grid;place-items:center;background:#30364c;border-radius:8px;color:#b9b3ff}
+#design-panel .settings-group663>summary>span{flex:1;display:grid;gap:3px}#design-panel .settings-group663>summary small{font-size:.72rem;color:#aab1c2;font-weight:400}
+#design-panel .settings-group663>summary>i:last-child{font-size:.75rem;color:#aab1c2}#design-panel .settings-group663[open]>summary>i:last-child{transform:rotate(180deg)}
+#design-panel .settings-group663>.design-content65{padding:0 12px 12px;gap:8px}#design-panel .design-block65{background:#151923;border-color:#292f3e;border-radius:9px;padding:11px;gap:9px}
+#editor .studio-tabs{border-radius:10px;padding:4px}#editor .studio-tabs .studio-tab{min-height:38px;border-radius:7px}
+.media-entry65.entry-leaving66{animation:entryFade663 800ms ease-in-out forwards!important;transition:none!important;pointer-events:none}
+@keyframes entryFade663{from{opacity:1}to{opacity:0}}
+@media(max-width:540px){body.public-profile-mode .topbar{padding:6px 9px;width:calc(100% - 16px);flex-wrap:wrap}body.public-profile-mode .topbar nav{flex-wrap:wrap;justify-content:flex-end}}

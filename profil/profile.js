@@ -93,7 +93,7 @@ function writeDivider(w,line){
 function widget(type='link',opts={}){
  const w={type,title:WIDGETS[type][0],text:'',url:'',size:['image','text','gallery','divider','quote'].includes(type)?'full':'half',hidden:false,icon:'auto',color:'',images:[],...opts};if(type==='divider')writeDivider(w,dividerSettings(w));return w;
 }
-function asWidgets(p){return Array.isArray(p?.widgets)?p.widgets.filter(w=>!['image','gallery','video'].includes(w?.type)).map(w=>widget(Object.hasOwn(WIDGETS,w?.type)?w.type:'link',w)):(p?.links||[]).map(x=>widget('link',{title:x.label,url:x.url,size:'full'}));}
+function asWidgets(p){return Array.isArray(p?.widgets)?p.widgets.filter(w=>!['image','gallery','video','status'].includes(w?.type)).map(w=>widget(Object.hasOwn(WIDGETS,w?.type)?w.type:'link',w)):(p?.links||[]).map(x=>widget('link',{title:x.label,url:x.url,size:'full'}));}
 function themeData(p={}){
  const theme=Object.hasOwn(BACKGROUNDS,p.theme)?p.theme:'classic';const pair=BACKGROUNDS[theme];
  return {theme,bg1:goodColor(p.bg1)?p.bg1:pair[0],bg2:goodColor(p.bg2)?p.bg2:pair[1],accent:goodColor(p.accent)?p.accent:palette[theme],
@@ -267,7 +267,7 @@ $('back-editor').onclick=()=>$('editor').scrollIntoView?.({behavior:'smooth',blo
 for(const [value,title] of Object.entries(STYLES)){const b=el('button','style-tile');b.type='button';b.dataset.designStyle=value;const sample=el('span','style-sample');sample.dataset.style=value;sample.append(el('i'),el('i'));b.append(sample,el('span','',title));b.onclick=()=>{$('style').value=value;mark();};$('style-tiles').append(b);}
 for(const [a,b,title] of COLOR_PAIRS){const sw=el('button','color-preset');sw.type='button';sw.dataset.colorPair=a+'|'+b;sw.title=title;sw.setAttribute('aria-label',title);const color=el('span');color.style.background='linear-gradient(135deg,'+a+','+b+')';sw.append(color);sw.onclick=()=>{$('bg1').value=a;$('bg2').value=b;mark();};$('color-presets').append(sw);}
 const picker65=$('widget-picker65');let widgetCategory65='all';
-const widgetGroups65={links:['link','social','contact'],media:['music'],content:['text','status','countdown','quote','stat','divider']};
+const widgetGroups65={links:['link','social','contact'],content:['text','music','countdown','quote','stat','divider']};
 function filterWidgets65(){
  const q=normalizeSearch($('widget-search65').value);let count=0;
  for(const b of document.querySelectorAll('[data-widget]')){const show=(widgetCategory65==='all'||widgetGroups65[widgetCategory65]?.includes(b.dataset.widget))&&normalizeSearch(b.textContent+' '+b.dataset.widget).includes(q);b.hidden=!show;if(show)count++;}
@@ -361,7 +361,7 @@ $('slug').addEventListener('input',normalizeSlug);$('editor').addEventListener('
 $('desktop-preview').onclick=()=>{$('preview-frame').classList.remove('mobile');$('desktop-preview').setAttribute('aria-pressed','true');$('mobile-preview').setAttribute('aria-pressed','false');preview();};
 $('mobile-preview').onclick=()=>{$('preview-frame').classList.add('mobile');$('desktop-preview').setAttribute('aria-pressed','false');$('mobile-preview').setAttribute('aria-pressed','true');preview();};
 let demoDraft=null;
-function startDemo(t=TEMPLATES[0]){demo=true;switchPanel('profile-panel');editor({slug:'pelda',name:'Saját profilod',bio:'Rólam, a projektjeimről és a kedvenc dolgaimról.',...t[3],widgets:[widget('status',{title:'Jelenleg',text:'Új projekteken dolgozom'}),widget('social',{title:'Instagram',url:'https://instagram.com/'}),widget('text',{title:'Bemutatkozás',text:'Itt oszthatod meg, ami fontos neked.'}),widget('stat',{title:'Projektek',text:'12'}),widget('music',{title:'Kedvenc zenék',url:'https://open.spotify.com/',icon:'brands:spotify'})].map(w=>t[3].layout==='stack'?{...w,size:'full'}:w)});if(t!==TEMPLATES[0])switchPanel('design-panel');note('Próba mód: szabadon szerkesztheted, de nem menti online.');window.scrollTo(0,0);}
+function startDemo(t=TEMPLATES[0]){demo=true;switchPanel('profile-panel');editor({slug:'pelda',name:'Saját profilod',bio:'Rólam, a projektjeimről és a kedvenc dolgaimról.',...t[3],widgets:[widget('social',{title:'Instagram',url:'https://instagram.com/'}),widget('text',{title:'Bemutatkozás',text:'Itt oszthatod meg, ami fontos neked.'}),widget('stat',{title:'Projektek',text:'12'}),widget('music',{title:'Kedvenc zenék',url:'https://open.spotify.com/',icon:'brands:spotify'})].map(w=>t[3].layout==='stack'?{...w,size:'full'}:w)});if(t!==TEMPLATES[0])switchPanel('design-panel');note('Próba mód: szabadon szerkesztheted, de nem menti online.');window.scrollTo(0,0);}
 $('demo').onclick=()=>startDemo();
 $('start-free').onclick=()=>{authMode('register');if(!openLandingPanel('auth'))$('auth-card').scrollIntoView({behavior:'smooth',block:'center'});$('username').focus({preventScroll:true});};
 function authMode(next){

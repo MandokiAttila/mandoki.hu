@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<link rel="stylesheet" href="/profil/profile-v65.css?v=66.2">
-<script defer src="/profil/media-v65.js?v=66.2"></script>
-<script defer src="/profil/profile.js?v=66.2"></script>
+<link rel="stylesheet" href="/profil/profile-v65.css?v=66.3">
+<script defer src="/profil/media-v65.js?v=66.3"></script>
+<script defer src="/profil/profile.js?v=66.3"></script>
 </head>
 <body>
 <header class="topbar">
@@ -78,12 +78,7 @@
         </section>
         <section id="design-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-design" hidden>
           <div class="v65-section-intro"><h2>Megjelenés</h2><p>Alakítsd ki a saját stílusodat.</p></div>
-          <div class="design-nav65" role="tablist" aria-label="Megjelenés beállításai">
-            <button type="button" data-design-tab="design-style65" role="tab" aria-selected="true"><i class="fa-solid fa-palette"></i> Stílus</button>
-            <button type="button" data-design-tab="design-type65" role="tab" aria-selected="false"><i class="fa-solid fa-font"></i> Tipográfia</button>
-            <button type="button" data-design-tab="design-media65" role="tab" aria-selected="false"><i class="fa-solid fa-film"></i> Média</button>
-          </div>
-          <section class="design-content65" id="design-style65" role="tabpanel">
+          <details class="settings-group663" open><summary><i class="fa-solid fa-palette"></i><span>Megjelenés<small>Színek, kártyák és elrendezés</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65" id="design-style65">
             <details class="design-block65" open><summary><span>Kezdő sablonok</span><i class="fa-solid fa-chevron-down"></i></summary><div class="editor-templates" id="editor-templates"></div></details>
             <div class="design-block65"><h3>Kártyastílus</h3><div class="style-tiles" id="style-tiles"></div></div>
             <div class="design-block65"><h3>Színek és háttér</h3>
@@ -96,15 +91,17 @@
               <label>Ikonstílus<select id="icon-style"><option value="badge">Kártyás</option><option value="circle">Kerek</option><option value="plain">Egyszerű</option></select></label>
               <label>Kártyák közti távolság<select id="spacing"><option value="normal">Normál</option><option value="compact">Kompakt</option><option value="wide">Szellős</option></select></label>
             </div></details>
-          </section>
-          <section class="design-content65" id="design-type65" role="tabpanel" hidden><div class="design-block65"><h3>Betűtípus</h3><label>Betűtípus<select id="font"></select></label><div class="font-grid65" id="font-grid65"></div></div></section>
-          <section class="design-content65" id="design-media65" role="tabpanel" hidden>
+          </section></details>
+          <details class="settings-group663"><summary><i class="fa-solid fa-font"></i><span>Betűtípus<small>Betűcsalád kiválasztása</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65" id="design-type65"><div class="design-block65"><h3>Betűtípus</h3><label>Betűtípus<select id="font"></select></label><div class="font-grid65" id="font-grid65"></div></div></section></details>
+          <details class="settings-group663"><summary><i class="fa-solid fa-film"></i><span>Háttér<small>Videó és háttérbeállítások</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65" id="design-media65">
             <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-film"></i><div><h3>Videós háttér</h3><small>MP4 vagy WebM · 20 MB/fájl</small></div></div>
             <div class="media-slot65"><div><strong>Asztali háttér</strong><small id="media-desktop-name">Nincs videó</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="desktop">Feltöltés</button><button type="button" class="quiet" data-remove-media="desktop" aria-label="Asztali videó eltávolítása">×</button></div></div>
             <div class="media-slot65"><div><strong>Mobil háttér</strong><small id="media-mobile-name">Az asztali háttér használata</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="mobile">Feltöltés</button><button type="button" class="quiet" data-remove-media="mobile" aria-label="Mobil videó eltávolítása">×</button></div></div>
             <label>Asztali közvetlen videólink<input id="direct-desktop" type="url" placeholder="https://…/video.mp4"></label><label>Mobil közvetlen videólink<input id="direct-mobile" type="url" placeholder="https://…/video.mp4"></label><label>Sötétítés <output id="dim-read65"></output><input type="range" id="media-dim" min="0" max="90" value="45"></label>
             <label>Elmosás <output id="blur-read65"></output><input type="range" id="media-blur" min="0" max="12" value="0"></label>
             <small>A videó hangtalanul ismétlődik. Ha nem tölthető be, a színátmenet marad.</small></div>
+          </section></details>
+          <details class="settings-group663"><summary><i class="fa-solid fa-music"></i><span>Háttérzene<small>Hangfájl és hangerő</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65">
             <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-music"></i><div><h3>Háttérzene</h3><small>MP3, OGG, WAV, M4A · 1 zeneszám</small></div></div>
             <div id="track-list65"></div><button type="button" class="quiet add-track65" data-upload-media="track"><i class="fa-solid fa-plus"></i> Zeneszám feltöltése</button>
             <label>Közvetlen hangfájllink<input id="direct-track" type="url" placeholder="https://…/music.mp3"></label><label>Kezdő hangerő <output id="volume-read65"></output><input type="range" id="media-volume" min="0" max="100" value="40"></label>
@@ -113,7 +110,7 @@
             <input id="media-entry-text" type="hidden" value="Kattints a megtekintéshez">
             <small>Az oldal látogatója állíthatja a hangerőt vagy lenémíthatja a zenét.</small></div>
             <div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button><p id="media-upload-note65" role="status" aria-live="polite"></p></div>
-          </section>
+          </section></details>
           <input id="theme" type="hidden" value="classic"><input id="style" type="hidden" value="glass">
         </section>
         <section id="widgets-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-widgets" hidden>
@@ -136,7 +133,7 @@
 <dialog id="widget-picker65" class="widget-picker65" aria-labelledby="widget-picker-title65">
 <div class="icon-dialog-head"><div><h2 id="widget-picker-title65">Widget hozzáadása</h2><p>Szabd személyre a profiloldaladat.</p></div><button type="button" class="quiet" id="widget-picker-close65" aria-label="Bezárás">×</button></div>
 <label class="picker-search662"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input aria-label="Widget keresése" type="search" id="widget-search65" placeholder="Link, idézet, zene…"></label>
-<div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="media" aria-pressed="false">Média</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button></div>
+<div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button></div>
 <h3 id="quick-social-title65">Gyors közösségi linkek</h3><div class="quick-social" id="quick-social"></div><div id="widget-palette"></div><p id="widget-no-results65" hidden>Nincs találat.</p></dialog>
 <dialog id="media-library-dialog65" class="widget-picker65" aria-labelledby="media-library-title65"><div class="icon-dialog-head"><div><h2 id="media-library-title65">Feltöltött fájlok</h2><p>Válassz már feltöltött fájlt vagy törölj olyat, amelyet nem használsz.</p></div><button type="button" class="quiet" id="media-library-close65" aria-label="Bezárás">×</button></div><div id="media-library-list65"></div><p id="media-library-note65" role="status"></p></dialog>
 <input id="media-file65" type="file" hidden>
