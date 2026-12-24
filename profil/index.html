@@ -16,7 +16,9 @@
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<script defer src="/profil/profile.js?v=64"></script>
+<link rel="stylesheet" href="/profil/profile-v65.css?v=65">
+<script defer src="/profil/media-v65.js?v=65"></script>
+<script defer src="/profil/profile.js?v=65"></script>
 </head>
 <body>
 <header class="topbar">
@@ -75,37 +77,57 @@
           </div>
         </section>
         <section id="design-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-design" hidden>
-          <h2>Kezdő sablonok</h2><div class="editor-templates" id="editor-templates"></div><h2>Kártyák megjelenése</h2>
-          <div class="style-tiles" id="style-tiles"></div>
-          <h2>Háttérszínek</h2>
-          <div class="color-pair">
-            <label>Első szín<input id="bg1" type="color" value="#172a5c"><small id="bg1-value">#172A5C</small></label>
-            <div id="gradient-sample" class="gradient-sample" aria-hidden="true"></div>
-            <label>Második szín<input id="bg2" type="color" value="#3c195d"><small id="bg2-value">#3C195D</small></label>
+          <div class="v65-section-intro"><h2>Megjelenés</h2><p>Alakítsd ki a saját stílusodat.</p></div>
+          <div class="design-nav65" role="tablist" aria-label="Megjelenés beállításai">
+            <button type="button" data-design-tab="design-style65" role="tab" aria-selected="true"><i class="fa-solid fa-palette"></i> Stílus</button>
+            <button type="button" data-design-tab="design-type65" role="tab" aria-selected="false"><i class="fa-solid fa-font"></i> Tipográfia</button>
+            <button type="button" data-design-tab="design-media65" role="tab" aria-selected="false"><i class="fa-solid fa-film"></i> Média</button>
+            <button type="button" data-design-tab="design-effects65" role="tab" aria-selected="false"><i class="fa-solid fa-wand-magic-sparkles"></i> Effektek</button>
           </div>
-          <div class="color-presets" id="color-presets" aria-label="Színpárok"></div>
-          <div class="design-options">
-            <label>Színátmenet<select id="gradient"><option value="diagonal">Átlós</option><option value="vertical">Függőleges</option><option value="horizontal">Vízszintes</option><option value="radial">Középről</option></select></label>
-            <label>Háttérminta<select id="pattern"><option value="none">Nincs</option><option value="dots">Pontok</option><option value="grid">Rács</option><option value="waves">Vonalak</option></select></label>
-          </div>
-          <details class="advanced"><summary>További megjelenési beállítások</summary>
-            <div class="design-options">
-              <label>Kiemelőszín<input id="accent" type="color" value="#7798ff"></label>
-              <label>Új widgetek alapmérete<select id="layout"><option value="bento">Típus szerinti (rács)</option><option value="stack">Teljes sor (lista)</option></select><small>Az egyes widgetek mérete külön állítható.</small></label>
+          <section class="design-content65" id="design-style65" role="tabpanel">
+            <details class="design-block65" open><summary><span>Kezdő sablonok</span><i class="fa-solid fa-chevron-down"></i></summary><div class="editor-templates" id="editor-templates"></div></details>
+            <div class="design-block65"><h3>Kártyastílus</h3><div class="style-tiles" id="style-tiles"></div></div>
+            <div class="design-block65"><h3>Színek és háttér</h3>
+            <div class="color-pair"><label>Első szín<input id="bg1" type="color" value="#172a5c"><small id="bg1-value">#172A5C</small></label><div id="gradient-sample" class="gradient-sample" aria-hidden="true"></div><label>Második szín<input id="bg2" type="color" value="#3c195d"><small id="bg2-value">#3C195D</small></label></div>
+            <div class="color-presets" id="color-presets" aria-label="Színpárok"></div>
+            <div class="design-options"><label>Színátmenet<select id="gradient"><option value="diagonal">Átlós</option><option value="vertical">Függőleges</option><option value="horizontal">Vízszintes</option><option value="radial">Középről</option></select></label><label>Háttérminta<select id="pattern"><option value="none">Nincs</option><option value="dots">Pontok</option><option value="grid">Rács</option><option value="waves">Vonalak</option></select></label><label>Kiemelőszín<input id="accent" type="color" value="#7798ff"></label></div></div>
+            <details class="design-block65"><summary><span>Kártyák és elrendezés</span><i class="fa-solid fa-chevron-down"></i></summary><div class="design-options">
+              <label>Új widgetek alapmérete<select id="layout"><option value="bento">Típus szerinti (rács)</option><option value="stack">Teljes sor (lista)</option></select></label>
               <label>Kártyaforma<select id="radius"><option value="soft">Finoman kerekített</option><option value="round">Kerek</option><option value="sharp">Szögletes</option></select></label>
-              <label>Betűtípus<select id="font"><option value="sans">Modern</option><option value="serif">Elegáns</option><option value="mono">Monospace</option></select></label>
               <label>Ikonstílus<select id="icon-style"><option value="badge">Kártyás</option><option value="circle">Kerek</option><option value="plain">Egyszerű</option></select></label>
               <label>Kártyák közti távolság<select id="spacing"><option value="normal">Normál</option><option value="compact">Kompakt</option><option value="wide">Szellős</option></select></label>
-            </div>
-          </details>
+            </div></details>
+          </section>
+          <section class="design-content65" id="design-type65" role="tabpanel" hidden><div class="design-block65"><h3>Betűtípus</h3><label>Betűtípus<select id="font"></select></label><div class="font-grid65" id="font-grid65"></div></div></section>
+          <section class="design-content65" id="design-media65" role="tabpanel" hidden>
+            <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-film"></i><div><h3>Videós háttér</h3><small>MP4 vagy WebM · 20 MB/fájl</small></div></div>
+            <div class="media-slot65"><div><strong>Asztali háttér</strong><small id="media-desktop-name">Nincs videó</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="desktop">Feltöltés</button><button type="button" class="quiet" data-remove-media="desktop" aria-label="Asztali videó eltávolítása">×</button></div></div>
+            <div class="media-slot65"><div><strong>Mobil háttér</strong><small id="media-mobile-name">Az asztali háttér használata</small></div><div class="media-buttons65"><button type="button" class="quiet" data-upload-media="mobile">Feltöltés</button><button type="button" class="quiet" data-remove-media="mobile" aria-label="Mobil videó eltávolítása">×</button></div></div>
+            <label>Sötétítés <output id="dim-read65"></output><input type="range" id="media-dim" min="0" max="90" value="45"></label>
+            <label>Elmosás <output id="blur-read65"></output><input type="range" id="media-blur" min="0" max="12" value="0"></label>
+            <small>A videó hangtalanul ismétlődik. Ha nem tölthető be, a színátmenet marad.</small></div>
+            <div class="design-block65"><div class="media-section-title65"><i class="fa-solid fa-music"></i><div><h3>Háttérzene</h3><small>MP3, OGG, WAV, M4A · max. 4 szám</small></div></div>
+            <div id="track-list65"></div><button type="button" class="quiet add-track65" data-upload-media="track"><i class="fa-solid fa-plus"></i> Zeneszám feltöltése</button>
+            <label>Kezdő hangerő <output id="volume-read65"></output><input type="range" id="media-volume" min="0" max="100" value="40"></label>
+            <label class="check65"><input type="checkbox" id="media-loop" checked> Lejátszási lista ismétlése</label>
+            <label class="check65"><input type="checkbox" id="media-entry"> Belépőképernyő a zene indításához</label>
+            <label>Belépőgomb felirata<input id="media-entry-text" maxlength="60" placeholder="Kattints a belépéshez"></label>
+            <small>Az oldal látogatója bármikor szüneteltetheti vagy lenémíthatja a zenét.</small></div>
+            <div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button><p id="media-upload-note65" role="status" aria-live="polite"></p></div>
+          </section>
+          <section class="design-content65" id="design-effects65" role="tabpanel" hidden><div class="design-block65"><h3>Animációk és részletek</h3><div class="design-options">
+            <label>Részecskék<select id="media-particles"><option value="none">Nincs</option><option value="stars">Csillagok</option><option value="snow">Hóesés</option><option value="bubbles">Lebegő buborékok</option></select></label>
+            <label>Profilkép animáció<select id="media-avatar-motion"><option value="none">Nincs</option><option value="float">Lebegő</option><option value="pulse">Pulzáló</option><option value="spin">Forgó</option></select></label>
+            <label>Név animáció<select id="media-title-motion"><option value="none">Nincs</option><option value="glow">Ragyogás</option><option value="fade">Beúszás</option></select></label>
+            <label>Kurzor (asztali)<select id="media-cursor"><option value="default">Alapértelmezett</option><option value="crosshair">Célkereszt</option><option value="star">Csillag</option><option value="heart">Szív</option></select></label>
+          </div><label class="check65"><input type="checkbox" id="media-gradient-motion"> Animált színátmenet</label><small>Csökkentett mozgást kérő látogatóknál a díszítő animációk kikapcsolnak.</small></div></section>
           <input id="theme" type="hidden" value="classic"><input id="style" type="hidden" value="glass">
         </section>
         <section id="widgets-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-widgets" hidden>
-          <div class="section-head"><h2>Widgetek</h2><span id="widget-count"></span></div>
-          <div class="quick-social" id="quick-social" aria-label="Gyors közösségi linkek"></div><div class="widget-palette" id="widget-palette"></div>
-          <small>Kattints a hozzáadáshoz. A widgeteket a fogantyúval vagy a nyilakkal rendezheted.</small>
+          <div class="v65-section-intro"><div class="section-head"><h2>Widgetek</h2><span id="widget-count"></span></div><p>Rendezd az oldalad kártyáit.</p></div>
+          <button type="button" class="primary widget-add65" id="open-widget-picker"><i class="fa-solid fa-plus"></i> Widget hozzáadása</button>
           <div id="link-editor"></div>
-          <small>Legfeljebb 24 widget. Külső képek és linkek esetén csak megosztásra szánt adatokat használj.</small>
+          <p class="widget-empty65" id="widget-empty65" hidden>Még nincs widgeted. Adj hozzá egy linket vagy egy másik kártyát.</p>
         </section>
         <div class="save-bar"><p id="publish-state" class="publish">Még nincs közzétéve.</p>
           <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
@@ -118,6 +140,13 @@
   </section>
 </main>
 <footer class="site-footer"><a href="/">© 2026 mandoki.hu</a></footer>
+<dialog id="widget-picker65" class="widget-picker65" aria-labelledby="widget-picker-title65">
+<div class="icon-dialog-head"><div><h2 id="widget-picker-title65">Új widget</h2><p>Válassz típust, vagy adj hozzá közösségi linket.</p></div><button type="button" class="quiet" id="widget-picker-close65" aria-label="Bezárás">×</button></div>
+<label>Keresés<input type="search" id="widget-search65" placeholder="Link, galéria, zene…"></label>
+<div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="media" aria-pressed="false">Média</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button></div>
+<div class="widget-palette" id="widget-palette"></div><h3 id="quick-social-title65">Gyors közösségi linkek</h3><div class="quick-social" id="quick-social"></div><p id="widget-no-results65" hidden>Nincs találat.</p></dialog>
+<dialog id="media-library-dialog65" class="widget-picker65" aria-labelledby="media-library-title65"><div class="icon-dialog-head"><div><h2 id="media-library-title65">Feltöltött fájlok</h2><p>Válassz már feltöltött fájlt vagy törölj olyat, amelyet nem használsz.</p></div><button type="button" class="quiet" id="media-library-close65" aria-label="Bezárás">×</button></div><div id="media-library-list65"></div><p id="media-library-note65" role="status"></p></dialog>
+<input id="media-file65" type="file" hidden>
 <dialog id="icon-dialog" class="icon-dialog" aria-labelledby="icon-picker-title">
   <div class="icon-dialog-head"><div><h2 id="icon-picker-title">Font Awesome ikonok</h2><p>Válassz az ingyenes ikonok közül.</p></div><button type="button" class="quiet" id="icon-close" aria-label="Bezárás">×</button></div>
   <label class="icon-search-label">Ikon keresése<input id="icon-search" type="search" placeholder="pl. house, Instagram, heart…" autocomplete="off"></label>
