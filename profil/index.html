@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<link rel="stylesheet" href="/profil/profile-v65.css?v=67">
-<script defer src="/profil/media-v65.js?v=67"></script>
-<script defer src="/profil/profile.js?v=67"></script>
+<link rel="stylesheet" href="/profil/profile-v65.css?v=67.1">
+<script defer src="/profil/media-v65.js?v=67.1"></script>
+<script defer src="/profil/profile.js?v=67.1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -66,8 +66,7 @@
         <button type="button" class="quiet jump-preview" id="jump-preview">Élő előnézet ↓</button>
         <section id="profile-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-profile">
           <div class="editor-intro67"><h2>Profil</h2><p>Az oldalad alapadatai és személyes megjelenése.</p></div>
-          <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/u/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
-          <small>3–30 karakter, kisbetű, szám és kötőjel.</small><button type="button" class="quiet" id="rename-slug" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i> Profilcím módosítása</button>
+          <div class="slug-setting671"><label for="slug">Egyedi profilcím</label><div class="slug-field"><span>mandoki.hu/u/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"><button type="button" class="quiet" id="rename-slug" hidden aria-label="Profilcím módosítása" title="Profilcím módosítása"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div><small id="slug-hint671">3–30 karakter, kisbetű, szám és kötőjel.</small></div>
           <label>Az oldaladon megjelenő név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
           <label>Bemutatkozás<textarea id="bio" rows="3" maxlength="240" placeholder="Néhány mondat rólad"></textarea></label>
           <label>Profilkép HTTPS-címe (opcionális)<input id="avatar" type="url" maxlength="500" placeholder="https://…"></label>
@@ -109,7 +108,7 @@
             <input type="checkbox" id="media-entry" checked hidden>
             <input id="media-entry-text" type="hidden" value="Kattints a megtekintéshez">
             <small>Az oldal látogatója állíthatja a hangerőt vagy lenémíthatja a zenét.</small></div>
-            <div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button><p id="media-upload-note65" role="status" aria-live="polite"></p></div>
+
           </section></details>
           <input id="theme" type="hidden" value="classic"><input id="style" type="hidden" value="glass">
         </section>
@@ -119,9 +118,9 @@
           <div id="link-editor"></div>
           <p class="widget-empty65" id="widget-empty65" hidden>Még nincs widgeted. Adj hozzá egy linket vagy egy másik kártyát.</p>
         </section>
-        <div class="save-bar"><div class="save-status67"><p id="publish-state" class="publish" role="status">Még nincs közzétéve.</p><span id="dirty-state67" aria-live="polite"></span></div>
+        <p id="media-upload-note65" role="status" aria-live="polite"></p><div class="save-bar"><div class="save-status67"><p id="publish-state" class="publish" role="status">Még nincs közzétéve.</p><span id="dirty-state67" aria-live="polite"></span></div>
           <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
-          <details id="page-management67" class="page-management67" hidden><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Oldal kezelése <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
+          <details id="page-management67" class="page-management67" hidden><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Oldal kezelése <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button></div><button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
           <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button></details>
         </div>
       </form>
@@ -151,7 +150,7 @@
   <details class="account-delete64"><summary>Fiók törlése</summary><p>A teljes mandoki.hu-fiók törlését kérheted; ez nem ugyanaz, mint csak a saját oldalad törlése. Jóváhagyás után minden kapcsolódó felhőadat végleg törlődik.</p><p id="account-delete-status" role="status" aria-live="polite"></p><button type="button" class="quiet" id="account-delete-request" disabled>Fióktörlés kérése</button><button type="button" class="quiet" id="account-delete-cancel" hidden>Kérelem visszavonása</button></details>
 </dialog>
 <dialog id="rename-dialog" class="share-dialog settings-dialog" aria-labelledby="rename-dialog-title">
-  <div class="icon-dialog-head"><div><h2 id="rename-dialog-title">Profilcím módosítása</h2><p>A korábbi linkjeid az új címre vezetnek.</p></div><button type="button" class="quiet" id="rename-close" aria-label="Bezárás">×</button></div>
+  <div class="icon-dialog-head"><div><h2 id="rename-dialog-title">Profilcím módosítása</h2><p>A régi profilcím megszűnik, és más is lefoglalhatja, ha nincs felhasználónévként használatban.</p></div><button type="button" class="quiet" id="rename-close" aria-label="Bezárás">×</button></div>
   <form id="rename-form"><label>Új profilcím<div class="slug-field"><span>mandoki.hu/u/</span><input id="rename-input" required minlength="3" maxlength="30" autocapitalize="none" spellcheck="false"></div></label><small>A cím azonnal megváltozik. Az oldalad tartalma és közzétételi állapota megmarad.</small><button type="submit" class="primary">Cím módosítása</button><p id="rename-feedback" role="status"></p></form>
 </dialog>
 <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
