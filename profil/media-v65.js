@@ -13,11 +13,10 @@ function normalize(raw={}){
  return {desktop:videoPath(raw.desktop),mobile:videoPath(raw.mobile),dim:number(raw.dim,45,90),blur:number(raw.blur,0,12),
  tracks:(Array.isArray(raw.tracks)?raw.tracks:[]).filter(t=>audioPath(t?.path)).slice(0,1).map(t=>({path:t.path,title:String(t.title||'Zeneszám').trim().slice(0,80)||'Zeneszám'})),
  volume:number(raw.volume,40,100),loop:raw.loop!==false,entry:true,entryText:'Kattints a megtekintéshez',
- particles:pick(raw.particles,['none','stars','snow','bubbles'],'none'),avatarMotion:pick(raw.avatarMotion,['none','float','pulse','spin'],'none'),
- titleMotion:pick(raw.titleMotion,['none','glow','fade'],'none'),cursor:pick(raw.cursor,['default','crosshair','star','heart'],'default'),gradientMotion:raw.gradientMotion===true};
+ particles:'none',avatarMotion:'none',titleMotion:'none',cursor:'default',gradientMotion:false};
 }
 const fonts=[['sans','Rendszer / Modern'],['serif','Georgia / Elegáns'],['mono','Monospace'],['inter','Inter'],['montserrat','Montserrat'],['poppins','Poppins'],['nunito','Nunito'],['space','Space Grotesk'],['raleway','Raleway'],['oswald','Oswald'],['playfair','Playfair Display'],['lora','Lora'],['caveat','Caveat'],['dmmono','DM Mono'],['barlow','Barlow Condensed']];
-const controls={dim:'media-dim',blur:'media-blur',volume:'media-volume',loop:'media-loop',entry:'media-entry',entryText:'media-entry-text',particles:'media-particles',avatarMotion:'media-avatar-motion',titleMotion:'media-title-motion',cursor:'media-cursor',gradientMotion:'media-gradient-motion'};
+const controls={dim:'media-dim',blur:'media-blur',volume:'media-volume',loop:'media-loop',entry:'media-entry',entryText:'media-entry-text'};
 let state=normalize(),api,uploading=false,uploadSlot='',libraryEpoch=0,folderCache=null;
 const names=new Map(),sessionUrls=new Map(),mounts=new Map();
 const kindOf=p=>videoPath(p)?'video':audioPath(p)?'audio':'';

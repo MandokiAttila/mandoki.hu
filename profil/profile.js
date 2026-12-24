@@ -93,7 +93,7 @@ function writeDivider(w,line){
 function widget(type='link',opts={}){
  const w={type,title:WIDGETS[type][0],text:'',url:'',size:['image','text','gallery','divider','quote'].includes(type)?'full':'half',hidden:false,icon:'auto',color:'',images:[],...opts};if(type==='divider')writeDivider(w,dividerSettings(w));return w;
 }
-function asWidgets(p){return Array.isArray(p?.widgets)?p.widgets.map(w=>widget(Object.hasOwn(WIDGETS,w?.type)?w.type:'link',w)):(p?.links||[]).map(x=>widget('link',{title:x.label,url:x.url,size:'full'}));}
+function asWidgets(p){return Array.isArray(p?.widgets)?p.widgets.filter(w=>!['image','gallery','video'].includes(w?.type)).map(w=>widget(Object.hasOwn(WIDGETS,w?.type)?w.type:'link',w)):(p?.links||[]).map(x=>widget('link',{title:x.label,url:x.url,size:'full'}));}
 function themeData(p={}){
  const theme=Object.hasOwn(BACKGROUNDS,p.theme)?p.theme:'classic';const pair=BACKGROUNDS[theme];
  return {theme,bg1:goodColor(p.bg1)?p.bg1:pair[0],bg2:goodColor(p.bg2)?p.bg2:pair[1],accent:goodColor(p.accent)?p.accent:palette[theme],
@@ -267,14 +267,14 @@ $('back-editor').onclick=()=>$('editor').scrollIntoView?.({behavior:'smooth',blo
 for(const [value,title] of Object.entries(STYLES)){const b=el('button','style-tile');b.type='button';b.dataset.designStyle=value;const sample=el('span','style-sample');sample.dataset.style=value;sample.append(el('i'),el('i'));b.append(sample,el('span','',title));b.onclick=()=>{$('style').value=value;mark();};$('style-tiles').append(b);}
 for(const [a,b,title] of COLOR_PAIRS){const sw=el('button','color-preset');sw.type='button';sw.dataset.colorPair=a+'|'+b;sw.title=title;sw.setAttribute('aria-label',title);const color=el('span');color.style.background='linear-gradient(135deg,'+a+','+b+')';sw.append(color);sw.onclick=()=>{$('bg1').value=a;$('bg2').value=b;mark();};$('color-presets').append(sw);}
 const picker65=$('widget-picker65');let widgetCategory65='all';
-const widgetGroups65={links:['link','social','contact'],media:['image','gallery','music','video'],content:['text','status','countdown','quote','stat','divider']};
+const widgetGroups65={links:['link','social','contact'],media:['music'],content:['text','status','countdown','quote','stat','divider']};
 function filterWidgets65(){
  const q=normalizeSearch($('widget-search65').value);let count=0;
  for(const b of document.querySelectorAll('[data-widget]')){const show=(widgetCategory65==='all'||widgetGroups65[widgetCategory65]?.includes(b.dataset.widget))&&normalizeSearch(b.textContent+' '+b.dataset.widget).includes(q);b.hidden=!show;if(show)count++;}
  let socialCount=0;for(const b of document.querySelectorAll('[data-quick-social]')){b.hidden=!(widgetCategory65==='all'||widgetCategory65==='links')||!normalizeSearch(b.textContent).includes(q);if(!b.hidden)socialCount++;}
  for(const group of document.querySelectorAll('.widget-group661'))group.hidden=!Array.from(group.querySelectorAll('[data-widget]')).some(b=>!b.hidden);$('quick-social-title65').hidden=socialCount===0;$('quick-social').hidden=socialCount===0;$('widget-no-results65').hidden=count+socialCount!==0;
 }
-$('open-widget-picker').onclick=()=>{if(rows.length>=24)return;widgetCategory65='all';$('widget-search65').value='';for(const b of document.querySelectorAll('[data-widget-cat]'))b.setAttribute('aria-pressed',String(b.dataset.widgetCat==='all'));filterWidgets65();picker65.showModal();$('widget-search65').focus();};
+$('open-widget-picker').onclick=()=>{if(rows.length>=24)return;widgetCategory65='all';$('widget-search65').value='';for(const b of document.querySelectorAll('[data-widget-cat]'))b.setAttribute('aria-pressed',String(b.dataset.widgetCat==='all'));filterWidgets65();picker65.showModal();picker65.scrollTop=0;$('widget-search65').focus({preventScroll:true});};
 $('widget-picker-close65').onclick=()=>picker65.close();$('widget-search65').oninput=filterWidgets65;
 for(const b of document.querySelectorAll('[data-widget-cat]'))b.onclick=()=>{widgetCategory65=b.dataset.widgetCat;for(const x of document.querySelectorAll('[data-widget-cat]'))x.setAttribute('aria-pressed',String(x===b));filterWidgets65();};
 function afterWidget65(){if(picker65.open)picker65.close();rows.at(-1)?.row.scrollIntoView({behavior:'smooth',block:'nearest'});}
