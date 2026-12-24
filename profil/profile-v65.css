@@ -119,3 +119,43 @@ body.public-profile-mode .topbar{margin:10px auto;width:calc(100% - 24px);max-wi
 .profile-card[data-title-motion=glow] .profile-identity>h1,.profile-card[data-title-motion=glow] .profile-identity>h2{animation:glow66 2s ease-in-out infinite alternate}
 @keyframes glow66{from{text-shadow:0 0 5px var(--p-accent)}to{text-shadow:0 0 22px var(--p-accent),0 0 8px currentColor}}
 @media(prefers-reduced-motion:reduce){.profile-card[data-title-motion=glow] .profile-identity>h1,.profile-card[data-title-motion=glow] .profile-identity>h2{animation:none}}
+
+/* V66.1 – compact controls, accessible media and widget picker */
+.media-entry65.entry-leaving66{opacity:1;transition:none;pointer-events:none}
+.media-entry65.entry-leaving66 .entry-trigger66{pointer-events:none}
+.player-public65{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));transform:none}
+.media-player65{width:max-content!important;max-width:calc(100% - 24px);padding:5px 12px 5px 7px;border-radius:999px;background:#11141dcc;gap:6px;box-shadow:0 4px 20px #0003}
+.player-preview65{margin:8px 12px 12px;justify-content:flex-start}
+.media-player65 .media-control65{border:0;background:transparent;border-radius:50%;min-width:32px;min-height:32px;padding:4px;color:#fff}
+.media-player65 .volume65{width:82px!important;min-width:52px!important;accent-color:#e0e1ff}
+body.has-player65{padding-bottom:64px}
+body > .particles65{position:fixed;inset:0;z-index:19;pointer-events:none;overflow:hidden}
+#preview-card > .particles65{position:absolute;z-index:3;pointer-events:none;overflow:hidden}
+.particles65[data-kind=stars] i{width:9px;height:9px;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%)}
+.particles65[data-kind=snow] i{width:7px;height:7px;box-shadow:0 0 7px #fff}
+.profile-card.v62.v63 .widget-card.widget-image{overflow:hidden;padding:11px}
+.profile-card.v62.v63 .widget-card .widget-image{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;border-radius:max(0px,calc(var(--widget-radius) - 4px));margin:0}
+.profile-card.v62.v63 .widget-card.widget-video:has(.youtube-player65){grid-column:auto}
+.profile-card.v62.v63 .widget-card.widget-video.full:has(.youtube-player65){grid-column:1/-1}
+.youtube-player65{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:8px}
+.youtube-fallback661{font-size:.75rem;color:var(--w-ink);text-decoration:underline;align-self:flex-end}
+.quote-text661{margin:0;font-style:italic;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.quote-author661{margin:0;text-align:right;font-size:.85em;font-weight:600}
+#widget-picker65{width:min(590px,calc(100vw - 24px));background:#11141d;padding:20px}
+#widget-picker65 #widget-palette{display:grid;gap:8px}
+#widget-picker65 .widget-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#widget-picker65 .widget-palette button{display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 10px;background:#1c202b;border-color:#303542;border-radius:10px}
+#widget-picker65 .widget-palette button i:first-child{width:30px;height:30px;display:grid;place-items:center;background:#b9b3ff15;border-radius:7px;font-size:1rem}
+#widget-picker65 .widget-palette button i:last-child{margin-left:auto;font-size:.75rem;color:#9290a9}
+#widget-picker65 .widget-palette button:hover{border-color:#b9b3ff;background:#343153}
+#widget-picker65 h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:#a8aabd;margin:12px 0 8px}
+#widget-picker65 .quick-social{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#widget-picker65 .quick-social-button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;font-size:.67rem;background:transparent;border:0}
+#widget-picker65 .quick-social-button i{font-size:1.15rem;background:#222632;border-radius:9px;padding:10px;color:#b9b3ff}
+#widget-picker65 [hidden]{display:none!important}
+@media(max-width:420px){#widget-picker65{padding:12px}#widget-picker65 .quick-social{grid-template-columns:repeat(3,minmax(0,1fr))}#widget-picker65 .widget-palette button{padding:6px;gap:5px}}
+@media(prefers-reduced-motion:reduce){body > .particles65,#preview-card > .particles65{display:none}}
+/* Keep the public gradient visible when there is no video. */
+body.public-profile-mode:has(.media-public65.gradient-motion65) #public-card>.profile-card{background:transparent!important}
+.gradient-motion65.video-ready65::before{content:'';position:absolute;inset:0;z-index:2;background:inherit;background-size:230% 230%;animation:gradient65 12s ease-in-out infinite alternate;opacity:.18;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.gradient-motion65.video-ready65::before{animation:none}}
