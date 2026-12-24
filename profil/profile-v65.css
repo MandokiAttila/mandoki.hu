@@ -243,3 +243,20 @@ body.public-profile-mode .topbar nav{gap:5px}body.public-profile-mode .topbar na
 
 /* V67.1 compact profile address */
 #editor .slug-setting671{display:grid;gap:8px}#editor .slug-setting671>label{margin:0}#editor .slug-setting671 .slug-field{display:flex;align-items:center;gap:8px;padding-right:6px}#editor .slug-setting671 #rename-slug{margin:0;min-height:36px;width:36px;flex:0 0 36px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--studio-muted)}#editor .slug-setting671 #rename-slug:hover{color:#c4c0ff;background:#ffffff0b}#editor .slug-setting671 #slug[readonly]{cursor:default}#editor .page-management67 .design-block65{padding:10px 0;border:0}#media-upload-note65:empty{display:none}
+
+/* V67.2: separate floating brand and action clusters, public view only. */
+.header-menu672,.header-panel672{display:flex;align-items:center;gap:inherit}
+body[data-view=public-view] .topbar{position:relative;top:auto;width:calc(100% - 32px);max-width:none;margin:12px auto 0;padding:0;background:transparent!important;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;flex-wrap:nowrap;align-items:flex-start;z-index:20;color:#fff}
+body[data-view=public-view] .topbar .brand,body[data-view=public-view] .topbar nav{background:#101219a8;backdrop-filter:blur(14px);border:0;border-radius:999px;box-shadow:0 4px 16px #0002;padding:7px 10px;min-height:44px;color:#fff;gap:7px;flex:0 0 auto}
+body[data-view=public-view] .topbar .brand-accent{color:#fff}
+body[data-view=public-view] .topbar nav{flex-wrap:nowrap;padding:5px 7px}
+body[data-view=public-view] .topbar nav a,body[data-view=public-view] .topbar nav button{background:transparent!important;color:#fff;border:0;box-shadow:none;font-size:.8rem}
+body[data-view=public-view] .topbar nav .header-icon{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;font-size:.95rem}
+body[data-view=public-view] .topbar nav .header-create{padding:7px 10px;min-height:34px;border-radius:999px;white-space:nowrap}
+body[data-view=public-view] .topbar nav a:hover,body[data-view=public-view] .topbar nav button:hover{background:#ffffff19!important}
+body[data-view=public-view] .header-menu672{position:relative}
+body[data-view=public-view] .header-panel672{display:none;position:absolute;right:0;top:calc(100% + 12px);min-width:190px;padding:7px;background:#141720f5;border-radius:13px;box-shadow:0 8px 30px #0005;align-items:stretch;gap:3px;flex-direction:column}
+body[data-view=public-view] .header-panel672.open672{display:flex}
+body[data-view=public-view] .topbar nav .header-panel672 a,body[data-view=public-view] .topbar nav .header-panel672 button{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:10px 12px;border-radius:8px;white-space:nowrap;text-align:left;min-height:40px}
+body[data-view=public-view] .topbar [hidden],.header-menu672 [hidden]{display:none!important}
+@media(max-width:540px){body[data-view=public-view] .topbar{width:calc(100% - 20px);margin-top:10px;gap:6px}body[data-view=public-view] .topbar .brand{padding:8px;min-width:44px;justify-content:center}body[data-view=public-view] .topbar .brand-wordmark{display:none}body[data-view=public-view] .topbar nav{gap:2px}body[data-view=public-view] .topbar nav .header-create{font-size:.72rem;padding:6px} }

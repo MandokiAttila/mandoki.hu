@@ -11,7 +11,13 @@ if(querySlug&&slugPattern.test(querySlug)&&!pathMatch)history.replaceState(null,
 const note=(s='',error=false)=>{for(const id of ['status','landing-dialog-status']){$(id).textContent=s;$(id).classList.toggle('error',error);}};
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
 const pageUrl=s=>location.origin+'/u/'+s;
-const show=id=>{M65.view(id);['landing','public-view','empty-view','workspace'].forEach(k=>$(k).hidden=k!==id);document.body.dataset.view=id;$('create-link').hidden=id!=='public-view';if(id!=='public-view'){$('share').hidden=true;$('edit').hidden=true;clearPublicTheme();}if(id!=='landing')restoreLandingPanel();window.scrollTo(0,0);};
+const show=id=>{M65.view(id);['landing','public-view','empty-view','workspace'].forEach(k=>$(k).hidden=k!==id);document.body.dataset.view=id;$('create-link').hidden=id!=='public-view';syncHeader672(id);if(id!=='public-view'){$('share').hidden=true;$('edit').hidden=true;clearPublicTheme();}if(id!=='landing')restoreLandingPanel();window.scrollTo(0,0);};
+function closeHeader672(){ $('header-more672').setAttribute('aria-expanded','false');$('header-panel672').classList.remove('open672'); }
+function syncHeader672(view){closeHeader672();const pub=view==='public-view';$('header-more672').hidden=!pub;$('header-account672').hidden=!pub||!user||!account;$('dashboard-link').querySelector('span').textContent=pub&&!user?'Bejelentkezés':'Saját oldalam';}
+$('header-more672').onclick=()=>{const open=$('header-more672').getAttribute('aria-expanded')!=='true';$('header-more672').setAttribute('aria-expanded',String(open));$('header-panel672').classList.toggle('open672',open);};
+$('header-account672').onclick=()=>{closeHeader672();$('account-settings').click();};
+document.addEventListener('click',e=>{if(!$('header-menu672').contains(e.target))closeHeader672();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('header-more672').getAttribute('aria-expanded')==='true'){closeHeader672();$('header-more672').focus();}});
 const check=r=>{if(r.error)throw r.error;return r.data;};
 function niceError(e){
  const s=String(e?.message||e||'');
@@ -417,7 +423,7 @@ async function refresh(){
      if(other.error)throw other.error;
      const isOwner=!!own&&own.slug===route,p=other.data||(isOwner?own:null);
      if(!p){show('empty-view');note();return;}
-     card($('public-card'),p);show('public-view');$('share').hidden=!other.data;document.title='@'+(p.username||(isOwner&&account?.username)||p.slug||route);$('edit').hidden=!isOwner;
+     card($('public-card'),p);show('public-view');$('share').hidden=!other.data;document.title='@'+(p.username||(isOwner&&account?.username)||p.slug||route);$('edit').hidden=!isOwner;$('create-link').hidden=isOwner;syncHeader672('public-view');
      note(isOwner&&own.blocked?'A közzététel letiltva. Csak te láthatod a piszkozatot.':isOwner&&!own.published?'Privát piszkozat. Csak te láthatod.':'');
    }else if(user){
      if(mine.error)throw mine.error;if(identity.error)throw identity.error;
