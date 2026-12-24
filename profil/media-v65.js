@@ -12,7 +12,7 @@ function normalize(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  return {desktop:videoPath(raw.desktop),mobile:videoPath(raw.mobile),dim:number(raw.dim,45,90),blur:number(raw.blur,0,12),
  tracks:(Array.isArray(raw.tracks)?raw.tracks:[]).filter(t=>audioPath(t?.path)).slice(0,1).map(t=>({path:t.path,title:String(t.title||'Zeneszám').trim().slice(0,80)||'Zeneszám'})),
- volume:number(raw.volume,40,100),loop:raw.loop!==false,entry:true,entryText:String(raw.entryText||'').slice(0,60),
+ volume:number(raw.volume,40,100),loop:raw.loop!==false,entry:true,entryText:'Kattints a megtekintéshez',
  particles:pick(raw.particles,['none','stars','snow','bubbles'],'none'),avatarMotion:pick(raw.avatarMotion,['none','float','pulse','spin'],'none'),
  titleMotion:pick(raw.titleMotion,['none','glow','fade'],'none'),cursor:pick(raw.cursor,['default','crosshair','star','heart'],'default'),gradientMotion:raw.gradientMotion===true};
 }
@@ -117,7 +117,8 @@ function render(holder,p,preview){
  const video=isMobile?(cfg.mobile||cfg.desktop):(cfg.desktop||cfg.mobile);
  const cfgKey=JSON.stringify({tracks:cfg.tracks.map(t=>t.path),preview}),key=JSON.stringify({cfgKey,video});
  const prior=mounts.get(holder);
- if(prior?.key===key){prior.lastProfile=p;prior.layer.dataset.pattern=p.pattern||'none';prior.layer.style.setProperty('--video-dim65',cfg.dim/100);prior.layer.style.setProperty('--video-blur65',cfg.blur+'px');prior.layer.classList.toggle('gradient-motion65',cfg.gradientMotion);prior.layer.style.backgroundImage=(card?.style.getPropertyValue('--p-render-pattern')||'none')+','+(card?.style.getPropertyValue('--p-render-gradient')||'none');setParticles(prior.layer,cfg.particles);if(prior.audio){prior.audio.loop=cfg.loop;if(preview)prior.audio.volume=cfg.volume/100;}return;}
+ if(prior?.key===key){prior.lastProfile=p;prior.layer.dataset.pattern=p.pattern||'none';prior.layer.style.setProperty('--video-dim65',cfg.dim/100);prior.layer.style.setProperty('--video-blur65',cfg.blur+'px');prior.layer.classList.toggle('gradient-motion65',cfg.gradientMotion);prior.layer.style.backgroundImage=cfg.gradientMotion?(card?.style.getPropertyValue('--p-render-gradient')||'none'):preview?(card?.style.getPropertyValue('--p-render-pattern')||'none')+','+(card?.style.getPropertyValue('--p-render-gradient')||'none'):'none';setParticles(prior.layer,cfg.particles);if(prior.audio){prior.audio.loop=cfg.loop;if(preview)prior.audio.volume=cfg.volume/100;}return;}
+ if(prior&&!preview&&prior.cfgKey===cfgKey&&prior.video&&video){prior.key=key;prior.lastProfile=p;prior.switchVideo(video);return;}
  if(prior)clean(prior);
  if(!preview&&!video&&!cfg.tracks.length&&cfg.particles==='none'&&!cfg.gradientMotion)return;
  const m={holder,preview,key,cfgKey,cfg,lastProfile:p,dead:false,video:null,audio:null,layer:null,player:null,entry:null};mounts.set(holder,m);
@@ -129,12 +130,16 @@ function render(holder,p,preview){
  let player=null;
  function ensurePlayer(){if(player)return player;player=make('div','media-player65 '+(preview?'player-preview65':'player-public65'));player.setAttribute('aria-label','Média vezérlése');m.player=player;if(preview)holder.append(player);else{document.body.append(player);document.body.classList.add('has-player65');}return player;}
  if(video){
-  const v=make('video','background-video65');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='metadata';v.autoplay=preview&&!motion.matches;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disablePictureInPicture=true;layer.prepend(v);m.video=v;
-  const toggle=button('Videó szünet',()=>{if(v.paused){v.play().catch(()=>{});}else v.pause();},'media-control65');toggle.disabled=true;
-  const status=()=>{toggle.textContent=v.paused?'Videó indítása':'Videó szünet';};v.addEventListener('play',status);v.addEventListener('pause',status);
-  v.addEventListener('loadeddata',()=>{updateVideoFlag(true);toggle.disabled=false;status();});v.addEventListener('error',()=>{updateVideoFlag(false);toggle.disabled=true;toggle.textContent='Videó nem elérhető';});
+  const v=make('video','background-video65');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.autoplay=preview;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disablePictureInPicture=true;layer.prepend(v);m.video=v;
   let videoToken=0;
-  m.switchVideo=path=>{const seq=++videoToken,wasPlaying=preview&&!motion.matches||m.entered===true;v.pause();updateVideoFlag(false);toggle.disabled=true;toggle.textContent='Videó betöltése…';signed(path).then(url=>{if(!m.dead&&seq===videoToken){v.src=url;if((wasPlaying||m.entered)&&!motion.matches)v.play().catch(()=>{});}}).catch(()=>{if(!m.dead&&seq===videoToken){toggle.textContent='Videó nem elérhető';updateVideoFlag(false);}});};m.switchVideo(video);
+  const shouldPlay=()=>!m.dead&&(preview||m.entered===true);
+  function startVideo(){if(!shouldPlay()||!v.getAttribute('src'))return;v.muted=true;v.loop=true;v.play().catch(e=>{if(!m.dead&&e.name!=='AbortError')console.warn('Háttérvideó:',e.name);});}
+  m.startVideo=startVideo;
+  v.addEventListener('loadeddata',()=>{updateVideoFlag(true);startVideo();});
+  v.addEventListener('canplay',()=>{if(v.paused)startVideo();});
+  v.addEventListener('ended',()=>{if(shouldPlay()){v.currentTime=0;startVideo();}});
+  v.addEventListener('error',()=>{updateVideoFlag(false);console.warn('Háttérvideó nem elérhető',v.error?.code);});
+  m.switchVideo=path=>{const seq=++videoToken;v.pause();updateVideoFlag(false);signed(path).then(url=>{if(!m.dead&&seq===videoToken){v.src=url;v.load();startVideo();}}).catch(()=>{if(!m.dead&&seq===videoToken)updateVideoFlag(false);});};m.switchVideo(video);
  }
  if(cfg.tracks.length){
   const audio=make('audio');audio.preload='metadata';audio.volume=cfg.volume/100;audio.loop=cfg.loop;m.audio=audio;let index=0,token=0,ready=false,wantPlay=false;
@@ -152,13 +157,13 @@ function render(holder,p,preview){
   panel.append(audio,play,mute,volume);ensurePlayer().append(panel);void select(0);m.startAudio=start;
 
  }
- if(!preview&&(video||cfg.tracks.length)){const d=make('dialog','media-entry65'),startBtn=button(cfg.entryText||'Kattints a belépéshez',()=>{m.entered=true;d.close();if(!motion.matches)m.video?.play().catch(()=>{});m.startAudio?.();},'primary');d.setAttribute('aria-label','Belépés a profiloldalra');d.addEventListener('cancel',e=>e.preventDefault());d.append(make('h2','',p.name||'Profil'),startBtn);document.body.append(d);m.entry=d;queueMicrotask(()=>{if(!m.dead&&document.body.dataset.view==='public-view'&&!d.open)d.showModal();});}
+ if(!preview&&(video||cfg.tracks.length)){const d=make('dialog','media-entry65'),startBtn=button('Kattints a megtekintéshez',()=>{if(m.entered)return;m.entered=true;m.startVideo?.();m.startAudio?.();d.classList.add('entry-leaving66');setTimeout(()=>{if(d.open)d.close();d.remove();},motion.matches?0:600);},'entry-trigger66');d.setAttribute('aria-label','Profil megtekintése');d.addEventListener('cancel',e=>e.preventDefault());d.append(startBtn);document.body.append(d);m.entry=d;queueMicrotask(()=>{if(!m.dead&&document.body.dataset.view==='public-view'&&!d.open)d.showModal();});}
 
 }
 function init(callbacks){
  api=callbacks;
  for(const k of ['desktop','mobile','track'])$('direct-'+k).addEventListener('change',()=>{const n=$('direct-'+k),v=direct(n.value.trim());if(n.value.trim()&&!v){callout('Érvényes HTTPS médiafájllink szükséges.',true);return;}if(k==='track')state.tracks=v?[{path:v,title:'Háttérzene'}]:[];else state[k]=v;updateFields();api.mark();});
- for(const [key,id] of Object.entries(controls))$(id).addEventListener('input',()=>{const n=$(id);state[key]=n.type==='checkbox'?n.checked:n.type==='range'?Number(n.value):n.value;updateLabels();});
+ for(const [key,id] of Object.entries(controls))$(id).addEventListener('input',()=>{const n=$(id);state[key]=n.type==='checkbox'?n.checked:n.type==='range'?Number(n.value):n.value;updateLabels();api.mark();});
  for(const b of document.querySelectorAll('[data-upload-media]'))b.onclick=()=>{if(api.demo()||!api.user()){callout('Feltöltéshez jelentkezz be.',true);return;}uploadSlot=b.dataset.uploadMedia;const input=$('media-file65');input.value='';input.accept=uploadSlot==='track'?'.mp3,.ogg,.wav,.m4a':'.mp4,.webm';input.click();};
  $('media-file65').onchange=e=>void upload(e.target.files?.[0],uploadSlot);
  for(const b of document.querySelectorAll('[data-remove-media]'))b.onclick=()=>{state[b.dataset.removeMedia]='';updateFields();api.mark();};
@@ -166,7 +171,7 @@ function init(callbacks){
  for(const [key,label] of fonts){const opt=make('option','',label);opt.value=key;$('font').append(opt);const b=button('',()=>{$('font').value=key;api.mark();},'font-sample65');b.dataset.font=key;b.append(make('strong','','Árvíztűrő'),make('small','',label));$('font-grid65').append(b);}
  for(const b of document.querySelectorAll('[data-design-tab]'))b.onclick=()=>{for(const t of document.querySelectorAll('[data-design-tab]')){const active=t===b;t.setAttribute('aria-selected',String(active));$(t.dataset.designTab).hidden=!active;}};
  mobile.addEventListener('change',()=>{for(const m of [...mounts.values()])if(!m.preview){const p=m.lastProfile;if(p)render(m.holder,p,false);}});
- motion.addEventListener('change',()=>{if(motion.matches)for(const m of mounts.values())m.video?.pause();});
+ // Explicitly selected background media is independent of decorative reduced-motion effects.
  updateFields();
 }
 window.MandokiMedia65={normalize,fonts,init,load,serialize,view,render:(holder,p,preview)=>{render(holder,p,preview);const m=mounts.get(holder);if(m)m.lastProfile=p;},isUploading:()=>uploading,clearSession:()=>{folderCache=null;sessionUrls.clear();names.clear();for(const m of [...mounts.values()])clean(m);}};

@@ -105,3 +105,17 @@ body.has-player65{padding-bottom:86px}
 
 /* V65.1 */
 body.public-profile-mode .topbar{margin:10px auto;width:calc(100% - 24px);max-width:1100px;border-radius:20px;background:#14182199!important;backdrop-filter:blur(20px);border:1px solid #ffffff25;color:#fff;box-shadow:0 6px 24px #0002}body.public-profile-mode .topbar nav a,body.public-profile-mode .topbar nav button{background:#ffffff12!important;color:#fff!important;border:1px solid #ffffff22!important;border-radius:12px!important}body.public-profile-mode .topbar .brand{color:#fff}.track-edit65{grid-template-columns:1fr auto!important}.design-nav65 button{position:relative;z-index:2;pointer-events:auto}.player-public65{width:auto!important;max-width:calc(100vw - 20px)}
+
+/* V66: full-screen entry, visible effect layers */
+.media-entry65{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff;box-shadow:none;overflow:hidden;opacity:1;transition:opacity .6s ease}
+.media-entry65::backdrop{background:transparent;backdrop-filter:none}
+.media-entry65[open]{display:grid;place-items:center}
+.media-entry65 .entry-trigger66{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:20px;background:transparent;color:#fff;border:0;border-radius:0;box-shadow:none;font:500 clamp(16px,2vw,22px) system-ui,sans-serif;cursor:pointer}
+.media-entry65 .entry-trigger66:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.media-entry65.entry-leaving66{opacity:0;pointer-events:none}
+#preview-card.has-media-preview65>.profile-card.v62.v63{position:relative;z-index:1;background:transparent!important}
+#preview-card .media-preview65{z-index:0}
+.media-public65 .particles65,.media-preview65 .particles65{z-index:3}
+.profile-card[data-title-motion=glow] .profile-identity>h1,.profile-card[data-title-motion=glow] .profile-identity>h2{animation:glow66 2s ease-in-out infinite alternate}
+@keyframes glow66{from{text-shadow:0 0 5px var(--p-accent)}to{text-shadow:0 0 22px var(--p-accent),0 0 8px currentColor}}
+@media(prefers-reduced-motion:reduce){.profile-card[data-title-motion=glow] .profile-identity>h1,.profile-card[data-title-motion=glow] .profile-identity>h2{animation:none}}
