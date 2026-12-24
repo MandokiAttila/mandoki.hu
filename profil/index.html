@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<link rel="stylesheet" href="/profil/profile-v65.css?v=66.3">
-<script defer src="/profil/media-v65.js?v=66.3"></script>
-<script defer src="/profil/profile.js?v=66.3"></script>
+<link rel="stylesheet" href="/profil/profile-v65.css?v=67">
+<script defer src="/profil/media-v65.js?v=67"></script>
+<script defer src="/profil/profile.js?v=67"></script>
 </head>
 <body>
 <header class="topbar">
@@ -65,7 +65,7 @@
         </div>
         <button type="button" class="quiet jump-preview" id="jump-preview">Élő előnézet ↓</button>
         <section id="profile-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-profile">
-          <h2>Profil</h2>
+          <div class="editor-intro67"><h2>Profil</h2><p>Az oldalad alapadatai és személyes megjelenése.</p></div>
           <label>Egyedi cím<div class="slug-field"><span>mandoki.hu/u/</span><input id="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="felhasznalonev" autocapitalize="none" spellcheck="false"></div></label>
           <small>3–30 karakter, kisbetű, szám és kötőjel.</small><button type="button" class="quiet" id="rename-slug" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i> Profilcím módosítása</button>
           <label>Az oldaladon megjelenő név<input id="name" required minlength="2" maxlength="60" placeholder="A neved"></label>
@@ -77,7 +77,7 @@
           </div>
         </section>
         <section id="design-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-design" hidden>
-          <div class="v65-section-intro"><h2>Megjelenés</h2><p>Alakítsd ki a saját stílusodat.</p></div>
+          <div class="v65-section-intro editor-intro67"><h2>Dizájn</h2><p>Alakítsd ki a saját stílusodat.</p></div>
           <details class="settings-group663" open><summary><i class="fa-solid fa-palette"></i><span>Megjelenés<small>Színek, kártyák és elrendezés</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65" id="design-style65">
             <details class="design-block65" open><summary><span>Kezdő sablonok</span><i class="fa-solid fa-chevron-down"></i></summary><div class="editor-templates" id="editor-templates"></div></details>
             <div class="design-block65"><h3>Kártyastílus</h3><div class="style-tiles" id="style-tiles"></div></div>
@@ -119,10 +119,10 @@
           <div id="link-editor"></div>
           <p class="widget-empty65" id="widget-empty65" hidden>Még nincs widgeted. Adj hozzá egy linket vagy egy másik kártyát.</p>
         </section>
-        <div class="save-bar"><p id="publish-state" class="publish">Még nincs közzétéve.</p>
+        <div class="save-bar"><div class="save-status67"><p id="publish-state" class="publish" role="status">Még nincs közzétéve.</p><span id="dirty-state67" aria-live="polite"></span></div>
           <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
-          <button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
-          <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button>
+          <details id="page-management67" class="page-management67" hidden><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Oldal kezelése <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
+          <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button></details>
         </div>
       </form>
       <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices"><button type="button" id="desktop-preview" aria-pressed="true">▰ Asztali</button><button type="button" id="mobile-preview" aria-pressed="false">▯ Mobil</button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p id="preview-note">Élő előnézet</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>

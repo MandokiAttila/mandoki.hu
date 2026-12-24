@@ -257,7 +257,8 @@ function preview(){
  for(const b of document.querySelectorAll('[data-design-style]'))b.setAttribute('aria-pressed',String(b.dataset.designStyle===doc.design));
  for(const b of document.querySelectorAll('[data-color-pair]'))b.setAttribute('aria-pressed',String(b.dataset.colorPair===doc.bg1+'|'+doc.bg2));
 }
-function mark(){dirty=true;preview();}
+function updateDirty67(){ $('dirty-state67').textContent=dirty?'Nem mentett módosítások':demo?'Próba mód':'Nincs mentetlen módosítás'; $('dirty-state67').classList.toggle('unsaved67',dirty); }
+function mark(){dirty=true;updateDirty67();preview();}
 function switchPanel(id){
  for(const tab of document.querySelectorAll('[data-panel]')){const active=tab.dataset.panel===id;tab.setAttribute('aria-selected',String(active));$(tab.dataset.panel).hidden=!active;}
 }
@@ -348,10 +349,12 @@ function editor(p){
  const d=themeData(p||TEMPLATES[0][3]);setTheme(d);M65.load(p);
  $('publish-state').textContent=demo?'Próba mód · nincs online mentés':p?.blocked?'Letiltva · csak piszkozat menthető':p?.published?'Nyilvános változat elérhető':'Még nincs közzétéve';
  $('rename-slug').hidden=demo||!p?.revision;$('rename-slug').disabled=!!p?.blocked;$('account-settings').hidden=demo||!user||!account; $('publish').disabled=!!p?.blocked;$('unpublish').hidden=demo||!p?.published;$('delete-page').hidden=demo||!p?.revision||!!p.blocked;$('open-page').hidden=demo||!p?.revision;$('cancel').hidden=!p?.revision&&!demo;
+ $('publish-state').dataset.state=demo?'demo':p?.blocked?'blocked':p?.published?'public':'draft';
+ $('page-management67').hidden=$('unpublish').hidden&&$('delete-page').hidden;$('page-management67').open=false;
  $('cancel').textContent=demo?'Próba bezárása':'Mégse';
  $('save').textContent=demo?'Belépés a mentéshez':'Piszkozat mentése';$('publish').textContent=demo?'Saját profil készítése':'Közzététel';
  if(p?.revision)$('open-page').href=pageUrl(p.slug);
- rows=[];$('link-editor').replaceChildren();for(const item of asWidgets(p))addRow(item);reorder();dirty=false;
+ rows=[];$('link-editor').replaceChildren();for(const item of asWidgets(p))addRow(item);reorder();dirty=false;updateDirty67();
 }
 function cleanHandle(v){return String(v||'').trim().toLowerCase();}
 function normalizeSlug(){ $('slug').value=cleanHandle($('slug').value).replace(/[^a-z0-9-]/g,''); }
