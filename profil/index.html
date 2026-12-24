@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
+<script>if(/^\/(?:u|profil)\/[a-z0-9-]+\/?$/.test(location.pathname)||new URLSearchParams(location.search).has('u'))document.documentElement.classList.add('profile-boot673');</script>
+<style>
+html.profile-boot673,html.profile-boot673 body{background:#000!important}
+#profile-boot673{display:none}
+html.profile-boot673 #profile-boot673{display:grid;position:fixed;inset:0;z-index:2147483647;background:#000;place-items:center;color:#fff}
+html.profile-boot673 body> :not(#profile-boot673){visibility:hidden}
+#profile-boot673 span{width:24px;height:24px;border:2px solid #ffffff35;border-top-color:#fff;border-radius:50%;animation:bootSpin673 .8s linear infinite}
+@keyframes bootSpin673{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#profile-boot673 span{animation:none}}
+</style>
 <meta name="theme-color" content="#101626">
 <title>Mandoki Profiles – Saját miniweboldalad</title>
 <link rel="icon" href="/assets/brand/ma-favicon.png?v=60.2">
@@ -18,9 +28,11 @@
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
 <link rel="stylesheet" href="/profil/profile-v65.css?v=67.2">
 <script defer src="/profil/media-v65.js?v=67.2"></script>
-<script defer src="/profil/profile.js?v=67.2"></script>
+<script defer src="/profil/profile.js?v=67.3"></script>
 </head>
 <body>
+<div id="profile-boot673" role="status" aria-label="Profil betöltése"><span aria-hidden="true"></span></div>
+<script>window.profileBootDone673=function(){document.documentElement.classList.remove('profile-boot673');clearTimeout(window.profileBootTimer673);};if(document.documentElement.classList.contains('profile-boot673'))window.profileBootTimer673=setTimeout(function(){if(!document.documentElement.classList.contains('profile-boot673'))return;var status=document.getElementById('status');if(status)status.textContent='A profil betöltése túl sokáig tart. Frissítsd az oldalt.';window.profileBootDone673();},20000);</script>
 <header class="topbar">
   <a class="brand" href="/" aria-label="mandoki.hu – főoldal"><img src="/assets/brand/ma-web-192.png?v=60.2" alt=""><span class="brand-wordmark">mandoki<span class="brand-accent">.hu</span></span></a>
   <nav><a class="header-create" id="create-link" href="/profil/" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Készíts te is saját oldalt</span><span class="create-short">Saját oldal készítése</span></a><button type="button" class="quiet header-icon" id="edit" title="Szerkesztés" aria-label="Szerkesztés" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i></button><button type="button" class="quiet header-icon" id="share" title="Megosztás" aria-label="Megosztás" hidden><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></button><div class="header-menu672" id="header-menu672"><button type="button" id="header-more672" class="quiet header-icon" aria-label="További műveletek" aria-expanded="false" aria-controls="header-panel672" hidden><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div id="header-panel672" class="header-panel672"><a href="/profil/" id="dashboard-link"><i class="fa-solid fa-user" aria-hidden="true"></i> <span>Saját oldalam</span></a><button type="button" class="quiet" id="header-account672" hidden><i class="fa-solid fa-gear" aria-hidden="true"></i> Fiókbeállítások</button><button type="button" class="quiet" id="logout" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Kijelentkezés</button></div></div></nav>
