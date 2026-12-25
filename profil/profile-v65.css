@@ -274,3 +274,33 @@ body[data-view=public-view] .topbar [hidden],.header-menu672 [hidden]{display:no
 #preview-area .devices button:hover:not([aria-pressed=true]),#widget-picker65 #widget-search-toggle69:hover{background:#30364c;color:#fff}
 #preview-area .devices button:focus-visible,#widget-picker65 #widget-search-toggle69:focus-visible{outline:2px solid #a6b0ff;outline-offset:2px}
 @media(max-width:420px){#preview-area .devices button{padding:6px 8px;gap:5px}}
+
+/* V69.1 – compact link cards: give descriptions the full available width.
+   Query the card, not the viewport, so the preview and public page match. */
+.profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music){
+  container:link-card691 / inline-size;
+}
+@container link-card691 (max-width:180px){
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-heading:has(.widget-copy){
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 5px;align-items:center;
+  }
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-copy{display:contents}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-icon{grid-column:1;grid-row:1;width:24px;height:24px}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-icon i{font-size:13px}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-title{grid-column:2;grid-row:1;font-size:.83rem;overflow-wrap:anywhere;word-break:normal}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-arrow{grid-column:3;grid-row:1;font-size:10px}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-copy .widget-text{grid-column:1/-1;grid-row:2;min-width:0;font-size:.82rem;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-heading:not(:has(.widget-icon)) .widget-title{grid-column:1/3}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-heading:not(:has(.widget-arrow)) .widget-title{grid-column-end:4}
+}
+@container link-card691 (max-width:108px){
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-heading .widget-copy .widget-title{grid-column:1/-1;grid-row:2}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-heading:has(.widget-title) .widget-copy .widget-text{grid-row:3}
+  .profile-card.v62.v63 .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music) .widget-copy .widget-text{font-size:.78rem}
+}
+/* At exceptionally narrow preview widths, even a full text row cannot fit a
+   typical handle. Temporarily use one column, without changing saved sizes. */
+.profile-card.v62.v63 .widget-grid{container:widget-grid691 / inline-size}
+@container widget-grid691 (max-width:235px){
+  .profile-card.v62.v63 .widget-grid .widget-card.half:is(.widget-social,.widget-link,.widget-contact,.widget-music){grid-column:1/-1}
+}
