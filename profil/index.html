@@ -26,9 +26,9 @@ html.profile-boot673 body> :not(#profile-boot673){visibility:hidden}
 <link rel="stylesheet" href="/profil/profile-v63.css?v=63.1">
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
-<link rel="stylesheet" href="/profil/profile-v65.css?v=67.2">
+<link rel="stylesheet" href="/profil/profile-v65.css?v=69">
 <script defer src="/profil/media-v65.js?v=67.2"></script>
-<script defer src="/profil/profile.js?v=68"></script>
+<script defer src="/profil/profile.js?v=69"></script>
 </head>
 <body>
 <div id="profile-boot673" role="status" aria-label="Profil betöltése"><span aria-hidden="true"></span></div>
@@ -51,8 +51,8 @@ html.profile-boot673 body> :not(#profile-boot673){visibility:hidden}
     <div class="panel auth-card" id="auth-card">
       <h2 id="auth-title">Bejelentkezés</h2><p id="auth-note">A meglévő mandoki.hu fiókodat is használhatod.</p>
       <form id="auth-form">
-        <label id="username-label" hidden>Felhasználónév<input id="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nagyszabolcs"></label>
-        <label id="nickname-label" hidden>Megjelenített név<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Nagy Szabolcs"></label>
+        <label id="username-label" hidden>Felhasználónév<input id="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="peldauser"></label>
+        <label id="nickname-label" hidden>Megjelenített név<input id="nickname" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Példa Felhasználó"></label>
         <label id="email-label">E-mail<input id="email" type="email" autocomplete="email" required></label>
         <label id="password-label">Jelszó<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
         <label id="otp-label" hidden>Megerősítő kód<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code"></label>
@@ -136,15 +136,15 @@ html.profile-boot673 body> :not(#profile-boot673){visibility:hidden}
           <button type="button" id="delete-page" class="danger" hidden>Profiloldal törlése</button></details>
         </div>
       </form>
-      <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices"><button type="button" id="desktop-preview" aria-pressed="true">▰ Asztali</button><button type="button" id="mobile-preview" aria-pressed="false">▯ Mobil</button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p id="preview-note">Élő előnézet</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>
+      <aside class="preview" id="preview-area"><div class="section-head"><h2>Élő előnézet</h2><div class="devices" role="group" aria-label="Előnézet eszköze"><button type="button" id="desktop-preview" aria-pressed="true" title="Asztali előnézet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></svg><span>Asztali</span></button><button type="button" id="mobile-preview" aria-pressed="false" title="Mobil előnézet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Mobil</span></button></div></div><div id="preview-frame"><div id="preview-card"></div></div><p id="preview-note">Élő előnézet</p><button class="quiet jump-preview" id="back-editor" type="button">Vissza a szerkesztőhöz ↑</button></aside>
     </div>
   </section>
 </main>
 <footer class="site-footer"><a href="/">© 2026 mandoki.hu</a></footer>
 <dialog id="widget-picker65" class="widget-picker65" aria-labelledby="widget-picker-title65">
 <div class="icon-dialog-head"><div><h2 id="widget-picker-title65">Widget hozzáadása</h2><p>Szabd személyre a profiloldaladat.</p></div><button type="button" class="quiet" id="widget-picker-close65" aria-label="Bezárás">×</button></div>
-<label class="picker-search662"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input aria-label="Widget keresése" type="search" id="widget-search65" placeholder="Link, idézet, zene…"></label>
-<div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button></div>
+<div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button><button type="button" id="widget-search-toggle69" aria-expanded="false" aria-controls="widget-search-panel69" aria-label="Widgetkereső" title="Widgetkereső"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg></button></div>
+<label class="picker-search662" id="widget-search-panel69" hidden><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input aria-label="Widget keresése" type="search" id="widget-search65" placeholder="Link, idézet, zene…"></label>
 <h3 id="quick-social-title65">Gyors közösségi linkek</h3><div class="quick-social" id="quick-social"></div><div id="widget-palette"></div><p id="widget-no-results65" hidden>Nincs találat.</p></dialog>
 <dialog id="media-library-dialog65" class="widget-picker65" aria-labelledby="media-library-title65"><div class="icon-dialog-head"><div><h2 id="media-library-title65">Feltöltött fájlok</h2><p>Válassz már feltöltött fájlt vagy törölj olyat, amelyet nem használsz.</p></div><button type="button" class="quiet" id="media-library-close65" aria-label="Bezárás">×</button></div><div id="media-library-list65"></div><p id="media-library-note65" role="status"></p></dialog>
 <input id="media-file65" type="file" hidden>

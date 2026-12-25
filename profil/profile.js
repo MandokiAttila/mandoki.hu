@@ -281,7 +281,15 @@ function filterWidgets65(){
  let socialCount=0;for(const b of document.querySelectorAll('[data-quick-social]')){b.hidden=!(widgetCategory65==='all'||widgetCategory65==='links')||!normalizeSearch(b.textContent).includes(q);if(!b.hidden)socialCount++;}
  for(const group of document.querySelectorAll('.widget-group661'))group.hidden=!Array.from(group.querySelectorAll('[data-widget]')).some(b=>!b.hidden);$('quick-social-title65').hidden=socialCount===0;$('quick-social').hidden=socialCount===0;$('widget-no-results65').hidden=count+socialCount!==0;
 }
-$('open-widget-picker').onclick=()=>{if(rows.length>=24)return;widgetCategory65='all';$('widget-search65').value='';for(const b of document.querySelectorAll('[data-widget-cat]'))b.setAttribute('aria-pressed',String(b.dataset.widgetCat==='all'));filterWidgets65();picker65.showModal();picker65.scrollTop=0;$('widget-search65').focus({preventScroll:true});};
+function setWidgetSearch69(open,focus=false){
+ const toggle=$('widget-search-toggle69'),panel=$('widget-search-panel69'),input=$('widget-search65');
+ toggle.setAttribute('aria-expanded',String(open));panel.hidden=!open;
+ if(!open){input.value='';filterWidgets65();if(focus)toggle.focus({preventScroll:true});}
+ else if(focus)input.focus({preventScroll:true});
+}
+$('widget-search-toggle69').onclick=()=>setWidgetSearch69($('widget-search-toggle69').getAttribute('aria-expanded')!=='true',true);
+$('widget-search65').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setWidgetSearch69(false,true);}};
+$('open-widget-picker').onclick=()=>{if(rows.length>=24)return;widgetCategory65='all';for(const b of document.querySelectorAll('[data-widget-cat]'))b.setAttribute('aria-pressed',String(b.dataset.widgetCat==='all'));setWidgetSearch69(false);picker65.showModal();picker65.scrollTop=0;$('widget-search-toggle69').focus({preventScroll:true});};
 $('widget-picker-close65').onclick=()=>picker65.close();$('widget-search65').oninput=filterWidgets65;
 for(const b of document.querySelectorAll('[data-widget-cat]'))b.onclick=()=>{widgetCategory65=b.dataset.widgetCat;for(const x of document.querySelectorAll('[data-widget-cat]'))x.setAttribute('aria-pressed',String(x===b));filterWidgets65();};
 function afterWidget65(){if(picker65.open)picker65.close();rows.at(-1)?.row.scrollIntoView({behavior:'smooth',block:'nearest'});}

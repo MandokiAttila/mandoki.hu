@@ -260,3 +260,17 @@ body[data-view=public-view] .header-panel672.open672{display:flex}
 body[data-view=public-view] .topbar nav .header-panel672 a,body[data-view=public-view] .topbar nav .header-panel672 button{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:10px 12px;border-radius:8px;white-space:nowrap;text-align:left;min-height:40px}
 body[data-view=public-view] .topbar [hidden],.header-menu672 [hidden]{display:none!important}
 @media(max-width:540px){body[data-view=public-view] .topbar{width:calc(100% - 20px);margin-top:10px;gap:6px}body[data-view=public-view] .topbar .brand{padding:8px;min-width:44px;justify-content:center}body[data-view=public-view] .topbar .brand-wordmark{display:none}body[data-view=public-view] .topbar nav{gap:2px}body[data-view=public-view] .topbar nav .header-create{font-size:.72rem;padding:6px} }
+
+/* V69: compact searchable widget chooser and device switch. */
+#widget-picker65 .widget-cats65{align-items:center}
+#widget-picker65 #widget-search-toggle69{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;min-height:36px;padding:0;margin-left:auto;border-radius:10px;color:#c7cde0}
+#widget-picker65 #widget-search-toggle69 svg{width:18px;height:18px}
+#widget-picker65 #widget-search-toggle69[aria-expanded=true]{background:#374268;border-color:#a6b0ff;color:#fff}
+#widget-picker65 #widget-search-panel69[hidden]{display:none}
+#preview-area .devices{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #353c4e;border-radius:12px;background:#171b26;max-width:100%}
+#preview-area .devices button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab2c6;font-weight:600;white-space:nowrap;line-height:1.15}
+#preview-area .devices button svg{width:18px;height:18px;flex-shrink:0}
+#preview-area .devices button[aria-pressed=true]{background:#343e60;border-color:#6974a4;color:#fff}
+#preview-area .devices button:hover:not([aria-pressed=true]),#widget-picker65 #widget-search-toggle69:hover{background:#30364c;color:#fff}
+#preview-area .devices button:focus-visible,#widget-picker65 #widget-search-toggle69:focus-visible{outline:2px solid #a6b0ff;outline-offset:2px}
+@media(max-width:420px){#preview-area .devices button{padding:6px 8px;gap:5px}}
