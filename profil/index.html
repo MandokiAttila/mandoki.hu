@@ -30,7 +30,8 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
 <link rel="stylesheet" href="/profil/profile-v631.css?v=63.1">
 <link rel="stylesheet" href="/profil/profile-v65.css?v=69.1">
 <script defer src="/profil/media-v65.js?v=67.2"></script>
-<script defer src="/profil/profile.js?v=69.2"></script>
+<link rel="stylesheet" href="/profil/profile-v70.css?v=70">
+<script defer src="/profil/profile.js?v=70"></script>
 </head>
 <body><div id="mandoki-page-loader" role="status" aria-label="Betöltés" hidden><span aria-hidden="true"></span></div>
 
@@ -75,6 +76,7 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
           <button type="button" class="studio-tab" data-panel="profile-panel" id="tab-profile" role="tab" aria-controls="profile-panel" aria-selected="true"><i class="fa-solid fa-user" aria-hidden="true"></i> Profil</button>
           <button type="button" class="studio-tab" data-panel="design-panel" id="tab-design" role="tab" aria-controls="design-panel" aria-selected="false"><i class="fa-solid fa-palette" aria-hidden="true"></i> Dizájn</button>
           <button type="button" class="studio-tab" data-panel="widgets-panel" id="tab-widgets" role="tab" aria-controls="widgets-panel" aria-selected="false"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Widgetek</button>
+          <button type="button" class="studio-tab" data-panel="stats-panel70" id="tab-stats70" role="tab" aria-controls="stats-panel70" aria-selected="false"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Statisztika</button>
         </div>
         <button type="button" class="quiet jump-preview" id="jump-preview">Élő előnézet ↓</button>
         <section id="profile-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-profile">
@@ -131,6 +133,20 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
           <div id="link-editor"></div>
           <p class="widget-empty65" id="widget-empty65" hidden>Még nincs widgeted. Adj hozzá egy linket vagy egy másik kártyát.</p>
         </section>
+        <section id="stats-panel70" class="studio-section" role="tabpanel" aria-labelledby="tab-stats70" hidden>
+          <div class="editor-intro67"><h2>Statisztika</h2><p>Kövesd az oldalad forgalmát és a linkjeid teljesítményét.</p></div>
+          <label class="stats-toggle70"><span class="stats-toggle-copy70"><strong><i class="fa-solid fa-eye" aria-hidden="true"></i> Nyilvános megtekintésszámláló</strong><small>Mutassa az összes megtekintést a profil fejlécében. A változás közzététel után látható.</small></span><input id="show-views70" type="checkbox" role="switch"></label>
+          <div class="stats-heading70"><h3>Áttekintés</h3><button type="button" id="stats-reload70" class="quiet"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Frissítés</button></div>
+          <p id="stats-status70" role="status" aria-live="polite">Nyisd meg a statisztikát a betöltéshez.</p>
+          <div id="stats-content70" hidden>
+            <div class="stats-grid70" id="stats-summary70"></div>
+            <div class="stats-heading70"><h3>Forgalom</h3><div class="stats-period70"><button type="button" data-period70="7" aria-pressed="false" class="quiet">7 nap</button><button type="button" data-period70="30" aria-pressed="true" class="quiet">30 nap</button></div></div>
+            <div id="stats-chart70" class="stats-chart70"></div><p class="stats-legend70"><span><b></b> Megtekintések</span><span><b></b> Kattintások</span></p>
+            <details class="stats-details70"><summary>Napi bontás táblázatban</summary><div id="stats-daily70"></div></details>
+            <div class="stats-heading70"><h3>Linkek teljesítménye</h3></div><p class="stats-note70">Az utolsó 30 nap szerint rendezve, a jelenleg közzétett és a korábban kattintott linkek (legfeljebb 100).</p><div id="stats-links70"></div>
+          </div>
+          <p class="stats-note70">A mérés a V70 telepítésétől indul. Böngészőlaponként és naponként egy megtekintés; ugyanazon link ismételt kattintása 10 másodpercen belül nem számít új eseménynek. Bejelentkezett tulajdonos megnyitása és az előnézet nem számít. A számok becslések, nem egyedi személyek; magyar idő szerint. A statisztikai táblákban nincs látogatói IP-cím, hivatkozó oldal vagy látogatói fiókazonosító.</p>
+        </section>
         <p id="media-upload-note65" role="status" aria-live="polite"></p><div class="save-bar"><div class="save-status67"><p id="publish-state" class="publish" role="status">Még nincs közzétéve.</p><span id="dirty-state67" aria-live="polite"></span></div>
           <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
           <details id="page-management67" class="page-management67" hidden><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Oldal kezelése <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button></div><button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
@@ -141,7 +157,8 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
     </div>
   </section>
 </main>
-<footer class="site-footer"><a href="/">© 2026 mandoki.hu</a></footer>
+<footer class="site-footer"><a href="/">© 2026 mandoki.hu</a><button type="button" class="text-btn" id="stats-privacy70" hidden>Forgalommérés</button></footer>
+<dialog id="stats-privacy-dialog70" class="share-dialog" aria-labelledby="stats-privacy-title70"><div class="icon-dialog-head"><h2 id="stats-privacy-title70">Forgalommérés</h2><button type="button" class="quiet" id="stats-privacy-close70" aria-label="Bezárás">×</button></div><p>A nyilvános profilok megtekintéseit és linkkattintásait összesítjük. A böngészőlap munkamenetében egy véletlen azonosítót tárolunk az ismétlések kiszűrésére; a napi azonosító lenyomatát a következő nap első mért eseményekor töröljük. Az összesített statisztikában nincs látogatói IP-cím, hivatkozó oldal vagy látogatói fiókazonosító. Az összesített forgalmat az oldal tulajdonosa látja, a megtekintések összegét pedig a tulajdonos nyilvánossá teheti.</p></dialog>
 <dialog id="widget-picker65" class="widget-picker65" aria-labelledby="widget-picker-title65">
 <div class="icon-dialog-head"><div><h2 id="widget-picker-title65">Widget hozzáadása</h2><p>Szabd személyre a profiloldaladat.</p></div><button type="button" class="quiet" id="widget-picker-close65" aria-label="Bezárás">×</button></div>
 <div class="widget-cats65" id="widget-cats65"><button type="button" data-widget-cat="all" aria-pressed="true">Összes</button><button type="button" data-widget-cat="links" aria-pressed="false">Linkek</button><button type="button" data-widget-cat="content" aria-pressed="false">Tartalom</button><button type="button" id="widget-search-toggle69" aria-expanded="false" aria-controls="widget-search-panel69" aria-label="Widgetkereső" title="Widgetkereső"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg></button></div>
