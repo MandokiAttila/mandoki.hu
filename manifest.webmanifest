@@ -10,13 +10,13 @@
   "theme_color": "#101626",
   "icons": [
     {
-      "src": "/assets/brand/ma-192.png?v=60.2",
+      "src": "/assets/brand/ma-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/brand/ma-512.png?v=60.2",
+      "src": "/assets/brand/ma-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

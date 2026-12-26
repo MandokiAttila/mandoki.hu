@@ -14,4 +14,5 @@
  updateAccess();
  }
  window.MandokiGames.ready=MandokiSite.load('games').then(d=>{if(d)apply(d);}).catch(e=>console.warn('Játékbeállítások:',e));
+ window.MandokiBoot?.wait(window.MandokiGames.ready);
 })();

@@ -1,5 +1,6 @@
 /* Mandoki account module: no server secrets, no email addresses in leaderboard. */
 (() => {
+  let initialAccountDone; const initialAccount=new Promise(resolve=>{initialAccountDone=resolve;});window.MandokiBoot?.wait(initialAccount);
   const $ = id => document.getElementById('ac-'+id);
   const handlePattern=/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
   const handleReserved=new Set(['admin','mandoki','mandoki-hu','mandokiattila','mandoki-attila','support','help','login','register','sajat','index','api','system','moderator','root','games','profil','profile','u']);
@@ -209,10 +210,10 @@ async function touchUsage64(){
     const generation=++epoch;
     if(typeof activeGame!=='undefined'&&activeGame&&user?.id!==next?.id)openMenu();
     document.getElementById('ac-ach-detail-dialog')?.close();achievementSave=null;user=next||null;profile=null;records={};deleteState=null;achievementState=null;achievementDraft=[];achievementKnown=null;achievementToastQueue=[];++achievementEpoch;$('achievements')?.replaceChildren();++rankEpoch;if($('rank-dialog').open)$('rank-dialog').close();renderDeleteState();$('rank-list').replaceChildren();$('nickname').textContent='';$('username-display').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
-    if(!user){$('rank-list').replaceChildren();if(mode==='profile')setMode('login');return;}
+    if(!user){$('rank-list').replaceChildren();if(mode==='profile')setMode('login');initialAccountDone();return;}
     try{const id=user.id; if(!recovery&&navigator.onLine){await validateAccount();if(epoch!==generation||user?.id!==id)return;} const {error}=await db.rpc('ensure_game_profile');if(error)throw error;await refresh(id,generation);if(epoch===generation&&user?.id===id&&profile&&!recovery)void touchUsage64();}
     catch(e){if(epoch===generation){if(invalidProfile(e)||invalidAuth(e)){await invalidateAccount(user.id,generation);return;}showStatus('A profil nem tölthető be: '+e.message);$('sync').textContent='Szinkronhiba';}}
-    finally{if(epoch===generation){loading=false;updateHeader();if(user&&profile)void flush();}}
+    finally{if(epoch===generation){loading=false;updateHeader();initialAccountDone();if(user&&profile)void flush();}}
   }
   function pendingBest(key){
     let best=records[key]||0;
@@ -370,6 +371,6 @@ async function touchUsage64(){
   window.MandokiFeedback={signedIn:()=>!!user&&!recovery,send:async(kind,game,message)=>{if(!db||!user||recovery)throw Error('Login required');check(await db.rpc('site_feedback_submit',{p_kind:kind,p_game:game,p_message:message}));}};
   updateHeader();
   const config=window.GAME_ACCOUNT_CONFIG||{};
-  if(!window.supabase||!config.url||!config.key||config.url.includes('PROJECT-REF')||config.key.includes('REPLACE_ME'))return;
-  try{db=window.supabase.createClient(config.url,config.key);db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>{if(event==='SIGNED_OUT')recovery=false;void setUser(session?.user||null);},0);});db.auth.getSession().then(({data,error})=>{if(error)showStatus(error.message);else void setUser(data.session?.user||null);});}catch(e){showStatus(e.message);}
+  if(!window.supabase||!config.url||!config.key||config.url.includes('PROJECT-REF')||config.key.includes('REPLACE_ME')){initialAccountDone();return;}
+  try{db=window.supabase.createClient(config.url,config.key);db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>{if(event==='SIGNED_OUT')recovery=false;void setUser(session?.user||null);},0);});db.auth.getSession().then(({data,error})=>{if(error){showStatus(error.message);if(!loading)initialAccountDone();}else void setUser(data.session?.user||null);}).catch(e=>{showStatus(e.message);if(!loading)initialAccountDone();});}catch(e){showStatus(e.message);initialAccountDone();}
 })();

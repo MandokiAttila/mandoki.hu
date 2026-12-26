@@ -2,6 +2,10 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/ma-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/ma-180.png">
+<script src="/page-loader.js?v=69.2"></script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
   <title>mandoki.hu - Mándoki Attila</title>
   <meta name="description" content="Mándoki Attila személyes weboldala. Elérhetőségek, közösségi oldalak és ingyenes online játékok, amelyek akár iskolai gépeken is játszhatók.">
@@ -21,11 +25,6 @@
   <meta name="twitter:title" content="mandoki.hu - Mándoki Attila">
   <meta name="twitter:description" content="Mándoki Attila személyes weboldala. Elérhetőségek, közösségi oldalak és ingyenes online játékok, amelyek akár iskolai gépeken is játszhatók.">
   <meta name="twitter:image" content="https://mandoki.hu/assets/brand/ma-512.png?v=60.2">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/ma-favicon.png?v=60.2">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/brand/ma-16.png?v=60.2">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/ma-32.png?v=60.2">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/ma-192.png?v=60.2">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/ma-180.png?v=60.2">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#101626">
   <meta name="author" content="Mándoki Attila">
@@ -293,7 +292,7 @@ window.dataLayer = window.dataLayer || [];
   gtag('js', new Date());
 
 </script>
-<body>
+<body><div id="mandoki-page-loader" role="status" aria-label="Betöltés" hidden><span aria-hidden="true"></span></div>
   <main class="container">
     <div class="avatar">
       <img src="profil.jpg" alt="Mándoki Attila" onerror="this.parentElement.textContent='MA';" />
@@ -418,7 +417,7 @@ window.dataLayer = window.dataLayer || [];
       }
     }
     renderHomeLinks(LINKS);
-    window.MandokiSite.load('home').then(data=>{
+    const homeReady=window.MandokiSite.load('home').then(data=>{
       if(!data)return;
       const set=(sel,value)=>{const el=document.querySelector(sel);if(el&&typeof value==='string')el.textContent=value;};
       set('h1',data.name);set('.bio',data.bio);set('footer > div:first-child',data.footer);set('.corner-btn',data.gamesIcon);
@@ -428,6 +427,8 @@ window.dataLayer = window.dataLayer || [];
       if(data.gamesButton===false)document.querySelector('.corner-btn').style.display='none';
       window.MandokiSite.colors(data);if(Array.isArray(data.links))renderHomeLinks(data.links);
     });
+
+    window.MandokiBoot?.wait(homeReady.then(()=>window.MandokiBoot.image(document.querySelector('.avatar img'))));
 
     // Közös, szerveren tárolt megtekintésszámláló.
     const counterBase = "https://abacus.jasoncameron.dev";
@@ -442,7 +443,8 @@ window.dataLayer = window.dataLayer || [];
         const action = increment ? "hit" : "get";
         const res = await fetch(`${counterBase}/${action}/${counterKey}`, {
           cache: "no-store",
-          credentials: "omit"
+          credentials: "omit",
+          signal: typeof AbortSignal.timeout==='function'?AbortSignal.timeout(7000):undefined
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -462,7 +464,7 @@ window.dataLayer = window.dataLayer || [];
         counterBusy = false;
       }
     }
-    updateViewCounter(true);
+    const initialCounter=updateViewCounter(true);window.MandokiBoot?.wait(initialCounter);
 
     setInterval(() => {
       if (!document.hidden) updateViewCounter();
