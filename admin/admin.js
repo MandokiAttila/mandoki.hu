@@ -132,7 +132,7 @@ async function players(epoch){
 }
 // V59: compare catalog identities, not a hard-coded release size.
 function achievementCatalogError(catalog,serverIds){
- if(!Array.isArray(catalog)||!catalog.length||catalog.some(a=>!a||typeof a.id!=='string'||!a.id||typeof a.name!=='string'||!a.name||typeof a.icon!=='string'||!a.icon)||new Set(catalog.map(a=>a.id)).size!==catalog.length)return 'A weboldal jelvénykatalógusa hiányos vagy hibás. Töltsd fel a games/core/achievements/achievements.js fájlt, majd Ctrl+F5.';
+ if(!Array.isArray(catalog)||!catalog.length||catalog.some(a=>!a||typeof a.id!=='string'||!a.id||typeof a.name!=='string'||!a.name||typeof a.icon!=='string'||!a.icon)||new Set(catalog.map(a=>a.id)).size!==catalog.length)return 'A weboldal jelvénykatalógusa hiányos vagy hibás. Töltsd fel a games/core/catalogs.js fájlt, majd Ctrl+F5.';
  if(!Array.isArray(serverIds)||!serverIds.length||serverIds.some(id=>typeof id!=='string'||!id)||new Set(serverIds).size!==serverIds.length)return 'Az adatbázis jelvénykatalógusa nem ellenőrizhető. Futtasd a V59 SQL-migrációt, majd frissítsd az adminoldalt.';
  const client=new Set(catalog.map(a=>a.id)),server=new Set(serverIds);
  const missing=[...server].filter(id=>!client.has(id)),uninstalled=[...client].filter(id=>!server.has(id));
