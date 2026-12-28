@@ -1,0 +1,74 @@
+/* Mandoki V17 — public site palette; game pieces and game rules are unchanged. */
+:root[data-mandoki-palette] {
+  color-scheme: dark;
+  --theme-mix: color-mix(in srgb, var(--accent) 55%, var(--accent-2));
+  --bg: color-mix(in srgb, #0b0d12 94%, var(--theme-mix));
+  --theme-surface: color-mix(in srgb, #15171e 87%, var(--theme-mix));
+  --card: color-mix(in srgb, var(--theme-mix) 8%, rgba(255,255,255,.05));
+  --card-hover: color-mix(in srgb, var(--theme-mix) 17%, rgba(255,255,255,.10));
+  --border: color-mix(in srgb, var(--theme-mix) 23%, rgba(255,255,255,.12));
+  --theme-icon-bg: color-mix(in srgb, var(--accent) 19%, transparent);
+  --theme-icon-ink: color-mix(in srgb, var(--accent) 38%, #fff);
+  --theme-focus: color-mix(in srgb, var(--accent) 50%, #fff);
+  --theme-glow: color-mix(in srgb, var(--accent) 29%, transparent);
+  --theme-gradient: linear-gradient(135deg in srgb, var(--theme-primary-start), var(--theme-primary-end));
+  --theme-overlay: color-mix(in srgb, #090b10 88%, var(--theme-mix));
+  --theme-overlay-soft: color-mix(in srgb, var(--theme-overlay) 86%, transparent);
+}
+:root[data-mandoki-palette][data-theme="light"] {
+  color-scheme: light;
+  --bg: color-mix(in srgb, #fff 92%, var(--theme-mix));
+  --theme-surface: color-mix(in srgb, #fff 94%, var(--theme-mix));
+  --card: color-mix(in srgb, #fff 95%, var(--theme-mix));
+  --card-hover: color-mix(in srgb, #fff 84%, var(--theme-mix));
+  --border: color-mix(in srgb, var(--theme-mix) 27%, #d0d0d0);
+  --text: #19202c;
+  --muted: #46505e;
+  --theme-icon-bg: color-mix(in srgb, var(--accent) 16%, #fff);
+  --theme-icon-ink: color-mix(in srgb, var(--accent) 48%, #000);
+  --theme-focus: color-mix(in srgb, var(--accent) 48%, #000);
+}
+[data-mandoki-palette] body {
+  background: radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 46%),
+    radial-gradient(circle at 82% 82%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 46%), var(--bg);
+  background-attachment: fixed;
+}
+[data-mandoki-palette][data-theme="light"] body {
+  background: radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 48%),
+    radial-gradient(circle at 82% 82%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 48%), var(--bg);
+  background-attachment: fixed;
+}
+[data-mandoki-palette] :is(.brand-badge,.avatar,.btn-primary,.overlay-badge:not(.win,.over)) {
+  background: var(--theme-gradient); color: var(--theme-on-primary);
+}
+[data-mandoki-palette] :is(.brand-badge,.avatar,.overlay-badge:not(.win,.over)) {box-shadow:0 10px 24px var(--theme-glow);}
+[data-mandoki-palette] :is(.game-icon,.link-icon) {background:var(--theme-icon-bg);color:var(--theme-icon-ink);}
+[data-mandoki-palette] .counter-badge i {color:var(--theme-icon-ink);}
+[data-mandoki-palette] :is(.btn,.game-card,.link-card,.corner-btn):is(:hover,:focus-visible) {background:var(--card-hover);border-color:var(--theme-focus);color:var(--text);}
+[data-mandoki-palette] .btn-primary:is(:hover,:focus-visible) {background:var(--theme-gradient);color:var(--theme-on-primary);border-color:var(--theme-focus);}
+[data-mandoki-palette] .btn-success:is(:hover,:focus-visible) {background:#096444;color:#fff;}
+[data-mandoki-palette] :is(button,input,textarea,select,a):focus-visible {outline:2px solid var(--theme-focus);outline-offset:3px;}
+[data-mandoki-palette] input[type=checkbox], [data-mandoki-palette] input[type=range] {accent-color:var(--theme-focus);}
+[data-mandoki-palette] .stat-pill {background:var(--card);border-color:var(--border);}
+[data-mandoki-palette] .stat-pill.bump {background:var(--theme-icon-bg);}
+[data-mandoki-palette] :is(.account-track i,#wpm-progress) {background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+[data-mandoki-palette] #ac-dialog {background:var(--theme-surface);color:var(--text);}
+[data-mandoki-palette] #ac-dialog::backdrop {background:color-mix(in srgb,var(--theme-overlay) 72%,transparent);}
+[data-mandoki-palette] .toast {background:var(--theme-surface);color:var(--text);}
+[data-mandoki-palette] .board-overlay {background:var(--theme-overlay-soft);color:#fff;}
+[data-mandoki-palette] .board-overlay .overlay-desc {color:#e1e4eb;}
+[data-mandoki-palette] .board-overlay .btn:not(.btn-primary,.btn-success) {background:#ffffff17;color:#fff;border-color:#ffffff40;}
+[data-mandoki-palette] :is(#game-chess,#game-solitaire) {background:var(--theme-surface);color:var(--text);border-color:var(--border);}
+[data-mandoki-palette] :is(#chess-status,.chess-tray,.chess-setting,.solitaire-status,#game-solitaire .stat-pill,#game-solitaire .controls-hint,#game-solitaire .stat-pill span) {color:var(--muted);}
+[data-mandoki-palette] :is(#game-chess,#game-solitaire) .btn-primary {background:var(--theme-gradient);color:var(--theme-on-primary);}
+[data-mandoki-palette] #sol-win-overlay .btn-primary {background:var(--theme-gradient);color:var(--theme-on-primary);}
+[data-mandoki-palette] :is(.chess-mode-card,.blast-piece)[aria-pressed=true], [data-mandoki-palette] .chess-clock.running {background:var(--theme-icon-bg);border-color:var(--theme-focus);box-shadow:inset 0 0 0 1px var(--theme-focus);}
+[data-mandoki-palette] .chess-mode-card[aria-pressed=true] i {color:var(--theme-icon-ink);}
+[data-mandoki-palette] :is(.chess-mode-card,.blast-piece,.blast-cell):focus-visible {outline-color:var(--theme-focus);}
+[data-mandoki-palette] #chess-level {accent-color:var(--theme-focus);}
+[data-mandoki-palette] #chess-end {background:var(--theme-surface);color:var(--text);border-color:var(--border);}
+[data-mandoki-palette] :is(.wpm-option .btn[aria-pressed=true],.slope-controls button.held) {background:var(--theme-gradient);color:var(--theme-on-primary);}
+[data-mandoki-palette] .wpm-word.current {background:var(--theme-icon-bg);}
+[data-mandoki-palette] #wpm-input:focus {border-color:var(--theme-focus);box-shadow:0 0 0 3px var(--theme-glow);}
+[data-mandoki-palette] .sio-leader {background:var(--theme-overlay-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:#f3f4f6;}
+[data-mandoki-palette] .sio-me {color:color-mix(in srgb,var(--accent) 38%,#fff);}

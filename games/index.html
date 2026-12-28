@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/ma-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/ma-180.png">
-<script src="/page-loader.js?v=69.3-r2"></script>
+<script src="/assets/js/loader.js?v=70.4"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mandoki.hu - ingyenes online játékok</title>
@@ -1521,7 +1521,7 @@
 .game-card[hidden]{display:none!important}.game-card:disabled{opacity:.55;cursor:not-allowed;transform:none}.game-card[data-admin-disabled="true"] .arena-mobile-note{display:none!important}.game-card[data-admin-disabled="true"] .arena-desktop-desc{display:block!important}
 
 </style>
-  <link rel="stylesheet" href="/site-theme.css?v=21.1" />
+  <link rel="stylesheet" href="/assets/css/site-theme.css?v=70.4" />
 <style>
 .feedback-footer{text-align:center;margin:26px 0 8px;color:var(--muted);font-size:.8rem}
 .feedback-footer p{margin-top:7px}.feedback-footer button:disabled{opacity:.55;cursor:not-allowed}
@@ -1831,7 +1831,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
   img { -webkit-user-drag: none; }
 }
 </style>
-<link rel="stylesheet" href="/ui-v321.css?v=32.1"><link rel="stylesheet" href="/games/core/achievements/achievements.css?v=41.1"><link rel="stylesheet" data-mandoki-frame-policy href="/games/core/games.css?v=70.3">
+<link rel="stylesheet" href="/assets/css/ui.css?v=70.4"><link rel="stylesheet" href="/games/core/achievements/achievements.css?v=41.1"><link rel="stylesheet" data-mandoki-frame-policy href="/games/core/games.css?v=70.3">
 
 <script defer data-mandoki-frame-policy src="/games/core/frame/frame-policy.js?v=41"></script><style>
 #game-wpm.active .wpm-stage.is-finished{display:block;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;zoom:1!important;touch-action:pan-y}
@@ -3124,12 +3124,12 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
   <p id="ac-status" role="status" aria-live="polite"></p>
 </dialog></div>
 <div data-nosnippet><dialog id="ac-rank-dialog" aria-labelledby="ac-rank-title"><div class="account-dialog-head"><h2 id="ac-rank-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> XP-ranglista</h2><button type="button" class="btn" id="ac-rank-close" aria-label="Bezárás">✕</button></div><p class="account-rank-note">A ranglistán a megjelenéshez hozzájáruló játékosok szerepelnek.</p><select id="ac-rank-category" aria-label="Ranglista kategória" hidden></select><p id="ac-rank-status" role="status" aria-live="polite"></p><ol id="ac-rank-list"></ol></dialog></div>
-<script src="/ui-v321.js?v=32.1"></script>
+<script src="/assets/js/ui.js?v=70.4"></script>
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/catalogs.js?v=70.3"></script>
 <script src="/games/core/account/account.js?v=69.2"></script>
-<script src="/site-content.js?v=60"></script>
+<script src="/assets/js/site-content.js?v=70.4"></script>
 <script src="/games/core/content/games-content.js?v=70.2r2"></script>
 <div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a megjelenített nevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>
 <script>
