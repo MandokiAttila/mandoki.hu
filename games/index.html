@@ -1256,10 +1256,10 @@
 
     /* Mobil V4: egysoros számlálók, a rendelkezésre álló helyhez igazodó játékok. */
     .arena-mobile-note { display:none; }
-    #arena-menu-card:disabled { opacity:.58; cursor:not-allowed; transform:none; box-shadow:none; }
-    #arena-menu-card:disabled:hover { background:var(--card); border-color:var(--border); transform:none; }
-    #arena-menu-card:disabled .arena-mobile-note { display:block; font-size:.84rem; font-weight:700; color:var(--text); }
-    #arena-menu-card:disabled .arena-desktop-desc { display:none; }
+    :is(#arena-menu-card,#arena1v1-menu-card):disabled { opacity:.58; cursor:not-allowed; transform:none; box-shadow:none; }
+    :is(#arena-menu-card,#arena1v1-menu-card):disabled:hover { background:var(--card); border-color:var(--border); transform:none; }
+    :is(#arena-menu-card,#arena1v1-menu-card):disabled .arena-mobile-note { display:block; font-size:.84rem; font-weight:700; color:var(--text); }
+    :is(#arena-menu-card,#arena1v1-menu-card):disabled .arena-desktop-desc { display:none; }
     @media (max-width:760px), (hover:none) and (pointer:coarse) {
       body:has(.game-view.active) { padding:8px 8px 8px; }
       .app:has(.game-view.active) .topbar { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px; margin-bottom:8px; }
@@ -1991,7 +1991,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
         <button class="game-card" type="button" onclick="openGame('neonstack')"><div class="game-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div><div class="game-name">Neon Stack</div><div class="game-desc">Építs minél magasabb neontornyot! A túllógó rész leesik, öt tökéletes illesztés után a platform visszanő.</div></button>
         <button class="game-card" type="button" onclick="openGame('neonmerge')"><div class="game-icon"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></div><div class="game-name">Neon Merge</div><div class="game-desc">Olvaszd össze az azonos színű gömböket, és építs egyre nagyobbakat, mielőtt megtelik a pálya!</div></button>
         <button class="game-card" type="button" onclick="openGame('melymerules')"><div class="game-icon"><i class="fa-solid fa-anchor" aria-hidden="true"></i></div><div class="game-name">Mélymerülés</div><div class="game-desc">Adj ritka válaszokat, és merülj a lehető legmélyebbre.</div></button>
-        <button class="game-card" type="button" onclick="openGame('arena1v1')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">1v1 Aréna</div><div class="game-desc">3D építős lövöldözős párbaj bot vagy másik játékos ellen, szabad építéssel.</div></button>
+        <button class="game-card" id="arena1v1-menu-card" type="button" onclick="openGame('arena1v1')"><div class="game-icon"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></div><div class="game-name">1v1 Aréna</div><div class="game-desc arena-desktop-desc">3D építős lövöldözős párbaj bot vagy másik játékos ellen, szabad építéssel.</div><span class="arena-mobile-note">Telefonon nem elérhető</span></button>
         <button class="game-card" type="button" onclick="openGame('survivalrace')"><div class="game-icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></div><div class="game-name">Survival Race</div><div class="game-desc">Száguldj a zsugorodó hatszög-arénában, lökd ki a 12 ellenfelet, gyűjts boostot és maradj utoljára a pályán!</div></button>
       </div>
       <div class="feedback-footer"><button class="btn" type="button" id="feedback-open" disabled>Hibajelentés / ötlet</button><p id="feedback-hint">A visszajelzéshez jelentkezz be.</p></div>
@@ -2412,14 +2412,18 @@ try {
       if (activeGame) window.addEventListener('beforeunload', confirmActiveGameLeave);
     }
     const mobileGameView = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+    function mobileGameBlocked(name) { return mobileGameView.matches && (name === 'arena' || name === 'arena1v1'); }
     function updateArenaAvailability() {
-      const disabled = mobileGameView.matches || window.MandokiGames?.blocked('arena');
-      const card = document.getElementById('arena-menu-card');
-      card.disabled = disabled;
-      if (disabled) {
-        card.setAttribute('title', window.MandokiGames?.blocked('arena') ? 'Átmenetileg nem elérhető' : 'Telefonon nem elérhető');
-        if (activeGame === 'arena') openMenu();
-      } else card.removeAttribute('title');
+      for (const id of ['arena','arena1v1']) {
+        const card = document.getElementById(id+'-menu-card');
+        const adminBlocked = !!window.MandokiGames?.blocked(id);
+        card.disabled = adminBlocked || mobileGameBlocked(id);
+        card.dataset.adminDisabled = String(adminBlocked);
+        if (card.disabled) {
+          card.title = adminBlocked ? 'Átmenetileg nem elérhető' : 'Telefonon nem elérhető';
+          if (activeGame === id) openMenu();
+        } else card.removeAttribute('title');
+      }
     }
     if (mobileGameView.addEventListener) mobileGameView.addEventListener('change', updateArenaAvailability);
     else mobileGameView.addListener(updateArenaAvailability);
@@ -2470,7 +2474,7 @@ try {
     function activateGame(name) {
       if (window.MandokiGames?.blocked(name)) return;
       if(window.MandokiGames?.needsLogin(name)){document.getElementById('ac-profile-btn')?.click();return;}
-      if (name === 'arena' && mobileGameView.matches) return;
+      if (mobileGameBlocked(name)) return;
       window.scrollTo(0, 0);
       if (activeGame === "solitaire") solStopSession();
       if (activeGame === "wpm") stopWpm();
@@ -2607,18 +2611,18 @@ async function openGame(name,takeover=false){
  dismissSessionToast();
  if(activeGame===name)return;
  window.MandokiSetGamePause?.(name,false);
- if(!Object.hasOwn(gameFiles,name)||window.MandokiGames?.blocked(name)||(name==='arena'&&mobileGameView.matches))return;
+ if(!Object.hasOwn(gameFiles,name)||window.MandokiGames?.blocked(name)||mobileGameBlocked(name))return;
  let session=null; let started=false; let epoch=++gameLoadEpoch; const notice=document.getElementById('game-load-status');
  notice.hidden=false;notice.textContent='Játék betöltése…';
  try{
   await window.MandokiGames?.ready;
   if(epoch!==gameLoadEpoch)return;
-  if(window.MandokiGames?.blocked(name)){notice.hidden=true;return;}
+  if(window.MandokiGames?.blocked(name)||mobileGameBlocked(name)){notice.hidden=true;return;}
   if(window.MandokiGames?.needsLogin(name)){notice.hidden=true;document.getElementById('ac-profile-btn')?.click();return;}
   for(const file of gameFiles[name])await loadGameScript(file);
   if(epoch!==gameLoadEpoch)return;
   notice.hidden=true;
-  if(window.MandokiGames?.blocked(name)||(name==='arena'&&mobileGameView.matches))return;
+  if(window.MandokiGames?.blocked(name)||mobileGameBlocked(name))return;
   if(activeGame&&activeGame!==name){openMenu();epoch=++gameLoadEpoch;}
   if(!activeGame)window.MandokiSaves?.rememberScroll();
   session=await window.MandokiGameSession.acquire(name,()=>epoch===gameLoadEpoch,takeover===true);
@@ -2626,6 +2630,7 @@ async function openGame(name,takeover=false){
   const prepared=await window.MandokiSaves?.prepare(name,()=>epoch===gameLoadEpoch);
   if(prepared===false||epoch!==gameLoadEpoch)return;
   if(!window.MandokiGameSession.valid(session))return;
+  if(mobileGameBlocked(name))return;
   if(name==='arena1v1'&&!await prepareArena1v1(()=>epoch===gameLoadEpoch&&window.MandokiGameSession.valid(session)))return;
   activateGame(name);started=activeGame===name;
   if(started)await window.MandokiSaves?.activated(name);
@@ -3138,7 +3143,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="/games/core/leaderboards/rank-catalog.js?v=58"></script>
 <script src="/games/core/achievements/achievements.js?v=56"></script><script src="/games/core/categories/category-catalog.js?v=54"></script><script src="/games/core/content/game-names.js?v=56"></script><script src="/games/core/account/account.js?v=69.2"></script>
 <script src="/site-content.js?v=60"></script>
-<script src="/games/core/content/games-content.js?v=69.2"></script>
+<script src="/games/core/content/games-content.js?v=70.2r2"></script>
 <div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a megjelenített nevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>
 <script>
 
@@ -3167,5 +3172,5 @@ window.MandokiSetGamePause=(id,paused)=>window.MandokiPauseIcon(document.querySe
 </script>
 <script>
 (()=>{for(const g of document.querySelectorAll('.game-view')){const id=g.id.slice(5),bar=g.querySelector('.game-actions');if(!bar||id==='arena1v1')continue;const screen=bar.querySelector('.game-screen-button');let pause=g.querySelector('button[id$="-pause"]');if(['neontunnel','survivalrace','football','pixelhoops','neonstack','neonmerge','arena1v1'].includes(id)){pause=document.createElement('button');pause.type='button';pause.className='btn game-pause-button';pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);pause.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>';pause.onclick=()=>{try{if(id==='arena1v1'){const w=arena1v1Frame?.contentWindow;if(pause.dataset.wasPlaying==='true')w?.arena1v1Pause?.();else w?.arena1v1TogglePause?.();delete pause.dataset.wasPlaying;return;}if(id==='football'){window.footballTogglePause?.();return;}if(id==='neonmerge'){const w=neonMergeFrame?.contentWindow;w?.neonMergeTogglePause?.();w?.focus();return;}if(id==='neonstack'){const w=neonStackFrame?.contentWindow;w?.neonStackTogglePause?.();w?.focus();return;}if(id==='pixelhoops'){const w=pixelHoopsFrame?.contentWindow;w?.pixelHoopsTogglePause?.();w?.focus();return;}const w=(id==='neontunnel'?neonTunnelFrame:survivalRaceFrame)?.contentWindow;w?.[id==='neontunnel'?'neonTunnelTogglePause':'survivalRaceTogglePause']?.()}catch(e){}};}if(pause){if(id==='arena1v1')pause.addEventListener('pointerdown',()=>{pause.dataset.wasPlaying=String(arena1v1Frame?.contentWindow?.arena1v1CurrentState?.()==='game')});pause.classList.add('game-pause-button');bar.insertBefore(pause,screen||null);window.MandokiPauseIcon(pause,false);if(!pause.title)pause.title='Szünet / folytatás';pause.setAttribute('aria-label',pause.title);if(pause.id){const obs=new MutationObserver(()=>{const label=pause.textContent.trim();if(label)window.MandokiPauseIcon?.(pause,/^Folytatás$/i.test(label));});obs.observe(pause,{childList:true,characterData:true,subtree:true});}}}
-})();</script><script src="/games/titles/arena1v1/host.js?v=53"></script><script src="/games/core/library/game-library.js?v=70.1"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=69.2"></script></body>
+})();</script><script src="/games/titles/arena1v1/host.js?v=70.2r2"></script><script src="/games/core/library/game-library.js?v=70.1"></script><script src="/games/core/sessions/game-session.js?v=45.1"></script><script src="/games/core/saves/game-saves.js?v=69.2"></script></body>
 </html>

@@ -3,7 +3,7 @@ let arena1v1Frame=null,arena1v1Owner=null,arena1v1Initial=null,arena1v1Run=null;
 let arena1v1SettingsQueue=Promise.resolve(), arena1v1Pending=null,arena1v1SaveTimer=null;
 const arena1v1StoragePrefix='mandoki.1v1-arena.settings.v1.';
 const arena1v1Identity=()=>window.MandokiSaveAPI?.identity()||null;
-function arena1v1CanLoad(source){return activeGame==='arena1v1'&&source===arena1v1Frame?.contentWindow&&arena1v1Owner===arena1v1Identity()&&window.MandokiGameSession?.canPlay();}
+function arena1v1CanLoad(source){return !mobileGameBlocked('arena1v1')&&activeGame==='arena1v1'&&source===arena1v1Frame?.contentWindow&&arena1v1Owner===arena1v1Identity()&&window.MandokiGameSession?.canPlay();}
 function arena1v1StorageKey(source){return arena1v1StoragePrefix+(arena1v1CanLoad(source)?arena1v1Owner||'guest':'inactive');}
 function arena1v1InitialSettings(source){return arena1v1CanLoad(source)?arena1v1Initial:null;}
 function arena1v1DisplayName(source){return arena1v1CanLoad(source)?window.MandokiGameNames.name('arena1v1','1v1 Aréna'):'1v1 Aréna';}
@@ -38,6 +38,7 @@ function arena1v1SettingsChanged(source,settings){
  arena1v1SaveTimer=setTimeout(arena1v1FlushSettings,450);
 }
 async function prepareArena1v1(stillValid){
+ if(mobileGameBlocked('arena1v1'))return false;
  const owner=arena1v1Identity(), key=arena1v1StoragePrefix+(owner||'guest');let local=null, pending=false;
  try{local=JSON.parse(localStorage.getItem(key));pending=localStorage.getItem(key+'.pending')==='1'}catch{}
  let data=local;
@@ -45,7 +46,7 @@ async function prepareArena1v1(stillValid){
   if(pending&&local){arena1v1Pending={owner,settings:local};void arena1v1FlushSettings();}
   else try{const cloud=await Promise.race([window.MandokiSaveAPI.rpc('arena1v1_settings_get_v42'),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),4000))]);if(cloud&&typeof cloud==='object')data=cloud;}catch(e){console.warn('1v1 Aréna: helyi beállítások használata.',e);}
  }
- if(!stillValid()||owner!==arena1v1Identity())return false;
+ if(mobileGameBlocked('arena1v1')||!stillValid()||owner!==arena1v1Identity())return false;
  if(data)try{localStorage.setItem(key,JSON.stringify(data))}catch{}
  arena1v1Owner=owner;arena1v1Initial=data;return true;
 }
@@ -53,8 +54,9 @@ function stopArena1v1(){
  void arena1v1FlushSettings();arena1v1Run=null;arena1v1CloseOnlineRoom();arena1v1Frame?.remove();arena1v1Frame=null;
 }
 function initArena1v1(){
+ if(mobileGameBlocked('arena1v1'))return;
  stopArena1v1();const frame=document.createElement('iframe');frame.title=window.MandokiGameNames.name('arena1v1','1v1 Aréna');
- frame.allow="fullscreen 'none'";frame.src='/games/titles/arena1v1/index.html?v=53';
+ frame.allow="fullscreen 'none'";frame.src='/games/titles/arena1v1/index.html?v=70.2r2';
  arena1v1Frame=frame;document.getElementById('arena1v1-host').replaceChildren(frame);
 }
 function arena1v1New(){if(arena1v1Frame?.contentWindow?.arena1v1Home){arena1v1Frame.contentWindow.arena1v1Home();arena1v1Frame.contentWindow.focus();}else initArena1v1();}
