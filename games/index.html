@@ -1831,7 +1831,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
   img { -webkit-user-drag: none; }
 }
 </style>
-<link rel="stylesheet" href="/assets/css/ui.css?v=70.4"><link rel="stylesheet" href="/games/core/achievements/achievements.css?v=41.1"><link rel="stylesheet" data-mandoki-frame-policy href="/games/core/games.css?v=70.3">
+<link rel="stylesheet" href="/assets/css/ui.css?v=70.4"><link rel="stylesheet" href="/games/core/achievements/achievements.css?v=41.1"><link rel="stylesheet" data-mandoki-frame-policy href="/games/core/games.css?v=71">
 
 <script defer data-mandoki-frame-policy src="/games/core/frame/frame-policy.js?v=41"></script><style>
 #game-wpm.active .wpm-stage.is-finished{display:block;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;zoom:1!important;touch-action:pan-y}
@@ -1913,7 +1913,7 @@ body:has(.game-view.active:not(.expanded-game)),body:has(#game-neonjump.active:n
     <!-- FŐMENÜ -->
     <section id="menu-view">
       <div data-nosnippet class="account-strip" aria-label="Játékos profil">
-        <div class="account-xp" id="ac-xp-panel" hidden><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small><button class="btn" type="button" id="ac-leaderboard"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranglista megtekintése</button></div>
+        <div class="account-xp" id="ac-xp-panel" hidden><strong><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="ac-level">Vendég mód</span></strong><div class="account-track"><i id="ac-bar"></i></div><small id="ac-xp">Jelentkezz be az XP-hez</small><div class="game-streak71" id="ac-streak71" hidden><strong></strong><small></small></div><button class="btn" type="button" id="ac-leaderboard"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranglista megtekintése</button></div>
         <div class="account-side"><button type="button" class="btn btn-primary" id="ac-profile-btn">Bejelentkezés</button><button type="button" id="ac-profile-hint" hidden>Kattints a profiladataid megtekintéséhez</button><span class="account-sync" id="ac-sync" aria-live="polite"></span></div>
       </div>
 
@@ -3128,7 +3128,7 @@ const ro=new ResizeObserver(schedule);for(const g of document.querySelectorAll('
 <script src="./account-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/games/core/catalogs.js?v=70.3"></script>
-<script src="/games/core/account/account.js?v=69.2"></script>
+<script src="/games/core/account/account.js?v=71"></script>
 <script src="/assets/js/site-content.js?v=70.4"></script>
 <script src="/games/core/content/games-content.js?v=70.2r2"></script>
 <div data-nosnippet><dialog id="feedback-dialog" class="v19-dialog"><form id="feedback-form"><h2>Hibajelentés / ötlet</h2><p>Az admin látja a megjelenített nevedet, e-mail-címedet és a jelentésedet. Ne adj meg jelszót vagy más érzékeny adatot.</p><label for="feedback-kind">Típus</label><select id="feedback-kind"><option value="bug">Hibajelentés</option><option value="idea">Ötlet</option></select><label for="feedback-game">Játék</label><select id="feedback-game"></select><label for="feedback-text">Üzenet</label><textarea id="feedback-text" required minlength="5" maxlength="2000" rows="5"></textarea><p id="feedback-status" role="status"></p><div class="feedback-actions"><button type="submit" class="btn btn-primary" id="feedback-send">Küldés</button><button type="button" class="btn" id="feedback-close">Bezárás</button></div></form></dialog></div>

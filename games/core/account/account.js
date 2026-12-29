@@ -9,6 +9,7 @@
   function nameError(e){const msg=String(e?.message||'');if(msg.includes('username_taken'))return 'Ez a felhasználónév már foglalt.';if(msg.includes('username_invalid'))return 'A felhasználónév 3–30 kisbetűből, számból vagy kötőjelből állhat.';if(msg.includes('display_name_invalid'))return 'A megjelenített név nem megengedett (2–24 karakter).';if(/database error saving new user/i.test(msg))return 'Nem sikerült a regisztráció. Lehet, hogy közben lefoglalták a felhasználónevet.';return msg||'Ismeretlen hiba.';}
 
   let db, user=null, profile=null, records={}, mode='login', pendingEmail='', busy=false, loading=false, flushing=false, epoch=0;
+  let streak71=null,streakBusy71=false,streakAttempt71=0,streakDue71=0;
   let recovery=false, deleteState=null, rankEpoch=0, validating=null, invalidating=null;
   let achievementState=null, achievementDraft=[], achievementKnown=null, achievementEpoch=0, achievementToastQueue=[], achievementToastActive=false, achievementSave=null;
   const store = window.localStorage;
@@ -29,12 +30,14 @@
     $('level').textContent=user?`${n+1}. szint`:'Vendég mód';
     $('xp').textContent=user?`${current} / ${need} XP · ${xp} összesen`:'Jelentkezz be az XP-hez';
     $('bar').style.width=(user?100*current/need:0)+'%';
-    $('xp-panel').hidden=!user||!profile||recovery;
+    $('xp-panel').hidden=!user||!profile||recovery;renderStreak71();
     $('profile-btn').textContent=user?`Bejelentkezve mint: ${profile?.nickname||user.user_metadata?.nickname||'Profil'}`:'Bejelentkezés';
     $('profile-hint').hidden=!user;
     $('sync').textContent=user?(loading?'Betöltés…':!profile?'Szinkronhiba':readQueue(user.id).length?'Mentésre vár…':''):'';
     if(profile){$('nickname').textContent=profile.nickname;$('username-display').textContent=profile.username?'@'+profile.username:'';$('stats').textContent=`${Number(xp).toLocaleString('hu-HU')} XP · ${Number(profile.games_played||0).toLocaleString('hu-HU')} játék`;$('rank-opt').checked=profile.public_rank;}
   }
+  function renderStreak71(){const node=$('streak71');if(!node)return;node.hidden=!user||!profile||recovery||!streak71;if(node.hidden)return;node.querySelector('strong').textContent='🔥 '+streak71.current+' napos sorozat';node.querySelector('small').textContent='Rekord: '+streak71.best+' nap · Mai +25 XP jóváírva';}
+  async function checkStreak71(force=false){const id=user?.id,generation=epoch;if(!id||recovery||!db||!navigator.onLine||streakBusy71)return;const now=Date.now();if(!force&&(performance.now()<streakDue71||now-streakAttempt71<30000))return;streakBusy71=true;streakAttempt71=now;try{const data=check(await db.rpc('mandoki_game_streak_v71'));if(user?.id!==id||epoch!==generation||!data)return;streak71=data;const nextDelay=Date.parse(data.next)-Date.parse(data.now);streakDue71=performance.now()+(Number.isFinite(nextDelay)?Math.max(0,nextDelay):60000);if(profile&&data.reward>0)profile.xp=Math.max(Number(profile.xp)||0,Number(data.xp)||0);if(profile)updateHeader();}catch{ /* Existing account functionality remains usable if migration is missing/offline. */ }finally{streakBusy71=false;}}
   const achCatalog=window.MandokiAchievements||[], achById=Object.fromEntries(achCatalog.map(a=>[a.id,a]));
   const achGroups=new Map(), basicBadges=new Set(['first_game','first_win','explorer','record_breaker']);
   const tierNames=['','Bronz','Ezüst','Arany','Gyémánt'];
@@ -209,9 +212,9 @@ async function touchUsage64(){
     if(user?.id===next?.id && (profile||loading))return;
     const generation=++epoch;
     if(typeof activeGame!=='undefined'&&activeGame&&user?.id!==next?.id)openMenu();
-    document.getElementById('ac-ach-detail-dialog')?.close();achievementSave=null;user=next||null;profile=null;records={};deleteState=null;achievementState=null;achievementDraft=[];achievementKnown=null;achievementToastQueue=[];++achievementEpoch;$('achievements')?.replaceChildren();++rankEpoch;if($('rank-dialog').open)$('rank-dialog').close();renderDeleteState();$('rank-list').replaceChildren();$('nickname').textContent='';$('username-display').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
+    document.getElementById('ac-ach-detail-dialog')?.close();achievementSave=null;user=next||null;profile=null;records={};streak71=null;streakAttempt71=0;streakDue71=0;deleteState=null;achievementState=null;achievementDraft=[];achievementKnown=null;achievementToastQueue=[];++achievementEpoch;$('achievements')?.replaceChildren();++rankEpoch;if($('rank-dialog').open)$('rank-dialog').close();renderDeleteState();$('rank-list').replaceChildren();$('nickname').textContent='';$('username-display').textContent='';$('stats').textContent='';$('records').replaceChildren();loading=!!user;updateHeader();
     if(!user){$('rank-list').replaceChildren();if(mode==='profile')setMode('login');initialAccountDone();return;}
-    try{const id=user.id; if(!recovery&&navigator.onLine){await validateAccount();if(epoch!==generation||user?.id!==id)return;} const {error}=await db.rpc('ensure_game_profile');if(error)throw error;await refresh(id,generation);if(epoch===generation&&user?.id===id&&profile&&!recovery)void touchUsage64();}
+    try{const id=user.id; if(!recovery&&navigator.onLine){await validateAccount();if(epoch!==generation||user?.id!==id)return;} const {error}=await db.rpc('ensure_game_profile');if(error)throw error;await checkStreak71(true);await refresh(id,generation);if(epoch===generation&&user?.id===id&&profile&&!recovery)void touchUsage64();}
     catch(e){if(epoch===generation){if(invalidProfile(e)||invalidAuth(e)){await invalidateAccount(user.id,generation);return;}showStatus('A profil nem tölthető be: '+e.message);$('sync').textContent='Szinkronhiba';}}
     finally{if(epoch===generation){loading=false;updateHeader();initialAccountDone();if(user&&profile)void flush();}}
   }
@@ -291,7 +294,7 @@ async function touchUsage64(){
   $('change-password').onclick=()=>run(async()=>{if(!user?.email||recovery)throw Error('A jelszóváltáshoz bejelentkezés szükséges.');if(!confirm('Megerősítőkódot küldünk a fiókod e-mail címére. Folytatod?'))return;pendingEmail=user.email;check(await db.auth.resetPasswordForEmail(pendingEmail));setMode('recover-code');showStatus('Írd be az e-mailben kapott kódot a jelszó módosításához.');});
   function renderDeleteState(){const pending=deleteState==='pending';$('request-delete').disabled=busy||!user||recovery||deleteState===null||pending;$('cancel-delete').hidden=!pending;$('delete-state').textContent=pending?'A fióktörlési kérelmed jóváhagyásra vár.':deleteState==='rejected'?'A korábbi kérelmedet elutasították. Új kérelmet küldhetsz.':deleteState==='protected'?'Adminisztrátori fiók innen nem törölhető.':deleteState==='error'?'A kérelem állapota nem tölthető be. Nyisd meg újra a profilt.':'';if(deleteState==='error'||deleteState==='protected')$('request-delete').disabled=true;}
   async function loadDeleteState(){const id=user?.id;if(!db||!id||recovery)return;deleteState=null;renderDeleteState();try{const result=check(await db.rpc('game_deletion_status_v22'));if(user?.id!==id)return;deleteState=result||'none';}catch(e){if(user?.id!==id)return;if(invalidAuth(e)||invalidProfile(e)){await invalidateAccount(id,epoch);return;}deleteState='error';}renderDeleteState();}
-  $('delete-games68').onclick=()=>run(async()=>{if(!user||recovery||!profile)return;if(!confirm('Végleg törlöd a felhőben tárolt játékadataidat? A közös fiók és a profiloldal megmarad. Zárd be a többi játékablakot is.'))return;if(flushing)throw Error('Mentés folyamatban, próbáld újra.');const id=user.id;check(await db.rpc('mandoki_games_delete_v68'));if(user?.id!==id)return;writeQueue(id,[]);await refresh(id);showStatus('A játékadatok törölve. Újrakezdheted a játékot.');});
+  $('delete-games68').onclick=()=>run(async()=>{if(!user||recovery||!profile)return;if(!confirm('Végleg törlöd a felhőben tárolt játékadataidat? A közös fiók és a profiloldal megmarad. Zárd be a többi játékablakot is.'))return;if(flushing)throw Error('Mentés folyamatban, próbáld újra.');const id=user.id;check(await db.rpc('mandoki_games_delete_v68'));if(user?.id!==id)return;writeQueue(id,[]);streak71=null;streakAttempt71=Date.now();streakDue71=0;await refresh(id);showStatus('A játékadatok törölve. Újrakezdheted a játékot.');});
   $('request-delete').onclick=()=>run(async()=>{if(!user||recovery||!['none','rejected'].includes(deleteState))return;if(!confirm('Fióktörlési kérelmet küldesz az adminisztrátornak. Jóváhagyás után a teljes mandoki.hu-fiókod, a saját profiloldalad (ha van), XP-d, mentéseid és felhőrekordjaid végleg törlődnek. Biztosan kéred?'))return;const id=user.id;check(await db.rpc('game_request_deletion_v22'));if(user?.id!==id)return;deleteState='pending';showStatus('A fióktörlési kérelmed elküldve.');});
   $('cancel-delete').onclick=()=>run(async()=>{if(!user||recovery||deleteState!=='pending')return;if(!confirm('Visszavonod a fióktörlési kérelmet?'))return;const id=user.id;check(await db.rpc('game_cancel_deletion_v22'));if(user?.id!==id)return;deleteState='none';showStatus('A kérelmet visszavontad.');});
   $('rank-close').onclick=()=>$('rank-dialog').close();
@@ -315,7 +318,7 @@ async function touchUsage64(){
     if(!user||recovery||loading||invalidating||!navigator.onLine)return;
     if(!await validateAccount())return;
     if(!user)return;
-    if(!profile)await setUser(user);else{void touchUsage64();await flush();}
+    if(!profile)await setUser(user);else{void touchUsage64();await checkStreak71();await flush();}
   }
   window.addEventListener('online',()=>void checkAndSync());window.addEventListener('focus',()=>void checkAndSync());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAndSync();});
