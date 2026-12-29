@@ -438,7 +438,6 @@ for(const b of document.querySelectorAll('[data-period70]'))b.onclick=()=>{stats
 // V71 editor and public helpers.
 const badgeNames71={verified:['Ellenőrzött profil','circle-check'],founder:['Alapító','crown'],admin:['Adminisztrátor','shield-halved'],early:['Korai felhasználó','star']};
 let profileHeartCount71=null,heartSeq71=0,demoHeart71=false,demoHeartCount71=0;
-function previewCard71(){preview();}
 let scheduleTimer71=0,scheduleGeneration71=0;
 function clearSchedule71(){clearTimeout(scheduleTimer71);scheduleTimer71=0;scheduleGeneration71++;}
 function armSchedule71(p){clearSchedule71();const generation=scheduleGeneration71,slug=p.slug,wait=Date.parse(p.nextScheduleAt71)-Date.parse(p.serverNow71);if(!p.nextScheduleAt71||!Number.isFinite(wait))return;
@@ -452,7 +451,6 @@ async function mountHeart71(p){const b=$('public-card').querySelector('.profile-
  b.onclick=async()=>{if(pending)return;const token=heartToken71(true);if(!token){b.title='A szívhez engedélyezd a böngésző helyi tárolását.';note(b.title,true);return;}pending=true;b.disabled=true;try{const data=check(await db.rpc('mandoki_profile_heart_v71',{p_slug:p.slug,p_token:token,p_on:!liked}));if(data)paint(data);else b.title='A reakció már nem elérhető.';}catch{b.disabled=false;b.title='Nem sikerült menteni a szívet. Próbáld újra.';note(b.title,true);}finally{pending=false;}};
 }
 async function loadHeartCount71(){const seq=++heartSeq71,uid=user?.id;profileHeartCount71=null;$('heart-total71').textContent='Összes szív: –';if(demo||!uid||!own?.revision)return;try{const n=check(await db.rpc('mandoki_profile_heart_count_v71'));if(seq!==heartSeq71||user?.id!==uid)return;if(n==null)return;profileHeartCount71=n;$('heart-total71').textContent='Összes szív: '+format70(n);if(document.body.dataset.view==='workspace')preview();}catch{if(seq===heartSeq71)$('heart-total71').textContent='A szívek száma nem tölthető be.';}}
-for(const kind of ['design','backup']){$(kind+'-save71').onclick=()=>void saveSnapshot71(kind);for(const type of ['input','change'])$(kind+'-name71').addEventListener(type,e=>e.stopPropagation());$(kind+'-name71').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void saveSnapshot71(kind);}});}
 
 function widgetGrid71(p,preview){
  const d=themeData(p),col=colors(d);
