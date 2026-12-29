@@ -35,7 +35,7 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
 <meta name="twitter:description" content="Készíts saját miniweboldalt a Mandoki Profiles segítségével. Mutatkozz be, oszd meg a linkjeidet, közösségi oldalaidat és személyre szabható widgetjeidet egy helyen.">
 <meta name="twitter:image" content="https://mandoki.hu/assets/brand/ma-512.png">
 <link rel="stylesheet" href="/profil/fa/css/all.min.css?v=6.5.2">
-<link rel="stylesheet" href="/profil/profile.css?v=71">
+<link rel="stylesheet" href="/profil/profile.css?v=71.1">
 <script defer src="/games/account-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/profil/fa/icons.js?v=6.5.2"></script>
@@ -43,7 +43,7 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
 <script defer src="/profil/qr/qrcode.js?v=1.4.4"></script>
 
 
-<script defer src="/profil/profile.js?v=71"></script>
+<script defer src="/profil/profile.js?v=71.1"></script>
 
 
 </head>
@@ -90,7 +90,6 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
           <button type="button" class="studio-tab" data-panel="profile-panel" id="tab-profile" role="tab" aria-controls="profile-panel" aria-selected="true"><i class="fa-solid fa-user" aria-hidden="true"></i> Profil</button>
           <button type="button" class="studio-tab" data-panel="design-panel" id="tab-design" role="tab" aria-controls="design-panel" aria-selected="false"><i class="fa-solid fa-palette" aria-hidden="true"></i> Dizájn</button>
           <button type="button" class="studio-tab" data-panel="widgets-panel" id="tab-widgets" role="tab" aria-controls="widgets-panel" aria-selected="false"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Widgetek</button>
-<button type="button" class="studio-tab" data-panel="library-panel71" id="tab-library71" role="tab" aria-controls="library-panel71" aria-selected="false"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Mentések</button>
           <button type="button" class="studio-tab" data-panel="stats-panel70" id="tab-stats70" role="tab" aria-controls="stats-panel70" aria-selected="false"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Statisztika</button>
         </div>
         <button type="button" class="quiet jump-preview" id="jump-preview">Élő előnézet ↓</button>
@@ -140,7 +139,6 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
             <small>Az oldal látogatója állíthatja a hangerőt vagy lenémíthatja a zenét.</small></div>
 
           </section></details>
-<details class="settings-group663"><summary><i class="fa-solid fa-door-open"></i><span>Belépőképernyő<small>Szöveg, színek, áttűnés</small></span><i class="fa-solid fa-chevron-down"></i></summary><section class="design-content65"><div class="design-block65"><label>Asztali felirat<input id="entry-desktop71" maxlength="60" placeholder="Kattints a megtekintéshez"></label><label>Mobilos felirat<input id="entry-mobile71" maxlength="60" placeholder="Koppints a megtekintéshez"></label><div class="v71-two"><label>Háttérszín<input id="entry-bg71" type="color" value="#000000"></label><label>Feliratszín<input id="entry-fg71" type="color" value="#ffffff"></label></div><label>Átmenet<select id="entry-animation71"><option value="fade">Finom áttűnés</option><option value="slide">Felcsúszó áttűnés</option><option value="none">Azonnali</option></select></label><label class="check65"><input type="checkbox" id="entry-always71"> Zene vagy videó nélkül is jelenjen meg</label><p class="media-hint65">Ha üres a felirat, az eszköznek megfelelő alapértelmezett szöveg látszik. A médiás oldalakon a belépő továbbra is szükséges.</p><button type="button" class="quiet" id="entry-test71">Belépő kipróbálása</button></div></section></details>
           <input id="theme" type="hidden" value="classic"><input id="style" type="hidden" value="glass">
         </section>
         <section id="widgets-panel" class="studio-section" role="tabpanel" aria-labelledby="tab-widgets" hidden>
@@ -164,10 +162,6 @@ if(new URLSearchParams(location.search).has('u') || !/^\/profil(?:\/index\.html|
           </div>
           <p class="stats-note70">A mérés a V70 telepítésétől indul. Böngészőlaponként és naponként egy megtekintés; ugyanazon link ismételt kattintása 10 másodpercen belül nem számít új eseménynek. Bejelentkezett tulajdonos megnyitása és az előnézet nem számít. A számok becslések, nem egyedi személyek; magyar idő szerint. A statisztikai táblákban nincs látogatói IP-cím, hivatkozó oldal vagy látogatói fiókazonosító.</p>
         </section>
-<section id="library-panel71" class="studio-section" role="tabpanel" aria-labelledby="tab-library71" hidden>
-<div class="editor-intro67"><h2>Mentések és dizájnok</h2><p>Elmentheted a megjelenésedet, vagy visszaállíthatod a korábbi piszkozatodat. A közzétett oldal nem változik automatikusan.</p></div>
-<div class="design-block65 v71-library"><h3>Saját dizájnok <small>(max. 8)</small></h3><p class="media-hint65">Színek, betűtípus, elrendezés, stílus és belépő. Nem írja felül a profil tartalmát vagy a médiát.</p><div class="v71-create"><input id="design-name71" maxlength="60" placeholder="Dizájn neve" aria-label="Dizájn neve"><button type="button" class="quiet" id="design-save71">Mentés</button></div><div id="design-list71"></div></div>
-<div class="design-block65 v71-library"><h3>Profilbiztonsági mentések <small>(max. 10)</small></h3><p class="media-hint65">A teljes piszkozat beállításai és média-hivatkozásai. A mentett piszkozat változtatásakor automatikus mentés is készül, amíg van szabad hely vagy cserélhető régi automatikus mentés.</p><div class="v71-create"><input id="backup-name71" maxlength="60" placeholder="Mentés neve" aria-label="Mentés neve"><button type="button" class="quiet" id="backup-save71">Mentés</button></div><div id="backup-list71"></div></div><p id="library-status71" role="status" aria-live="polite"></p></section>
         <p id="media-upload-note65" role="status" aria-live="polite"></p><div class="save-bar"><div class="save-status67"><p id="publish-state" class="publish" role="status">Még nincs közzétéve.</p><span id="dirty-state67" aria-live="polite"></span></div>
           <div class="actions"><button type="submit" class="quiet" id="save">Piszkozat mentése</button><button type="button" class="primary" id="publish">Közzététel</button><button type="button" class="quiet" id="cancel" hidden>Mégse</button></div>
           <details id="page-management67" class="page-management67" hidden><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Oldal kezelése <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="design-block65"><h3>Feltöltött fájlok</h3><p class="media-hint65">Csak saját vagy megosztásra jogosult fájlokat tölts fel. A fájlok nem lesznek nyilvánosak, amíg az oldal közzétett változatában nem szerepelnek.</p><button type="button" class="quiet" id="media-library65">Fájlok kezelése</button></div><button type="button" id="unpublish" class="danger" hidden>Közzététel visszavonása</button>
